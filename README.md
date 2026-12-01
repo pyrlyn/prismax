@@ -1,6 +1,5 @@
 <h1><picture><source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.svg"><img src="brand/logo.svg" width="32" height="32" alt="" align="absmiddle"></picture> prisma-x</h1>
 
-[![pipeline](https://github.com/pyrlyn/prismax/actions/workflows/pipeline.yml/badge.svg)](https://github.com/pyrlyn/prismax/actions/workflows/pipeline.yml)
 [![npm](https://img.shields.io/npm/v/prisma-x)](https://www.npmjs.com/package/prisma-x)
 
 Generates ORM code for other ecosystems from [Prisma](https://www.prisma.io/) schemas:
@@ -104,7 +103,7 @@ pnpm check:sqlalchemy  # optional: import, configure and create the generated SQ
 ## CI and publishing
 
 CI is a thin caller of the shared [pyrlyn/ci](https://github.com/pyrlyn/ci) workflow
-(`.github/workflows/pipeline.yml`, configured in `.github/infra.yml`). Releases publish to npm
+(`.github/workflows/publish.yml`). Releases publish to npm
 with provenance via `.github/workflows/publish.yml`. Details: [docs/publishing.md](docs/publishing.md).
 
 ## Roadmap
