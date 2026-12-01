@@ -2,24 +2,9 @@
 
 ## How CI works
 
-`.github/workflows/pipeline.yml` is a thin caller of pyrlyn/ci's config-driven
-`ci.yml` (`uses: pyrlyn/ci/.github/workflows/ci.yml@main`). Following the pyrlyn convention the
-reference is `@main`, not a SHA: pyrlyn/ci's `no-pinned-ci` check rejects pinned callers.
-
-What runs is configured in `.github/infra.yml`:
-
-- Shared checks: lint (actionlint), CodeQL (actions, JavaScript/TypeScript, Python) and Semgrep
-  on public repositories, and the `gate` job that aggregates everything.
-- Turned off: `rust` (prismax is not a Rust crate; generated Rust is checked below) and `dotnet`.
-  No macOS or Swift jobs exist for this repository.
-- Custom jobs (pyrlyn/ci runs them as one matrix job on its default custom-job runner, the
-  self-hosted Mac `xcode-27-local`; tools come from `mise.toml`):
-  - `typescript`: `pnpm typecheck`, `pnpm build`, `pnpm test`, `npm pack --dry-run`.
-  - `python-scripts`: the real SQLAlchemy import check and the pytest suite for `scripts/`.
-  - `diesel-compile-check`: `cargo check` of the generated Diesel code (Postgres, MySQL, SQLite).
-
-Enable or disable a job: set `enabled: false` on it in `.github/infra.yml`, or remove it.
-Disable CI entirely: disable the `pipeline` workflow in the repository's Actions tab.
+The former `.github/workflows/pipeline.yml` caller was removed: it called a reusable
+workflow that no longer exists in `pyrlyn/ci`. npm publishing remains in
+`.github/workflows/publish.yml`.
 
 ## How publishing works
 
@@ -33,8 +18,6 @@ Disable CI entirely: disable the `pipeline` workflow in the repository's Actions
   the exact commit and workflow run in `pyrlyn/prismax`.
 - Authentication uses the repository secret `NPM_TOKEN` (an npm automation or granular token
   with publish rights for `prisma-x`).
-
-pyrlyn/ci's `release.yml` targets binary releases, so npm publishing is a local workflow.
 
 ### Release steps
 

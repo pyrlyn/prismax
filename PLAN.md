@@ -13,7 +13,7 @@
 - `pnpm typecheck`, `pnpm build` and `pnpm test` are green. The Python script tests pass with `python3 -m unittest discover -s scripts/tests`; `pnpm test:py` runs the same tests and needs pytest. The SQLAlchemy check (SQLAlchemy 2) and the Diesel compile check pass for every fixture.
 - Public API: `parseSchema`, `validate`, `getDmmf`, `generate`, `buildIr` and the IR/adapter types. Adapters are exposed as `prisma-x/adapters/{diesel,sqlalchemy}`. Wasm stays internal (`src/internal/wasm.ts`).
 - Docs: `docs/{parser,core-ir,adapters,diesel,sqlalchemy,cli,reference-tests}.md`.
-- Open items: none from this plan. CI is configured in `.github/infra.yml` (called from `.github/workflows/pipeline.yml`).
+- Open items: none from this plan. The former pipeline.yml caller was removed because it referenced a reusable workflow that no longer exists in pyrlyn/ci.
 
 ## 2. Goal
 Convert a Prisma schema into ORM code for other ecosystems. The core is target-agnostic; output targets are pluggable adapters (adapter pattern, not "providers").
