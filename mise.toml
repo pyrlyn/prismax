@@ -1,4 +1,7 @@
 # Toolchain for local development and pyrlyn/ci custom jobs (.github/infra.yml).
+
+min_version = "2026.11.14"
+
 [tools]
 node = "22"
 pnpm = "12.3.4"
