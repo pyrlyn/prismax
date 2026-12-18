@@ -33,6 +33,10 @@
       "types": "./dist/adapters/diesel/index.d.ts",
       "import": "./dist/adapters/diesel/index.js"
     },
+    "./adapters/jooq": {
+      "types": "./dist/adapters/jooq/index.d.ts",
+      "import": "./dist/adapters/jooq/index.js"
+    },
     "./adapters/sqlalchemy": {
       "types": "./dist/adapters/sqlalchemy/index.d.ts",
       "import": "./dist/adapters/sqlalchemy/index.js"
@@ -48,6 +52,7 @@
     "test:py": "python3 -m pytest scripts/tests -q",
     "compile-check": "pnpm build && python3 scripts/compile_check_diesel.py",
     "check:sqlalchemy": "pnpm build && python3 scripts/check_sqlalchemy_models.py",
+    "check:jooq": "pnpm build && bash scripts/check_jooq.sh",
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
