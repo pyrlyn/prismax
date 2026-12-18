@@ -1,0 +1,22 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'com.baomidou:mybatis-plus:3.5.19'
+    runtimeOnly 'com.h2database:h2:2.4.240'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.encoding = 'UTF-8'
+}
+
+application {
+    mainClass = 'prismax.generated.mybatis.MyBatisPlusProbe'
+}

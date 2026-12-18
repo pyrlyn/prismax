@@ -3,7 +3,10 @@ import type { Adapter } from '../core/adapter.js';
 import { dieselAdapter } from './diesel/index.js';
 import { sqlalchemyAdapter } from './sqlalchemy/index.js';
 
+import { mybatisPlusAdapter } from './mybatis-plus/index.js';
+
 export const adapters: Readonly<Record<string, Adapter>> = {
   diesel: dieselAdapter,
   sqlalchemy: sqlalchemyAdapter,
+  'mybatis-plus': mybatisPlusAdapter,
 };
