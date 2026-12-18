@@ -32,4 +32,6 @@ notes live in `docs/` and start from `docs/Home.md`.
   broken wiki-links.
 - `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, the changelog and the plan files stay plain GitHub
   Markdown.
-- A change that alters behavior a note describes updates that note in the same pull request.
+- Any pull request that changes code must also update the corresponding Obsidian Vault
+  documentation in `docs/` in the same pull request. If no note covers the changed code,
+  add one and link it from `docs/Home.md` or a related note.
