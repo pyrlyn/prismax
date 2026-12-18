@@ -24,6 +24,16 @@ try {
   assert.equal(rejected.exitCode, 2, rejected.stderr);
   assert.match(rejected.stderr, /use --schema or --config, not both/);
   assert.equal(existsSync(join(work, 'rejected')), false);
+  assert.match(contents('diesel', 'schema.rs'), /public\.user/);
+  assert.match(contents('sqlalchemy', 'models.py'), /"schema": "public"/);
+  const unsupportedConfig = fileURLToPath(new URL('../test/prisma8/unsupported.config.ts', import.meta.url));
+  const unsupported = run(['--config', unsupportedConfig, '--generator', 'sqlalchemy', '--out', join(work, 'unsupported')]);
+  assert.equal(unsupported.exitCode, 1, unsupported.stdout + unsupported.stderr);
+  assert.match(unsupported.stderr, /Unsupported Prisma 8 contract section: execution\./);
+  assert.equal(existsSync(join(work, 'unsupported')), false);
+  const ambiguous = run(['--generator', 'diesel', '--schema', '--nonsense', '--dry-run']);
+  assert.equal(ambiguous.exitCode, 2, ambiguous.stderr);
+  assert.match(ambiguous.stderr, /ambiguous argument/);
   console.log('Official Prisma 8 contract emit -> Prismax verified for Diesel and SQLAlchemy PostgreSQL.');
 } finally {
   rmSync(work, { recursive: true, force: true });

@@ -47,6 +47,12 @@ function fromContract(raw: unknown): string {
   if (contract['formatVersion'] !== 1 || contract['targetFamily'] !== 'sql' || contract['target'] !== 'postgres') {
     throw new Error('Expected a Prisma 8 version-1 PostgreSQL contract.');
   }
+  for (const key of ['execution', 'extensions'] as const) {
+    const section = contract[key];
+    if (section !== undefined && Object.keys(object(section, key)).length > 0) {
+      throw new Error('Unsupported Prisma 8 contract section: ' + key + '.');
+    }
+  }
   const domain = object(object(contract['domain'], 'domain')['namespaces'], 'domain.namespaces');
   const storage = object(object(contract['storage'], 'storage')['namespaces'], 'storage.namespaces');
   if (Object.keys(domain).join(',') !== 'public' || Object.keys(storage).join(',') !== 'public') {
@@ -58,7 +64,7 @@ function fromContract(raw: unknown): string {
   const tables = object(entries['table'], 'tables');
   const roots = object(contract['roots'], 'roots');
   const seen = new Set<string>();
-  const psl = ['datasource db {\n  provider = "postgresql"\n}'];
+  const psl = ['datasource db {\n  provider = "postgresql"\n  schemas = ["public"]\n}'];
   for (const [modelName, modelValue] of Object.entries(models)) {
     const name = identifier(modelName, 'model name');
     const model = object(modelValue, name);
@@ -93,12 +99,15 @@ function fromContract(raw: unknown): string {
       const field = object(fieldValue, fieldName);
       const columnName = text(object(fieldBindings[fieldName], 'field binding')['column'], 'column name');
       const column = object(columns[columnName], 'column');
+      if (Object.keys(column).some((key) => !['codecId', 'dataType', 'nullable', 'default'].includes(key))) {
+        throw new Error(name + '.' + fieldName + ': unsupported physical column properties.');
+      }
       if (names.has(columnName)) throw new Error(name + ': duplicate column mapping.');
       names.set(columnName, identifier(fieldName, 'field name'));
       const type = object(field['type'], 'field type');
       const codec = text(type['codecId'], 'codecId');
       const typeSpec = Object.hasOwn(scalars, codec) ? scalars[codec] : undefined;
-      if (type['kind'] !== 'scalar' || typeSpec === undefined || codec !== column['codecId'] || typeof field['nullable'] !== 'boolean' || column['nullable'] !== field['nullable']) {
+      if (type['kind'] !== 'scalar' || typeSpec === undefined || codec !== column['codecId'] || codec.split('@')[0] !== column['dataType'] || typeof field['nullable'] !== 'boolean' || column['nullable'] !== field['nullable']) {
         throw new Error(name + '.' + fieldName + ': unsupported or inconsistent Prisma 8 field codec ' + codec + '.');
       }
       const [scalar, nativeType] = typeSpec.split(' ');
@@ -133,6 +142,7 @@ function fromContract(raw: unknown): string {
     lines.push(constraint(table['primaryKey'], 'id'));
     for (const unique of list(table['uniques'], 'uniques')) lines.push(constraint(unique, 'unique'));
     if (tableName !== name) lines.push('  @@map(' + JSON.stringify(tableName) + ')');
+    lines.push('  @@schema("public")');
     psl.push('model ' + name + ' {\n' + lines.join('\n') + '\n}');
   }
   if (seen.size === 0 || seen.size !== Object.keys(tables).length || seen.size !== Object.keys(roots).length) {

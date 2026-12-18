@@ -60,6 +60,15 @@ function readSchemaDirectory(root: string): SchemaFile[] {
 }
 
 function runGenerate(args: string[], io: CliIo): number {
+  // Preserve the legacy exit status for ambiguous separated values. An
+  // intentional leading hyphen is still accepted using --option=value.
+  const valueFlags = new Set(['--adapter', '--generator', '--schema', '--config', '--out', '--provider']);
+  for (const [index, arg] of args.entries()) {
+    if (arg === '--') break;
+    if (valueFlags.has(arg) && args[index + 1]?.startsWith('-')) {
+      throw new UsageError("Option '" + arg + "' has an ambiguous argument; use " + arg + "=VALUE.");
+    }
+  }
   const command = new Command('prismax generate')
     .exitOverride()
     .configureOutput({ writeErr: () => {} })

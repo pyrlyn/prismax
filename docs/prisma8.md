@@ -25,6 +25,6 @@ The initial contract bridge covers PostgreSQL public tables with mapped
 model/column names, supported scalar codecs, nullable fields, IDs, unique
 constraints, and autoincrement. It rejects unsupported targets and
 representations, including foreign keys, relations, secondary indexes and
-other defaults, instead of silently dropping them. This is not general
+other defaults (including client-side execution rules and extension metadata), instead of silently dropping them. This is not general
 Prisma 8 adapter coverage. Use a real target database and the target
 language's test runner to verify CRUD after generation.
