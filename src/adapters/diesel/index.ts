@@ -268,6 +268,11 @@ class DieselGenerator {
     const columnIdents = new Set([ident, ...TABLE_MODULE_ITEMS]);
     for (const field of model.fields) {
       if (field.kind === 'relation') continue;
+      if (field.kind === 'composite') {
+        this.diagnostics.error('UNSUPPORTED_TYPE', 'MongoDB composite cannot be emitted as a Diesel column',
+          { model: model.name, field: field.name });
+        continue;
+      }
       if (field.kind === 'unsupported') {
         this.diagnostics.warning(
           'UNSUPPORTED_FIELD',

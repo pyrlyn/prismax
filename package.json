@@ -33,6 +33,10 @@
       "types": "./dist/adapters/diesel/index.d.ts",
       "import": "./dist/adapters/diesel/index.js"
     },
+    "./adapters/mongoose": {
+      "types": "./dist/adapters/mongoose/index.d.ts",
+      "import": "./dist/adapters/mongoose/index.js"
+    },
     "./adapters/sqlalchemy": {
       "types": "./dist/adapters/sqlalchemy/index.d.ts",
       "import": "./dist/adapters/sqlalchemy/index.js"
@@ -57,11 +61,19 @@
     "commander": "14.0.3"
   },
   "devDependencies": {
+    "mongoose": "9.13.6",
     "@types/node": "26.6.12",
     "typescript": "7.1.2",
     "vitest": "5.1.2",
     "prisma": "8.0.0-rc.45",
-    "@prisma/orm-postgres": "8.0.0-rc.29"
+    "@prisma/orm-postgres": "8.0.0-rc.29",
+    "@prisma/orm-family-mongo": "8.0.0-rc.29",
+    "@prisma/orm-framework": "8.0.0-rc.29",
+    "@prisma/orm-mongo": "8.0.0-rc.29",
+    "@prisma/orm-target-mongo": "8.0.0-rc.29",
+    "@prisma/orm-toolchain": "8.0.0-rc.29",
+    "mongodb": "7.10.1",
+    "temporal-polyfill": "1.0.8"
   },
   "engines": {
     "node": ">=20"

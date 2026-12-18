@@ -1,0 +1,8 @@
+// use prisma-8
+// Acceptable to Prisma 8; Prismax intentionally rejects BSON Int64-as-number.
+
+model Unsupported {
+  id String @id @map("_id")
+  counter BigInt(as: number)
+  @@map("e2e_unsupported")
+}
