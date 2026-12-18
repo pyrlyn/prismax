@@ -11,6 +11,7 @@ pinned to `8.1.0-2.59be4fda12412a79eeb9c2ae727b6aa723593323`), so validation mat
 ```sh
 prismax generate --adapter diesel --schema prisma/schema.prisma --out src/db        # schema.rs, models.rs
 prismax generate --adapter sqlalchemy --schema prisma/schema.prisma --out app/db    # models.py
+prismax generate --adapter diesel --schema prisma --out src/db                     # multi-file schema
 ```
 
 As a library:
@@ -118,7 +119,7 @@ with provenance via `.github/workflows/publish.yml`. Details: [docs/publishing.m
 - [x] SQLAlchemy 2.0 adapter, checked with real SQLAlchemy (`configure_mappers`, `create_all`)
 - [x] `prismax generate` CLI
 - [x] Behavioral tests ported from Prisma's validation suite
-- [ ] Multi-file schemas
+- [x] Multi-file schemas: directory input and named-file library APIs
 - [ ] Composite types (MongoDB), views
 - [ ] Run as a Prisma generator (`generator x { provider = "prismax" }`)
 - [ ] Browser build (wasm-bindgen `web` target)
@@ -127,7 +128,8 @@ with provenance via `.github/workflows/publish.yml`. Details: [docs/publishing.m
 
 - Private and not published to npm.
 - Node.js only, synchronous. The wasm package is the wasm-bindgen `nodejs` target.
-- Single-file schemas only. Diagnostics always report `fileName: "schema.prisma"`.
+- Single-string calls report `fileName: "schema.prisma"`; the named-file APIs preserve each supplied path.
+  Directory input recursively reads regular `.prisma` files in path order without following nested symlinks.
 - Generated code covers the data model, not migrations. `relationMode = "prisma"` and index
   details beyond fields and names are not visible to adapters. See each adapter's doc for
   target-specific limitations (for example, Diesel's one `joinable!` per table pair, and SQLite
