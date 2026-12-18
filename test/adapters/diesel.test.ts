@@ -203,4 +203,43 @@ model Other {
     const { source } = fixture('blog');
     expect(run(dieselAdapter, source)).toEqual(run(dieselAdapter, source));
   });
+
+  it('writes @@schema prefixes that are Rust keywords or non-ASCII identifiers', () => {
+    const source = (schema: string) =>
+      `datasource db {\n  provider = "postgresql"\n  schemas = ["${schema}", "public"]\n}\n\n` +
+      `model A {\n  id Int @id\n  @@schema("${schema}")\n}\n\n` +
+      `model B {\n  id Int @id\n  @@schema("public")\n}\n`;
+    for (const [schema, prefix] of [
+      ['type', 'r#type'],
+      ['abstract', 'r#abstract'],
+      ['gen', 'r#gen'],
+      ['\u00dcn\u00efcode', '\u00dcn\u00efcode'],
+      ['auth', 'auth'],
+    ] as const) {
+      const output = run(dieselAdapter, source(schema));
+      expect(file(output, 'schema.rs')).toContain(`\n    ${prefix}.a (id) {`);
+      expect(file(output, 'schema.rs')).toContain('\n    public.b (id) {');
+      expect(codes(output.diagnostics)).not.toContain('warning:SCHEMA_NOT_REPRESENTABLE');
+    }
+  });
+
+  it('warns when a @@schema name cannot be written in table!', () => {
+    for (const schema of ['my-schema', 'self', 'crate', 'super', 'Self']) {
+      const source =
+        `datasource db {\n  provider = "postgresql"\n  schemas = ["${schema}", "public"]\n}\n\n` +
+        `model A {\n  id Int @id\n  @@schema("${schema}")\n}\n\n` +
+        `model B {\n  id Int @id\n  @@schema("public")\n}\n`;
+      const output = run(dieselAdapter, source);
+      expect(file(output, 'schema.rs')).toContain('\n    a (id) {');
+      expect(output.diagnostics).toContainEqual({
+        severity: 'warning',
+        code: 'SCHEMA_NOT_REPRESENTABLE',
+        message:
+          '@@schema("' +
+            schema +
+            '") cannot be written in table!; the table is generated without its schema prefix',
+        model: 'A',
+      });
+    }
+  });
 });
