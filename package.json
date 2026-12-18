@@ -33,6 +33,10 @@
       "types": "./dist/adapters/diesel/index.d.ts",
       "import": "./dist/adapters/diesel/index.js"
     },
+    "./adapters/gorm": {
+      "types": "./dist/adapters/gorm/index.d.ts",
+      "import": "./dist/adapters/gorm/index.js"
+    },
     "./adapters/sqlalchemy": {
       "types": "./dist/adapters/sqlalchemy/index.d.ts",
       "import": "./dist/adapters/sqlalchemy/index.js"

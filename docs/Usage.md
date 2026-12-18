@@ -30,7 +30,7 @@ prismax generate --adapter diesel --schema schema.prisma --provider sqlite --dry
 
 | Option | Meaning |
 | --- | --- |
-| `--adapter <name>` | Output target: `diesel` or `sqlalchemy`. Required |
+| `--adapter <name>` | Output target: `diesel`, `sqlalchemy` or `gorm`. Required |
 | `--schema <file>` | Prisma schema file. Required |
 | `--out <dir>` | Output directory, created if missing. Required unless `--dry-run` is given |
 | `--provider <name>` | Overrides the datasource provider of the schema |

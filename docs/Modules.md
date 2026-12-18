@@ -7,9 +7,8 @@ tags:
 
 # Modules
 
-All source is under [src/](../src). The package has three entry points, declared in
-[package.json](../package.json): the root (`dist/index.js`), `prisma-x/adapters/diesel` and
-`prisma-x/adapters/sqlalchemy`. The `prismax` command is `dist/cli.js`.
+All source is under [src/](../src). The package entry points are declared in [package.json](../package.json):
+the root (`dist/index.js`) and the subpath for each [[adapters|adapter]]. The `prismax` command is `dist/cli.js`.
 
 ## Public entry point
 
@@ -65,8 +64,8 @@ Reference: [[core-ir|Core IR]].
 ## Adapters
 
 - [src/adapters/index.ts](../src/adapters/index.ts): the `adapters` registry by name
-  (`diesel`, `sqlalchemy`), used by the CLI.
-- [src/adapters/shared.ts](../src/adapters/shared.ts): helpers used by both adapters: `claim`,
+  (`diesel`, `sqlalchemy`, `gorm`), used by the CLI.
+- [src/adapters/shared.ts](../src/adapters/shared.ts): helpers used by multiple adapters: `claim`,
   `identifier`, `columnFields`, `docLines`, `generatedBy`.
 - [src/adapters/diesel/index.ts](../src/adapters/diesel/index.ts): `dieselAdapter`. Type mapping
   per backend is in [src/adapters/diesel/types.ts](../src/adapters/diesel/types.ts)
@@ -75,8 +74,10 @@ Reference: [[core-ir|Core IR]].
   Type mapping per dialect is in
   [src/adapters/sqlalchemy/types.ts](../src/adapters/sqlalchemy/types.ts) (`mapScalarType`).
   Reference: [[sqlalchemy|SQLAlchemy adapter]].
+- [src/adapters/gorm/index.ts](../src/adapters/gorm/index.ts): `gormAdapter`, typed Go models
+  for SQLite. Reference: [[gorm|GORM adapter]].
 
-Adapters depend on the core (`adapter`, `ir`, `names`) and on `shared`. The contract and the
+Adapters depend on the core (`adapter`, `ir`, `names`) and can use `shared`. The contract and the
 steps to add one are in [[adapters]].
 
 ## Driver and CLI
@@ -96,6 +97,8 @@ Python scripts in [scripts/](../scripts), each with tests in `scripts/tests/`:
   See [[diesel#Testing]].
 - `check_sqlalchemy_models.py`: imports and exercises the generated SQLAlchemy models. See
   [[sqlalchemy#Checking with real SQLAlchemy]].
+- `check_gorm.py`: compiles and tests generated Go models with GORM and in-memory SQLite.
+  See [[gorm#Verification]].
 
 ## Tests
 
