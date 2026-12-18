@@ -25,6 +25,10 @@
     "prismax": "./dist/cli.js"
   },
   "exports": {
+    "./adapters/seaorm": {
+      "types": "./dist/adapters/seaorm/index.d.ts",
+      "import": "./dist/adapters/seaorm/index.js"
+    },
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
