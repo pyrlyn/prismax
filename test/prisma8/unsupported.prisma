@@ -1,0 +1,11 @@
+// use prisma-8
+
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+model Audit {
+  id Uuid @id @onCreate(uuid(7))
+  label String
+}
