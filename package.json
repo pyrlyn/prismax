@@ -33,6 +33,10 @@
       "types": "./dist/adapters/diesel/index.d.ts",
       "import": "./dist/adapters/diesel/index.js"
     },
+    "./adapters/sequelize": {
+      "types": "./dist/adapters/sequelize/index.d.ts",
+      "import": "./dist/adapters/sequelize/index.js"
+    },
     "./adapters/sqlalchemy": {
       "types": "./dist/adapters/sqlalchemy/index.d.ts",
       "import": "./dist/adapters/sqlalchemy/index.js"
@@ -55,6 +59,8 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
+    "sequelize": "6.37.8",
+    "sqlite3": "6.0.1",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
   },
