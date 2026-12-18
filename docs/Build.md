@@ -13,10 +13,11 @@ tags:
 
 | Tool | Version |
 | --- | --- |
-| Node.js | 22 |
+| Node.js | 22.23.4 |
 | pnpm | 12.3.4 |
-| Python | 3.12 |
-| Rust | stable |
+| Python | 3.12.15 |
+| Rust | 1.100.1 |
+| CUE | 0.18.0 |
 
 `package.json` declares `engines.node >= 20`. Python is used only by the scripts in `scripts/`,
 and Rust only by the optional Diesel compile check. The dependency versions (`typescript`,
@@ -61,11 +62,14 @@ Accept changed adapter snapshots with `pnpm vitest run test/adapters -u` after r
 ## CI and release
 
 [CI](../.github/workflows/ci.yml) runs on pull requests and main pushes on a GitHub-hosted Linux
-runner. It checks types, runs Vitest and the Python harness unit tests, builds the package,
+runner using the same pinned [mise tools](../mise.toml) as local development. It checks types, runs Vitest and the Python harness unit tests, builds the package,
 compile-checks generated Diesel fixtures, checks generated models with real SQLAlchemy, and runs
 `npm pack --dry-run --ignore-scripts` after the build. The fixture commands use local data; no live
 database, npm credentials, or publication is required. CI verifies that Cargo and SQLAlchemy
 are installed because the standalone fixture scripts intentionally skip when a prerequisite is missing.
+
+Edit the authoritative [CUE source](../ci/ci.cue), then run `mise run ci:gen` and commit the
+updated YAML. `mise run ci:check` verifies the YAML has no drift; CI runs this check too.
 
 [Publishing](../.github/workflows/publish.yml) is separate: only a published GitHub release or
 manual dispatch with an existing tag can publish to npm. See [[publishing|CI and npm publishing]].
