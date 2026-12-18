@@ -33,6 +33,10 @@
       "types": "./dist/adapters/diesel/index.d.ts",
       "import": "./dist/adapters/diesel/index.js"
     },
+    "./adapters/drizzle": {
+      "types": "./dist/adapters/drizzle/index.d.ts",
+      "import": "./dist/adapters/drizzle/index.js"
+    },
     "./adapters/sqlalchemy": {
       "types": "./dist/adapters/sqlalchemy/index.d.ts",
       "import": "./dist/adapters/sqlalchemy/index.js"
@@ -54,6 +58,7 @@
     "@prisma/prisma-schema-wasm": "8.1.0-2.59be4fda12412a79eeb9c2ae727b6aa723593323"
   },
   "devDependencies": {
+    "drizzle-orm": "0.45.4",
     "@types/node": "24.9.1",
     "typescript": "5.9.3",
     "vitest": "4.0.3"
