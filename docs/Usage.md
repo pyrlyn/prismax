@@ -32,7 +32,7 @@ prismax generate --adapter diesel --schema prisma --out src/db                  
 | Option | Meaning |
 | --- | --- |
 | `--adapter <name>` | Output target: `diesel` or `sqlalchemy`. Required |
-| `--schema <file|dir>` | Prisma schema file or directory of `.prisma` files. Required |
+| `--schema <file\|dir>` | Prisma schema file or directory of `.prisma` files. Required |
 | `--out <dir>` | Output directory, created if missing. Required unless `--dry-run` is given |
 | `--provider <name>` | Overrides the datasource provider of the schema |
 | `--dry-run` | Prints the generated files to stdout instead of writing them |

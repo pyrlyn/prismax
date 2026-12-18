@@ -133,8 +133,8 @@ version, run the suite and update the assertions that changed.
   Multi-file validation and extraction use Prisma’s native named-file format, without concatenating the files.
 - The AST holds what the datamodel holds, plus what the source scan recovers. There are no
   plain `//` comments or attribute positions. Generators and composite types are not mapped.
-- The source scan reads one schema text. It relies on the engine having validated it first, so
-  an invalid schema never reaches it.
+- Source recovery scans each schema file independently after the engine validates the full
+  schema, so an invalid schema never reaches the scan.
 - `getDmmf` panics (`ENGINE_PANIC`) on model names that start with a non-ASCII character. This
   is a bug in the pinned engine build; `parseSchema` uses `get_datamodel`, which is unaffected.
 - Errors that only `get_config` reports (after validation passed) carry no spans.

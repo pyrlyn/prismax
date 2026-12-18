@@ -26,7 +26,7 @@ const USAGE = `Usage: prismax generate --adapter <${Object.keys(adapters).join('
 
 Options:
   --adapter <name>     output target
-  --schema <file|dir>      Prisma schema file or a directory of .prisma files
+  --schema <file|dir>  Prisma schema file or a directory of .prisma files
   --out <dir>          output directory (created if missing)
   --provider <name>    override the datasource provider (postgresql, mysql, sqlite, ...)
   --dry-run            print the generated files to stdout instead of writing them
