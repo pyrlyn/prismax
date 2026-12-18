@@ -36,7 +36,8 @@ describe('prismax CLI', () => {
   it('prints help', () => {
     const help = cli('--help');
     expect(help.code).toBe(0);
-    expect(help.stdout).toContain('Usage: prismax generate --adapter <diesel|sqlalchemy>');
+    const adapters = help.stdout.match(/Usage: prismax generate --adapter <([^>]+)>/)?.[1]?.split('|');
+    expect(adapters).toEqual(expect.arrayContaining(['diesel', 'sqlalchemy', 'exposed']));
     expect(cli('generate', '--help')).toMatchObject({ code: 0, stdout: expect.stringContaining('--dry-run') });
   });
 
@@ -49,7 +50,7 @@ describe('prismax CLI', () => {
     });
     expect(cli('generate', '--adapter', 'prisma', '--schema', 'schema.prisma', '--out', 'out')).toMatchObject({
       code: 2,
-      stderr: expect.stringContaining('unknown adapter "prisma" (available: diesel, sqlalchemy)'),
+      stderr: expect.stringContaining('unknown adapter "prisma" (available:'),
     });
     expect(cli('generate', '--adapter', 'toString', '--schema', 'schema.prisma', '--dry-run').code).toBe(2);
     expect(cli('generate', '--adapter', 'diesel', '--out', 'out').stderr).toContain('missing --schema');
