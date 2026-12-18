@@ -6,7 +6,8 @@ mod entities;
 mod tests {
     use super::entities::{category, current_user, membership};
     use sea_orm::{
-        ActiveModelTrait, ConnectionTrait, Database, DbBackend, EntityName, EntityTrait,
+        ActiveModelTrait, ColumnTrait, ConnectionTrait, Database, DbBackend, EntityName,
+        EntityTrait,
         IdenStatic, Iterable, PrimaryKeyTrait, Set, Statement,
     };
 

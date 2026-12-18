@@ -43,6 +43,7 @@ workflow: {
 					"""
 			},
 			{name: "Compile generated Diesel fixtures", run: "mise exec python -- python3 scripts/compile_check_diesel.py"},
+			{name: "Run generated SeaORM models against SQLite", run: "mise exec -- python3 scripts/check_seaorm_models.py"},
 			{
 				name: "Check generated SQLAlchemy models"
 				run: """

@@ -34,6 +34,9 @@ your existing tool and set values as required by that schema.
 Run the locked CLI → Rust → SQLite fixture with:
 
 ```sh
-pnpm build
-python3 scripts/check_seaorm_models.py
+mise exec -- pnpm build
+mise exec -- python3 scripts/check_seaorm_models.py
 ```
+
+The GitHub Actions CI workflow runs the same fixture after building the CLI and
+uses the Rust, Python, and Node versions pinned in `mise.toml`.
