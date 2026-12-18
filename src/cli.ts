@@ -9,12 +9,13 @@
 import { mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs } from 'node:util';
+import { Command, CommanderError } from 'commander';
 import { adapters } from './adapters/index.js';
 import { formatDiagnostic } from './core/adapter.js';
 import type { Diagnostic } from './errors.js';
 import { generate, generateFromFiles } from './generate.js';
 import type { SchemaFile } from './parser.js';
+import { loadPrisma8Schema } from './prisma8.js';
 
 export interface CliIo {
   readonly stdout: (text: string) => void;
@@ -22,10 +23,12 @@ export interface CliIo {
   readonly cwd: string;
 }
 
-const USAGE = `Usage: prismax generate --adapter <${Object.keys(adapters).join('|')}> --schema <file|dir> --out <dir> [options]
+const USAGE = `Usage: prismax generate --adapter <${Object.keys(adapters).join('|')}> (--schema <file|dir> | --config <file>) --out <dir> [options]
 
 Options:
   --adapter <name>     output target
+  --generator <name>   alias for --adapter
+  --config <file>      emit and read a Prisma 8 contract using this config
   --schema <file|dir>  Prisma schema file or a directory of .prisma files
   --out <dir>          output directory (created if missing)
   --provider <name>    override the datasource provider (postgresql, mysql, sqlite, ...)
@@ -57,34 +60,63 @@ function readSchemaDirectory(root: string): SchemaFile[] {
 }
 
 function runGenerate(args: string[], io: CliIo): number {
-  const { values } = parseArgs({
-    args,
-    options: {
-      adapter: { type: 'string' },
-      schema: { type: 'string' },
-      out: { type: 'string' },
-      provider: { type: 'string' },
-      'dry-run': { type: 'boolean', default: false },
-    },
-    strict: true,
-    allowPositionals: false,
-  });
-  if (values.adapter === undefined) throw new UsageError('missing --adapter');
-  const adapter = Object.hasOwn(adapters, values.adapter) ? adapters[values.adapter] : undefined;
-  if (adapter === undefined) {
-    throw new UsageError(`unknown adapter "${values.adapter}" (available: ${Object.keys(adapters).join(', ')})`);
+  // Preserve the legacy exit status for ambiguous separated values. An
+  // intentional leading hyphen is still accepted using --option=value.
+  const valueFlags = new Set(['--adapter', '--generator', '--schema', '--config', '--out', '--provider']);
+  for (const [index, arg] of args.entries()) {
+    if (arg === '--') break;
+    if (valueFlags.has(arg) && args[index + 1]?.startsWith('-')) {
+      throw new UsageError("Option '" + arg + "' has an ambiguous argument; use " + arg + "=VALUE.");
+    }
   }
-  if (values.schema === undefined) throw new UsageError('missing --schema');
-  const dryRun = values['dry-run'] === true;
+  const command = new Command('prismax generate')
+    .exitOverride()
+    .configureOutput({ writeErr: () => {} })
+    .helpOption(false)
+    .allowExcessArguments(false)
+    .option('--adapter <name>')
+    .option('--generator <name>')
+    .option('--schema <path>')
+    .option('--config <path>')
+    .option('--out <path>')
+    .option('--provider <name>')
+    .option('--dry-run');
+  command.parse(args, { from: 'user' });
+  const values = command.opts<{
+    adapter?: string;
+    generator?: string;
+    schema?: string;
+    config?: string;
+    out?: string;
+    provider?: string;
+    dryRun?: boolean;
+  }>();
+  if (values.adapter !== undefined && values.generator !== undefined && values.adapter !== values.generator) {
+    throw new UsageError('--adapter and --generator must select the same adapter');
+  }
+  const name = values.adapter ?? values.generator;
+  if (name === undefined) throw new UsageError('missing --adapter (or --generator)');
+  const adapter = Object.hasOwn(adapters, name) ? adapters[name] : undefined;
+  if (adapter === undefined) {
+    throw new UsageError(`unknown adapter "${name}" (available: ${Object.keys(adapters).join(', ')})`);
+  }
+  if (values.schema === undefined && values.config === undefined) throw new UsageError('missing --schema or --config');
+  if (values.schema !== undefined && values.config !== undefined) throw new UsageError('use --schema or --config, not both');
+  if (values.config !== undefined && values.provider !== undefined) throw new UsageError('--provider cannot override a Prisma 8 contract');
+  const dryRun = values.dryRun === true;
   if (values.out === undefined && !dryRun) throw new UsageError('missing --out (or pass --dry-run)');
 
-  const schemaArg = values.schema;
+  const schemaArg = values.schema ?? values.config ?? '';
   const schemaPath = resolve(io.cwd, schemaArg);
   let source: string | readonly SchemaFile[];
   let isDirectory = false;
   try {
-    isDirectory = statSync(schemaPath).isDirectory();
-    source = isDirectory ? readSchemaDirectory(schemaPath) : readFileSync(schemaPath, 'utf8');
+    if (values.config !== undefined) {
+      source = loadPrisma8Schema(schemaPath, io.cwd);
+    } else {
+      isDirectory = statSync(schemaPath).isDirectory();
+      source = isDirectory ? readSchemaDirectory(schemaPath) : readFileSync(schemaPath, 'utf8');
+    }
   } catch (error) {
     // Only show the supplied root, not the resolved paths of failures during directory traversal.
     const message = isDirectory && !(error instanceof SchemaDirectoryError)
@@ -153,9 +185,13 @@ export function runCli(args: readonly string[], io: CliIo): number {
     }
     return runGenerate(rest, io);
   } catch (error) {
-    // parseArgs reports unknown or malformed options as TypeErrors with a code.
-    if (error instanceof UsageError || (error as { code?: unknown }).code?.toString().startsWith('ERR_PARSE_ARGS')) {
-      io.stderr(`error: ${(error as Error).message}\n\n${USAGE}`);
+    // Commander throws instead of exiting so programmatic callers receive the same exit code.
+    if (error instanceof UsageError || error instanceof CommanderError) {
+      let message = error.message.replace(/^error: /, '');
+      if (error instanceof CommanderError && error.code === 'commander.unknownOption') {
+        message = message.replace(/^unknown option/, 'Unknown option');
+      }
+      io.stderr(`error: ${message}\n\n${USAGE}`);
       return 2;
     }
     throw error;

@@ -1,3 +1,4 @@
+// Verify Mongoose adapter generation, BSON types, and unsupported features.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

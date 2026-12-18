@@ -1,3 +1,8 @@
+---
+title: Mongoose adapter (MongoDB)
+tags: [prismax, reference]
+---
+
 # Mongoose adapter (MongoDB)
 
 Generate ECMAScript-module schema definitions from a supported Prisma schema:
@@ -37,7 +42,9 @@ References, unique or secondary indexes, enums, other unsupported
 native/BSON types, recursive composites and unhandled defaults report an
 error and produce no partial file. The adapter does not connect, create a
 collection, migrate documents, or generate joins. The integration test
-uses the real Mongoose package and its BSON encoder without a server.
+uses the real Mongoose package and its BSON encoder without a server. The
+separate [[mongodb-cli-e2e|live CRUD fixture]] uses the installed CLI with
+official Prisma 8 contract emission and an authenticated MongoDB server.
 
 The programmatic entry point is `prisma-x/adapters/mongoose`.
 See [Mongoose schema types](https://mongoosejs.com/docs/schematypes.html)
