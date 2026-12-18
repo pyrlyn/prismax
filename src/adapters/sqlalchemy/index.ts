@@ -107,7 +107,8 @@ function comment(documentation: string | null, indent: string): string[] {
 
 function docstring(documentation: string | null, indent: string): string[] {
   if (documentation === null) return [];
-  const text = documentation.replace(/\\/g, '\\\\').replace(/"""/g, '\\"\\"\\"');
+  // Every quote is escaped, so a docstring ending in " cannot merge with the closing quotes.
+  const text = documentation.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
   const lines = text.split('\n');
   if (lines.length === 1) return [`${indent}"""${text.trim()}"""`, ''];
   return [`${indent}"""${lines[0]?.trim() ?? ''}`, ...lines.slice(1).map((l) => `${indent}${l.trimEnd()}`), `${indent}"""`, ''];
