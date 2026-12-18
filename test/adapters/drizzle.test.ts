@@ -83,9 +83,15 @@ describe('Drizzle PostgreSQL adapter', () => {
         const invalid: Insert = { ...row, count: 1 };
         void invalid;
       `);
+      writeFileSync(join(work, 'tsconfig.json'), JSON.stringify({
+        compilerOptions: {
+          strict: true, skipLibCheck: true, esModuleInterop: true,
+          module: 'NodeNext', target: 'ES2022', types: ['node'], rootDir: '.', outDir: 'out',
+        },
+        files: ['proof.ts'],
+      }));
       execFileSync(process.execPath, [join(root, 'node_modules', 'typescript', 'bin', 'tsc'),
-        '--strict', '--skipLibCheck', '--esModuleInterop', '--module', 'NodeNext', '--target', 'ES2022',
-        '--outDir', join(work, 'out'), join(work, 'proof.ts')], { stdio: 'pipe', timeout: 20_000 });
+        '-p', join(work, 'tsconfig.json')], { stdio: 'inherit', timeout: 20_000 });
       execFileSync(process.execPath, [join(work, 'out', 'proof.js')], { stdio: 'pipe', timeout: 10_000 });
     } finally {
       rmSync(work, { recursive: true, force: true });
@@ -113,6 +119,8 @@ describe('Drizzle PostgreSQL adapter', () => {
     [postgres + 'model A {\n id Int @id\n sku String @unique(sort: Desc)\n}', 'UNSUPPORTED_INDEX'],
     [postgres + 'model A {\n id Int @id\n field String @default(dbgenerated("version()"))\n}', 'UNSUPPORTED_DEFAULT'],
     [postgres + 'model A {\n id Int @id\n secret Bytes\n}', 'UNSUPPORTED_TYPE'],
+    ['datasource db {\n provider = "postgresql"\n schemas = ["other"]\n}\n' +
+      'model A {\n id Int @id\n @@schema("other")\n}', 'UNSUPPORTED_SCHEMA'],
     [postgres + 'model A {\n id Int @id\n ts DateTime @updatedAt\n}', 'UNSUPPORTED_UPDATED_AT'],
     [postgres + 'model A {\n id Int @id\n bs B[]\n}\nmodel B {\n id Int @id\n aId Int\n a A @relation(fields: [aId], references: [id])\n}', 'UNSUPPORTED_RELATION'],
   ])('refuses incomplete schema rather than writing partial output (%#)', (source, code) => {

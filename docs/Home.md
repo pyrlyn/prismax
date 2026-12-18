@@ -29,6 +29,8 @@ is `prismax`.
 - [[diesel|Diesel adapter]]: generated `schema.rs` and `models.rs`, type mapping, diagnostics
 - [[sqlalchemy|SQLAlchemy adapter]]: generated `models.py`, type mapping, diagnostics
 - [[cli|CLI]]: options, streams and exit codes
+- [[drizzle|Drizzle adapter]]: PostgreSQL schema generation and isolated CRUD proof
+- [[prisma8|Prisma 8 contracts]]: generate from the official CLI contract artifact
 
 ## Testing and release
 

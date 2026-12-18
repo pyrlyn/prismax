@@ -1,0 +1,52 @@
+---
+title: Generate from a Prisma 8 contract
+tags: [prismax, guide]
+---
+
+# Generate from a Prisma 8 contract
+
+Prisma 8 replaced the legacy `generator` block and `prisma generate` with
+`prisma contract emit`. Install the Prisma 8 CLI in the project containing
+`prisma.config.ts`. Our integration fixture pins the available 8.0.0-rc.45
+CLI and the corresponding PostgreSQL layer 8.0.0-rc.29.
+
+```sh
+pnpm exec prismax generate --config prisma.config.ts --generator diesel --out generated
+```
+
+Prismax runs the project-local official Prisma 8 CLI offline, then translates
+the emitted `contract.json` into adapter input. `--generator` selects a
+Prismax adapter by name and is an alias for `--adapter`. The existing
+`--schema` mode still accepts a legacy Prisma schema file or directory without
+requiring the Prisma CLI. The two inputs are mutually exclusive. Neither mode
+creates or modifies a database.
+
+The initial contract bridge covers PostgreSQL public tables with mapped
+model/column names, supported scalar codecs, nullable fields, IDs, unique
+constraints, and autoincrement. It rejects unsupported targets and
+representations, including foreign keys, relations, secondary indexes and
+other defaults (including client-side execution rules and extension metadata), instead of silently dropping them. This is not general
+Prisma 8 adapter coverage. Use a real target database and the target
+language's test runner to verify CRUD after generation.
+
+## PostgreSQL end-to-end tests
+
+The dedicated CI job starts a disposable PostgreSQL 17.12 service. To run locally, start a fresh
+loopback service using database, role, and password `prismax_e2e` and an empty `public` schema.
+Install the PostgreSQL client development library (`libpq-dev` on Debian/Ubuntu), then run:
+
+```sh
+mise exec -- pnpm build
+mise exec -- python3 scripts/check_prisma8_diesel_postgres.py --port 5432
+```
+
+The test runs the published CLI entry point with `--config`, invokes real Prisma 8 contract
+emission, compiles the generated Rust, and exercises insert, read, update, reread, and delete.
+It deliberately excludes `public` from the search path to verify schema-qualified SQL, and
+rolls back all writes and DDL. This test covers the simple `User` contract, not relations or
+secondary indexes.
+
+The same service runs the Prisma 8 SQLAlchemy fixture, using pytest
+and [hash-pinned dependencies](../test/prisma8-sqlalchemy-e2e/requirements.txt),
+before Diesel. It tests the same generated table and rolls back its work; the
+Diesel test then independently checks that no public tables survived.
