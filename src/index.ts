@@ -16,6 +16,8 @@ export type {
   ScalarField,
   EnumField,
   RelationField,
+  CompositeField,
+  CompositeType,
   UnsupportedField,
   FieldDefault,
   Index,
