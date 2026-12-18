@@ -60,12 +60,12 @@ Accept changed adapter snapshots with `pnpm vitest run test/adapters -u` after r
 
 ## CI and release
 
-The repository has one workflow, [.github/workflows/publish.yml](../.github/workflows/publish.yml).
-It runs when a GitHub release is published or by manual dispatch with an existing tag. It checks
-that the tag matches the `package.json` version, runs `pnpm typecheck`, `pnpm test` and
-`pnpm build`, then `npm publish --provenance --access public`. Details and the release steps are
-in [[publishing|CI and npm publishing]].
+[CI](../.github/workflows/ci.yml) runs on pull requests and main pushes on a GitHub-hosted Linux
+runner. It checks types, runs Vitest and the Python harness unit tests, builds the package,
+compile-checks generated Diesel fixtures, checks generated models with real SQLAlchemy, and runs
+`npm pack --dry-run --ignore-scripts` after the build. The fixture commands use local data; no live
+database, npm credentials, or publication is required. CI verifies that Cargo and SQLAlchemy
+are installed because the standalone fixture scripts intentionally skip when a prerequisite is missing.
 
-> [!note]
-> No workflow in this repository runs on pull requests. Run `pnpm typecheck` and `pnpm test`
-> locally before opening one.
+[Publishing](../.github/workflows/publish.yml) is separate: only a published GitHub release or
+manual dispatch with an existing tag can publish to npm. See [[publishing|CI and npm publishing]].
