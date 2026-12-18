@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -7,7 +7,7 @@ import { mongooseAdapter } from '../../src/adapters/mongoose/index.js';
 import { runCli } from '../../src/cli.js';
 import { buildIr } from '../../src/core/build.js';
 import { generate } from '../../src/generate.js';
-import { parseSchema } from '../../src/parser.js';
+import { parseSchema, parseSchemaFiles } from '../../src/parser.js';
 
 const mongo = 'datasource db {\n provider = "mongodb"\n}\n';
 const fixture = mongo + `
@@ -112,6 +112,40 @@ describe('Mongoose MongoDB adapter', () => {
       execFileSync(process.execPath, [join(work, 'run.mjs')], { timeout: 15_000, stdio: 'pipe' });
     } finally {
       rmSync(work, { recursive: true, force: true });
+    }
+  });
+
+  it('generates the same embedded schema from a directory as from one schema file', () => {
+    const files = [
+      { path: 'db.prisma', source: mongo },
+      { path: 'models/user.prisma', source: fixture.slice(mongo.length, fixture.indexOf('type Address')) },
+      { path: 'types.prisma', source: fixture.slice(fixture.indexOf('type Address')) },
+    ];
+    const parsed = parseSchemaFiles(files);
+    if (!parsed.ok) throw new Error(parsed.error.message);
+    expect(parsed.value.relations).toEqual([]);
+    const ir = buildIr(parsed.value);
+    expect(ir.models[0]?.fields).toContainEqual(expect.objectContaining({
+      kind: 'scalar', name: 'id', dbName: '_id', nativeType: { name: 'ObjectId', args: [] },
+    }));
+    expect(ir.models[0]?.fields).toContainEqual(expect.objectContaining({
+      kind: 'composite', type: 'Address', dbName: 'postal_address',
+    }));
+    const root = mkdtempSync(join(fileURLToPath(new URL('../', import.meta.url)), '.mongoose-split-'));
+    try {
+      mkdirSync(join(root, 'schema/models'), { recursive: true });
+      for (const file of files) writeFileSync(join(root, 'schema', file.path), file.source);
+      let stdout = '';
+      let stderr = '';
+      const status = runCli(['generate', '--adapter', 'mongoose', '--schema', 'schema', '--dry-run'], {
+        cwd: root, stdout: (chunk) => (stdout += chunk), stderr: (chunk) => (stderr += chunk),
+      });
+      expect({ status, stderr }).toEqual({ status: 0, stderr: '' });
+      const expected = output(fixture).files[0]?.contents;
+      expect(expected).toBeTruthy();
+      expect(stdout).toContain(expected);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
     }
   });
 

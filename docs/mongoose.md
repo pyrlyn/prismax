@@ -42,3 +42,6 @@ uses the real Mongoose package and its BSON encoder without a server.
 The programmatic entry point is `prisma-x/adapters/mongoose`.
 See [Mongoose schema types](https://mongoosejs.com/docs/schematypes.html)
 and [embedded documents](https://mongoosejs.com/docs/subdocs.html).
+
+The CLI also accepts a directory of Prisma files. You can split the MongoDB datasource,
+models and embedded types across files; see [[Usage]] for directory handling.
