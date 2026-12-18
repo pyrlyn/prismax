@@ -29,6 +29,7 @@ workflow: {
 			{run: "mise exec -- pnpm typecheck"},
 			{run: "mise exec -- pnpm test"},
 			{run: "mise exec -- pnpm build"},
+			{name: "Generate ORM output through Prisma 8 contract emit", run: "mise exec -- pnpm check:prisma8"},
 			{run: "mise exec -- npm pack --dry-run --ignore-scripts"},
 			{run: "mise exec python -- python3 -m unittest discover -s scripts/tests"},
 			{
