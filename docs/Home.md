@@ -26,6 +26,7 @@ is `prismax`.
 - [[parser]]: the wasm engine wrapper, result and error types
 - [[core-ir|Core IR]]: the neutral IR and what `buildIr` resolves
 - [[adapters]]: the adapter contract and how to write an adapter
+- [[doctrine|Doctrine adapter]]: generated PHP 8 entities for SQLite
 - [[diesel|Diesel adapter]]: generated `schema.rs` and `models.rs`, type mapping, diagnostics
 - [[sqlalchemy|SQLAlchemy adapter]]: generated `models.py`, type mapping, diagnostics
 - [[cli|CLI]]: options, streams and exit codes

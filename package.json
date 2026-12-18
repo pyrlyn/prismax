@@ -29,6 +29,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./adapters/doctrine": {
+      "types": "./dist/adapters/doctrine/index.d.ts",
+      "import": "./dist/adapters/doctrine/index.js"
+    },
     "./adapters/diesel": {
       "types": "./dist/adapters/diesel/index.d.ts",
       "import": "./dist/adapters/diesel/index.js"

@@ -7,11 +7,11 @@ tags:
 
 # Adapters
 
-An adapter turns the [[core-ir|core IR]] into source files for one target. Two adapters are
-built in:
+An adapter turns the [[core-ir|core IR]] into source files for one target. Built-in adapters:
 
 | Name | Entry point | Output | Docs |
 | --- | --- | --- | --- |
+| `doctrine` | `prisma-x/adapters/doctrine` (`doctrineAdapter`) | PHP entity files | [[doctrine\|doctrine.md]] |
 | `diesel` | `prisma-x/adapters/diesel` (`dieselAdapter`) | `schema.rs`, `models.rs` | [[diesel\|diesel.md]] |
 | `sqlalchemy` | `prisma-x/adapters/sqlalchemy` (`sqlalchemyAdapter`) | `models.py` | [[sqlalchemy\|sqlalchemy.md]] |
 
@@ -81,12 +81,12 @@ pnpm vitest run test/adapters -u          # accept changed snapshots after revie
 ```
 
 Snapshots live in `test/adapters/__snapshots__/<adapter>/<fixture>/`. Each holds the generated
-files and a `diagnostics.txt`. Two scripts check generated code with the real target toolchain:
-`pnpm compile-check` (Diesel, `cargo check`) and `pnpm check:sqlalchemy` (imports, mapper
-configuration and DDL with SQLAlchemy).
+files and a `diagnostics.txt`. Target-toolchain checks include
+`pnpm compile-check` (Diesel, `cargo check`), `pnpm check:sqlalchemy` (imports, mapper
+configuration and DDL), and the [[doctrine#Run the real Doctrine check|Doctrine SQLite fixture]].
 
 ## Limitations
 
 - Adapters see only the IR. Anything the IR does not carry is unavailable to every adapter (see
   [[core-ir#Limitations|core-ir.md]]).
-- Adapters only generate code; neither one generates migrations.
+- Adapters only generate code; they do not generate migrations.
