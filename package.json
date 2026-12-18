@@ -36,6 +36,10 @@
     "./adapters/sqlalchemy": {
       "types": "./dist/adapters/sqlalchemy/index.d.ts",
       "import": "./dist/adapters/sqlalchemy/index.js"
+    },
+    "./adapters/typeorm": {
+      "types": "./dist/adapters/typeorm/index.d.ts",
+      "import": "./dist/adapters/typeorm/index.js"
     }
   },
   "files": [
@@ -55,6 +59,8 @@
   },
   "devDependencies": {
     "@types/node": "24.9.1",
+    "sql.js": "1.17.0",
+    "typeorm": "1.1.4",
     "typescript": "5.9.3",
     "vitest": "4.0.3"
   },
