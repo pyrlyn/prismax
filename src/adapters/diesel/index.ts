@@ -53,6 +53,19 @@ const DIESEL_SQL_TYPES = new Set(
   ).split(' '),
 );
 
+// @@schema names that cannot prefix a table in table!: self, crate, super and Self
+// cannot be raw identifiers.
+const UNRAWABLE_SCHEMA_NAMES = new Set(['self', 'crate', 'super', 'Self']);
+// Keywords that r# turns into identifiers (strict, reserved and weak, without the four above).
+const RAW_SCHEMA_KEYWORDS = new Set(
+  (
+    'as async await break const continue dyn else enum extern false fn for if impl in let loop ' +
+    'match mod move mut pub ref return static struct trait true type unsafe use where while ' +
+    'abstract become box do final macro override priv typeof unsized virtual yield try gen union'
+  ).split(' '),
+);
+const RUST_IDENT = /^[\p{ID_Start}_]\p{ID_Continue}*$/u;
+
 interface Column {
   readonly ident: string;
   readonly sqlName: string;
@@ -146,6 +159,36 @@ class DieselGenerator {
       ],
       diagnostics: this.diagnostics.items,
     };
+  }
+
+  /** Diagnostic location of a table: its model, or the relation name of a join table. */
+  private modelOf(table: Table): { model: string } {
+    for (const [key, t] of this.tables) {
+      if (t === table) return { model: key.startsWith('\u0000') ? key.slice(1) : key };
+    }
+    return { model: table.ident };
+  }
+
+  /**
+   * The schema prefix of a table (schema.), or '' when there is none. Schema names that are
+   * Rust keywords get r#; names that table! cannot express (not an identifier, or
+   * self/crate/super/Self) are left out with a warning, because the table then resolves in the
+   * connection's default schema.
+   */
+  private schemaPrefix(table: Table): string {
+    const schema = table.schema;
+    if (schema === null) return '';
+    if (RUST_IDENT.test(schema) && !UNRAWABLE_SCHEMA_NAMES.has(schema)) {
+      return (RAW_SCHEMA_KEYWORDS.has(schema) ? 'r#' : '') + schema + '.';
+    }
+    this.diagnostics.warning(
+      'SCHEMA_NOT_REPRESENTABLE',
+      '@@schema("' +
+        schema +
+        '") cannot be written in table!; the table is generated without its schema prefix',
+      this.modelOf(table),
+    );
+    return '';
   }
 
   private usesDateTime(): boolean {
@@ -429,7 +472,7 @@ class DieselGenerator {
       }
       out.push(...docComments(table.documentation, '    '));
       if (table.sqlName !== table.ident) out.push(`    #[sql_name = ${rustString(table.sqlName)}]`);
-      const schema = table.schema !== null && /^[A-Za-z_][A-Za-z0-9_]*$/.test(table.schema) ? `${table.schema}.` : '';
+      const schema = this.schemaPrefix(table);
       out.push(`    ${schema}${table.ident} (${table.primaryKey.join(', ')}) {`);
       for (const column of table.columns) {
         out.push(...docComments(column.field?.documentation ?? null, '        '));

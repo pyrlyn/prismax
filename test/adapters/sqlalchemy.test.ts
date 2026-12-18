@@ -214,4 +214,14 @@ model Item {
     const mongo = run(sqlalchemyAdapter, `${ds('mongodb')}model A {\n  id String @id @map("_id")\n}\n`);
     expect(mongo).toEqual({ files: [], diagnostics: [expect.objectContaining({ severity: 'error', code: 'UNSUPPORTED_PROVIDER' })] });
   });
+
+  it('escapes quotes in docstrings so a trailing quote cannot break the generated Python', () => {
+    const source =
+      `${ds('postgresql')}\n/// Says "hello"\nmodel Quote {\n  id Int @id\n}\n\n` +
+      '/// Enum doc "q"\nenum Status {\n  A\n}\n';
+    const models = file(run(sqlalchemyAdapter, source), 'models.py');
+    expect(models).toContain("    \"\"\"Says \\\"hello\\\"\"\"\"");
+    expect(models).toContain("    \"\"\"Enum doc \\\"q\\\"\"\"\"");
+    expect(models).not.toContain("\"\"\"Says \"hello\"\"\"\"");
+  });
 });
