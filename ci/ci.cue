@@ -52,4 +52,49 @@ workflow: {
 			},
 		]
 	}
+
+	jobs: "prisma8-postgres-e2e": {
+		name:              "Prisma 8 ORM end-to-end (PostgreSQL)"
+		"runs-on":         "ubuntu-24.04"
+		"timeout-minutes": 12
+		services: postgres: {
+			image: "postgres:17.12-trixie@sha256:2c8b5bd9fc09bfde001dd6a6f7cd19294a20be098d555b64c945a1de8a233a49"
+			env: {
+				POSTGRES_USER:        "prismax_e2e"
+				POSTGRES_PASSWORD:    "prismax_e2e"
+				POSTGRES_DB:          "prismax_e2e"
+				POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+			}
+			ports:   ["5432/tcp"]
+			options: "--health-cmd \"pg_isready -h 127.0.0.1 -U prismax_e2e -d prismax_e2e\" --health-interval 5s --health-timeout 3s --health-retries 12"
+		}
+		steps: [
+			{uses: _actions.checkout, with: {"persist-credentials": false}},
+			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			{run: "mise install node pnpm python rust"},
+			{run: "mise exec -- pnpm install --frozen-lockfile"},
+			{run: "mise exec -- pnpm build"},
+			{
+				name: "Install PostgreSQL client headers"
+				run: """
+					sudo apt-get update
+					sudo apt-get install -y --no-install-recommends libpq-dev
+					"""
+			},
+			{
+				name: "Run generated SQLAlchemy models against PostgreSQL (pytest)"
+				env: PRISMAX_PRISMA8_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
+				run: """
+					mise exec python -- python3 -m venv "$RUNNER_TEMP/prismax-sqlalchemy"
+					"$RUNNER_TEMP/prismax-sqlalchemy/bin/python" -m pip install --only-binary :all: --require-hashes -r test/prisma8-sqlalchemy-e2e/requirements.txt
+					mise exec -- "$RUNNER_TEMP/prismax-sqlalchemy/bin/python" -m pytest -v test/prisma8-sqlalchemy-e2e/test_postgres.py
+					"""
+			},
+			{
+				name: "Run generated Diesel models against PostgreSQL"
+				env: PGPORT: "${{ job.services.postgres.ports[5432] }}"
+				run: "mise exec -- python3 scripts/check_prisma8_diesel_postgres.py --port \"$PGPORT\""
+			},
+		]
+	}
 }
