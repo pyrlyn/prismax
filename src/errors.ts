@@ -23,7 +23,7 @@ export interface Diagnostic extends SourceSpan {
 }
 
 export type SchemaErrorCode =
-  /** The input was not a string. */
+  /** The input was not a schema string or a valid list of schema files. */
   | 'INVALID_INPUT'
   /** The schema failed Prisma validation (syntax or semantic errors). */
   | 'VALIDATION_FAILED'

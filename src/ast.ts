@@ -288,12 +288,11 @@ function fieldsOf(model: DmmfModel, recovered: RecoveredModel | undefined): Fiel
 }
 
 /**
- * Maps the DMMF datamodel to the AST. `source` is the schema text. It is
- * scanned for what the DMMF leaves out: `Unsupported(...)` and `@ignore`
+ * Maps the DMMF datamodel to the AST. The schema sources are scanned for what the DMMF leaves out: `Unsupported(...)` and `@ignore`
  * fields, `@@ignore` models and `@relation(map: ...)` names.
  */
-export function buildAst(datamodel: DmmfDatamodel, datasources: readonly Datasource[], source = ''): SchemaAst {
-  const recovered = source === '' ? [] : recoverModels(source, datamodel.enums.map((e) => e.name), datamodel.types.map((t) => t.name));
+export function buildAst(datamodel: DmmfDatamodel, datasources: readonly Datasource[], sources: readonly string[]): SchemaAst {
+  const recovered = recoverModels(sources, datamodel.enums.map((e) => e.name), datamodel.types.map((t) => t.name));
   const byName = new Map(recovered.map((r) => [r.model.name, r]));
   const toModel = (model: DmmfModel, indexes: readonly DmmfIndex[], isIgnored: boolean): Model => ({
     name: model.name,

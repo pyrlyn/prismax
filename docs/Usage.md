@@ -26,12 +26,13 @@ Node.js 20 or newer is required.
 prismax generate --adapter diesel --schema prisma/schema.prisma --out src/db        # schema.rs, models.rs
 prismax generate --adapter sqlalchemy --schema prisma/schema.prisma --out app/db    # models.py
 prismax generate --adapter diesel --schema schema.prisma --provider sqlite --dry-run
+prismax generate --adapter diesel --schema prisma --out src/db                     # multi-file schema
 ```
 
 | Option | Meaning |
 | --- | --- |
 | `--adapter <name>` | Output target: `diesel` or `sqlalchemy`. Required |
-| `--schema <file>` | Prisma schema file. Required |
+| `--schema <file|dir>` | Prisma schema file or directory of `.prisma` files. Required |
 | `--out <dir>` | Output directory, created if missing. Required unless `--dry-run` is given |
 | `--provider <name>` | Overrides the datasource provider of the schema |
 | `--dry-run` | Prints the generated files to stdout instead of writing them |
@@ -62,11 +63,29 @@ if (result.ok) {
 const ast = parseSchema(source); // typed AST, or a SchemaError with source spans
 ```
 
+For a schema split across files, supply the file contents with distinct logical paths:
+
+```ts
+import { generateFromFiles, parseSchemaFiles, type SchemaFile } from 'prisma-x';
+import { dieselAdapter } from 'prisma-x/adapters/diesel';
+
+const files: SchemaFile[] = [
+  { path: 'schema.prisma', source: datasourceSource },
+  { path: 'models/user.prisma', source: userSource },
+];
+const ast = parseSchemaFiles(files);
+const output = generateFromFiles(files, dieselAdapter);
+```
+
+Files are processed together in the supplied order. Paths use forward slashes and are relative to
+the schema root. The library does not read the filesystem, and diagnostic offsets are relative to
+the named file. Use `validateSchemaFiles` for validation only and `getDmmfFromFiles` for full DMMF.
+
 Entry points:
 
 | Import | Provides |
 | --- | --- |
-| `prisma-x` | `parseSchema`, `validate`, `getDmmf`, `generate`, `buildIr`, the name helpers, `formatDiagnostic`, `findRelation`, `DiagnosticBag`, `SchemaError` and the AST, DMMF, IR and adapter types |
+| `prisma-x` | `parseSchema`, `validate`, `getDmmf`, `generate`, the named-file functions listed above, `buildIr`, the name helpers, `formatDiagnostic`, `findRelation`, `DiagnosticBag`, `SchemaError` and the AST, DMMF, IR and adapter types |
 | `prisma-x/adapters/diesel` | `dieselAdapter` |
 | `prisma-x/adapters/sqlalchemy` | `sqlalchemyAdapter` |
 

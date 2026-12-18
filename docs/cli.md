@@ -10,11 +10,11 @@ tags:
 `prismax` generates code from a Prisma schema with one of the [[adapters]].
 
 ```
-prismax generate --adapter <diesel|sqlalchemy> --schema <file> --out <dir> [options]
+prismax generate --adapter <diesel|sqlalchemy> --schema <file|dir> --out <dir> [options]
 
 Options:
   --adapter <name>     output target
-  --schema <file>      Prisma schema file
+  --schema <file|dir>      Prisma schema file or directory
   --out <dir>          output directory (created if missing)
   --provider <name>    override the datasource provider (postgresql, mysql, sqlite, ...)
   --dry-run            print the generated files to stdout instead of writing them
@@ -27,18 +27,21 @@ Examples:
 prismax generate --adapter diesel --schema prisma/schema.prisma --out src/db
 prismax generate --adapter sqlalchemy --schema prisma/schema.prisma --out app/db
 prismax generate --adapter diesel --schema schema.prisma --provider sqlite --dry-run
+prismax generate --adapter diesel --schema prisma --out src/db
 ```
 
 ## How it works
 
 `src/cli.ts` parses arguments with `node:util` `parseArgs` (strict: unknown options are errors),
-reads the schema and calls `generate(source, adapter, { provider })`, which parses the schema,
-builds the IR and runs the adapter.
+reads the schema, builds the IR and runs the adapter. A directory is scanned recursively for regular
+`.prisma` files, sorted by relative path. Nested symlinks and other files are ignored. An empty
+directory is an input error. The files are validated together by the Prisma engine.
 
 - **Streams.** Generated files (with `--dry-run`, as `==> path <==` sections) and `wrote <path>`
   lines go to stdout. Everything else goes to stderr:
   - schema errors, as `schema.prisma:line:column: error: message`
   - schema warnings, in the same format
+  - directory input shows the actual file for each diagnostic
   - adapter diagnostics, as `severity[CODE] Model.field: message`
 - **Exit codes:**
 
@@ -72,7 +75,7 @@ The CLI is separate from the library: importing `prisma-x` never runs it. It onl
 ## Testing
 
 ```sh
-pnpm vitest run test/cli.test.ts
+pnpm vitest run test/cli.test.ts test/multi-file.test.ts
 ```
 
 `test/cli.test.ts` runs `runCli` in-process against temporary directories. It covers help, usage
@@ -81,7 +84,6 @@ schemas, diagnostics on stderr, adapter errors (exit 1) and `--provider`.
 
 ## Limitations
 
-- Single-file schemas only; `prisma/schema` folders (multi-file schemas) are not supported.
 - No `--watch`, no config file. Generator blocks in the schema are ignored, so the CLI is not
   run by `prisma generate`.
 - Stale files from a previous run are not deleted.
