@@ -1,0 +1,84 @@
+---
+title: Usage
+tags:
+  - prismax
+  - guide
+---
+
+# Usage
+
+## Install
+
+The package name is `prisma-x` and the command is `prismax`. The [README](../README.md) states
+that the package is not published to npm yet, so build it from source:
+
+```sh
+pnpm install
+pnpm build
+node dist/cli.js --help
+```
+
+Node.js 20 or newer is required.
+
+## Command line
+
+```sh
+prismax generate --adapter diesel --schema prisma/schema.prisma --out src/db        # schema.rs, models.rs
+prismax generate --adapter sqlalchemy --schema prisma/schema.prisma --out app/db    # models.py
+prismax generate --adapter diesel --schema schema.prisma --provider sqlite --dry-run
+```
+
+| Option | Meaning |
+| --- | --- |
+| `--adapter <name>` | Output target: `diesel` or `sqlalchemy`. Required |
+| `--schema <file>` | Prisma schema file. Required |
+| `--out <dir>` | Output directory, created if missing. Required unless `--dry-run` is given |
+| `--provider <name>` | Overrides the datasource provider of the schema |
+| `--dry-run` | Prints the generated files to stdout instead of writing them |
+| `-h`, `--help` | Shows the help |
+
+Generated files and `wrote <path>` lines go to stdout; schema errors, warnings and adapter
+diagnostics go to stderr. The exit code is 0 on success, 1 for an invalid or unreadable schema, a
+write failure or any adapter `error` diagnostic, and 2 for a usage error. Full details are in
+[[cli|CLI]].
+
+What each adapter emits, and what the consuming Rust crate or Python project needs, is described
+in [[diesel#Enabling and disabling]] and [[sqlalchemy#Enabling and disabling]].
+
+## Library
+
+```ts
+import { generate, parseSchema, buildIr, formatDiagnostic } from 'prisma-x';
+import { dieselAdapter } from 'prisma-x/adapters/diesel';
+
+const result = generate(source, dieselAdapter);
+if (result.ok) {
+  for (const file of result.value.files) console.log(file.path);
+  for (const d of result.value.diagnostics) console.warn(formatDiagnostic(d));
+} else {
+  console.error(result.error.code, result.error.spans);
+}
+
+const ast = parseSchema(source); // typed AST, or a SchemaError with source spans
+```
+
+Entry points:
+
+| Import | Provides |
+| --- | --- |
+| `prisma-x` | `parseSchema`, `validate`, `getDmmf`, `generate`, `buildIr`, the name helpers, `formatDiagnostic`, `findRelation`, `DiagnosticBag`, `SchemaError` and the AST, DMMF, IR and adapter types |
+| `prisma-x/adapters/diesel` | `dieselAdapter` |
+| `prisma-x/adapters/sqlalchemy` | `sqlalchemyAdapter` |
+
+- Every parser function returns a `ParseResult`: check `result.ok` before reading `value` or
+  `error`. See [[parser#Result and error types]].
+- `generate(source, adapter, options?)` accepts `{ provider }` to override the datasource
+  provider, for example for a schema without a datasource.
+- To work with the IR directly, call `parseSchema` and then `buildIr`. See
+  [[core-ir#Public API]].
+- To add an output target, see [[adapters#Writing an adapter]].
+
+## Configuration
+
+There is no configuration file and no environment variable read by the library or the CLI. All
+input is the schema text, the adapter and the options above.

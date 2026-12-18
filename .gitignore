@@ -3,3 +3,5 @@ dist
 tests-reference/
 __pycache__/
 .pytest_cache/
+.obsidian/workspace*.json
+.obsidian/cache

@@ -1,3 +1,10 @@
+---
+title: SQLAlchemy adapter
+tags:
+  - prismax
+  - reference
+---
+
 # SQLAlchemy adapter
 
 Generates [SQLAlchemy 2.0](https://docs.sqlalchemy.org/en/20/) declarative models (`Mapped[...]`,
@@ -180,5 +187,5 @@ both in the `python-scripts` job (`.github/infra.yml`).
 - `cuid()`, `nanoid()`, `ulid()` and `uuid(7)` have no standard-library equivalent and are not
   rendered; set those values in your code.
 - Index details (sort order, length, type) are not available (see
-  [core-ir.md](core-ir.md#limitations)).
+  [[core-ir#Limitations|core-ir.md]]).
 - MongoDB is not supported.

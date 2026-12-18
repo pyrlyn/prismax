@@ -1,3 +1,10 @@
+---
+title: Core IR
+tags:
+  - prismax
+  - reference
+---
+
 # Core IR
 
 `src/core` turns the parser's AST into a neutral intermediate representation (IR) that output
@@ -76,7 +83,7 @@ interface Adapter<Options extends AdapterOptions = AdapterOptions> {
 }
 ```
 
-See [adapters.md](adapters.md) for the rules adapters follow and how to write one.
+See [[adapters|adapters.md]] for the rules adapters follow and how to write one.
 
 ### Public API
 
@@ -118,7 +125,7 @@ pnpm vitest run test/core
 
 - The IR holds what the AST holds: the engine's datamodel, plus custom foreign-key names,
   `@@ignore` models and `@ignore`/`Unsupported` fields recovered from the source (see
-  [parser.md](parser.md#how-it-works)). Index details such as sort order, length, index type
+  [[parser#How it works|parser.md]]). Index details such as sort order, length, index type
   (`type: Hash`) and `clustered` are not carried; only the field names and the constraint name
   are.
 - `relationMode = "prisma"` is ignored: the IR always describes database foreign keys.

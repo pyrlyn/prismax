@@ -1,3 +1,10 @@
+---
+title: CI and npm publishing
+tags:
+  - prismax
+  - guide
+---
+
 # CI and npm publishing
 
 ## How CI works

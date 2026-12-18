@@ -1,3 +1,10 @@
+---
+title: Reference tests
+tags:
+  - prismax
+  - guide
+---
+
 # Reference tests
 
 The parser is checked against Prisma's own, language-independent schema test suites, so the

@@ -1,0 +1,42 @@
+---
+title: prismax documentation
+tags:
+  - prismax
+  - moc
+---
+
+# prismax documentation
+
+Map of the documentation vault. The package is published under the name `prisma-x`; the command
+is `prismax`.
+
+## Start here
+
+- [[Overview]]: what the project is and what works today
+- [[Usage]]: install, the CLI and the library API
+- [[Build]]: toolchain, build, tests and release workflow
+
+## Design
+
+- [[Architecture]]: the pipeline from schema text to generated files
+- [[Modules]]: every source module, its entry points and dependencies
+
+## Reference
+
+- [[parser]]: the wasm engine wrapper, result and error types
+- [[core-ir|Core IR]]: the neutral IR and what `buildIr` resolves
+- [[adapters]]: the adapter contract and how to write an adapter
+- [[diesel|Diesel adapter]]: generated `schema.rs` and `models.rs`, type mapping, diagnostics
+- [[sqlalchemy|SQLAlchemy adapter]]: generated `models.py`, type mapping, diagnostics
+- [[cli|CLI]]: options, streams and exit codes
+
+## Testing and release
+
+- [[reference-tests|Reference tests]]: cases ported from Prisma's validation suite
+- [[publishing|CI and npm publishing]]: the npm release workflow
+
+## Repository files
+
+- [README](../README.md)
+- [Development plan](../PLAN.md)
+- [Brand assets](../brand/README.md)
