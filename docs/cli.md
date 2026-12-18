@@ -1,6 +1,13 @@
+---
+title: CLI
+tags:
+  - prismax
+  - reference
+---
+
 # CLI
 
-`prismax` generates code from a Prisma schema with one of the [adapters](adapters.md).
+`prismax` generates code from a Prisma schema with one of the [[adapters]].
 
 ```
 prismax generate --adapter <diesel|sqlalchemy> --schema <file> --out <dir> [options]

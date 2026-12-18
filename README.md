@@ -61,6 +61,7 @@ scripts/                 Prisma reference test fetcher, Diesel compile check, SQ
 
 Docs:
 
+- [documentation map](docs/Home.md)
 - [parser](docs/parser.md)
 - [core IR](docs/core-ir.md)
 - [adapters](docs/adapters.md)

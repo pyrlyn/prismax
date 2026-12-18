@@ -1,12 +1,19 @@
+---
+title: Adapters
+tags:
+  - prismax
+  - reference
+---
+
 # Adapters
 
-An adapter turns the [core IR](core-ir.md) into source files for one target. Two adapters are
+An adapter turns the [[core-ir|core IR]] into source files for one target. Two adapters are
 built in:
 
 | Name | Entry point | Output | Docs |
 | --- | --- | --- | --- |
-| `diesel` | `prisma-x/adapters/diesel` (`dieselAdapter`) | `schema.rs`, `models.rs` | [diesel.md](diesel.md) |
-| `sqlalchemy` | `prisma-x/adapters/sqlalchemy` (`sqlalchemyAdapter`) | `models.py` | [sqlalchemy.md](sqlalchemy.md) |
+| `diesel` | `prisma-x/adapters/diesel` (`dieselAdapter`) | `schema.rs`, `models.rs` | [[diesel\|diesel.md]] |
+| `sqlalchemy` | `prisma-x/adapters/sqlalchemy` (`sqlalchemyAdapter`) | `models.py` | [[sqlalchemy\|sqlalchemy.md]] |
 
 ## How it works
 
@@ -42,7 +49,7 @@ The contract (`src/core/adapter.ts`):
   Prisma Client. Adapters keep them in whatever describes the database (a table definition,
   constraints) and leave them out of whatever mirrors the client (mapped classes, structs,
   relation helpers). What they emit or skip is reported with a diagnostic. See
-  [sqlalchemy.md](sqlalchemy.md#how-it-works) and [diesel.md](diesel.md#how-it-works).
+  [[sqlalchemy#How it works|sqlalchemy.md]] and [[diesel#How it works|diesel.md]].
 
 `src/adapters/shared.ts` holds small helpers that several adapters use: unique identifier
 claiming, documentation lines and the `@generated` header.
@@ -81,5 +88,5 @@ configuration and DDL with SQLAlchemy).
 ## Limitations
 
 - Adapters see only the IR. Anything the IR does not carry is unavailable to every adapter (see
-  [core-ir.md](core-ir.md#limitations)).
+  [[core-ir#Limitations|core-ir.md]]).
 - Adapters only generate code; neither one generates migrations.

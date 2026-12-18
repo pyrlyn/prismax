@@ -1,3 +1,10 @@
+---
+title: Diesel adapter
+tags:
+  - prismax
+  - reference
+---
+
 # Diesel adapter
 
 Generates [Diesel 2](https://diesel.rs) code from a Prisma schema: `schema.rs` with the table
@@ -180,4 +187,4 @@ pnpm compile-check                                # optional: cargo check the ge
 - A struct without its `@ignore` columns does not match `table.load::<Struct>()`, which selects
   every column. Select with `Struct::as_select()`. Inserting it leaves the ignored columns to
   their database default.
-- `relationMode = "prisma"` is not visible (see [core-ir.md](core-ir.md#limitations)).
+- `relationMode = "prisma"` is not visible (see [[core-ir#Limitations|core-ir.md]]).

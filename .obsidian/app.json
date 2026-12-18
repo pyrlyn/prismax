@@ -1,0 +1,9 @@
+{
+  "useMarkdownLinks": false,
+  "newLinkFormat": "shortest",
+  "newFileLocation": "folder",
+  "newFileFolderPath": "docs",
+  "attachmentFolderPath": "docs/assets",
+  "alwaysUpdateLinks": true,
+  "userIgnoreFilters": ["node_modules/", "dist/", "tests-reference/", "tests-reference.partial/", "test/adapters/__snapshots__/", "__pycache__/", ".pytest_cache/"]
+}

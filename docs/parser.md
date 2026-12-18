@@ -1,3 +1,10 @@
+---
+title: Parser
+tags:
+  - prismax
+  - reference
+---
+
 # Parser
 
 ## How it works
@@ -108,7 +115,7 @@ Suites:
   `@ignore` and `map:` recovery; scanner edge cases (comments, strings, doc comments,
   `Unsupported`, dotted attribute names).
 - `test/reference/`: cases ported from Prisma's own validation suite (see
-  [reference-tests.md](reference-tests.md)).
+  [[reference-tests|reference-tests.md]]).
 - `test/public-api.test.ts`: the public surface (root and adapter entry points) exports no wasm
   functions or types.
 - `test/lazy-load.test.ts`: the wasm module loads only on first use.
