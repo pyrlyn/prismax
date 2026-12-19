@@ -1,0 +1,15 @@
+// use prisma-8
+
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+model Note {
+  id      BigInt  @id @default(autoincrement()) @map("note_id")
+  text    String  @map("note-text")
+  details String?
+  active  Boolean
+
+  @@map("Note-Table")
+}

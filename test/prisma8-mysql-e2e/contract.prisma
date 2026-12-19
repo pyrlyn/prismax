@@ -1,0 +1,13 @@
+// use prisma-8
+// Existing-table fixture for the official MySQL contract emitter.
+capabilities {
+  +mysql8_4
+  +mysqlDriver
+}
+model Entry {
+  id Int @id @default(autoincrement()) @map("entry_key")
+  reference String @unique @map("reference_code")
+  score Int @map("signed_score")
+  meta Json? @map("metadata")
+  @@map("mysql_entries")
+}

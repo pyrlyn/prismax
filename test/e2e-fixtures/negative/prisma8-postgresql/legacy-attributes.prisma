@@ -1,0 +1,11 @@
+// use prisma-8
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+model Item {
+  id Int @id
+  label String @db.VarChar(80)
+  touched DateTime @updatedAt
+  @@schema("audit")
+}
