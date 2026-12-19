@@ -39,6 +39,8 @@ is `prismax`.
 - [[prisma8|Prisma 8 contracts]]: generate from the official CLI contract artifact
 - [[prisma8-mongo|Prisma 8 MongoDB contract import]]: supported fields and explicit limitations
 
+- [[fluent|Vapor Fluent SQLite adapter]]
+
 ## Testing and release
 
 - [[e2e-schema-coverage|End-to-end schema fixture coverage]]: SQL generation and explicit native Prisma 8 limits
