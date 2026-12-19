@@ -7,15 +7,20 @@ tags:
 
 # Adapters
 
-An adapter turns the [[core-ir|core IR]] into source files for one target. Three adapters are
-built in:
+An adapter turns the [[core-ir|core IR]] into source files for one target. Built-in adapters include:
 
 | Name | Entry point | Output | Docs |
 | --- | --- | --- | --- |
-| `diesel` | `prisma-x/adapters/diesel` (`dieselAdapter`) | `schema.rs`, `models.rs` | [[diesel\|diesel.md]] |
-| `peewee` | `prisma-x/adapters/peewee` (`peeweeAdapter`) | `models.py` | [[peewee\|peewee.md]] |
-| `sqlalchemy` | `prisma-x/adapters/sqlalchemy` (`sqlalchemyAdapter`) | `models.py` | [[sqlalchemy\|sqlalchemy.md]] |
+| `diesel` | `prisma-x/adapters/diesel` (`dieselAdapter`) | `schema.rs`, `models.rs` | [[diesel]] |
+| `drizzle` | `prisma-x/adapters/drizzle` (`drizzleAdapter`) | `schema.ts` | [[drizzle]] |
+| `ent` | `prisma-x/adapters/ent` (`entAdapter`) | `ent/schema/*_schema.go` | [[ent]] |
+| `gorm` | `prisma-x/adapters/gorm` (`gormAdapter`) | `models/models.go` | [[gorm]] |
+| `hibernate` | `prisma-x/adapters/hibernate` (`hibernateAdapter`) | `prismax/generated/*.java` | [[hibernate]] |
 | `mongoose` | `prisma-x/adapters/mongoose` (`mongooseAdapter`) | `schema.mjs` | [[mongoose]] |
+| `peewee` | `prisma-x/adapters/peewee` (`peeweeAdapter`) | `models.py` | [[peewee]] |
+| `seaorm` | CLI only | `entities/*.rs` | [[adapters/seaorm]] |
+| `sqlalchemy` | `prisma-x/adapters/sqlalchemy` (`sqlalchemyAdapter`) | `models.py` | [[sqlalchemy]] |
+| `typeorm` | `prisma-x/adapters/typeorm` (`typeormAdapter`) | `entities.ts` | [[typeorm]] |
 
 ## How it works
 

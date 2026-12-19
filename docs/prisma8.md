@@ -32,11 +32,14 @@ creates or modifies a database.
 | Adapter | Database used in the Prisma 8 runtime test |
 | --- | --- |
 | [[diesel|Diesel]] | PostgreSQL 17.12 |
-| [[sqlalchemy|SQLAlchemy]] | PostgreSQL 17.12 |
+| [[sqlalchemy|SQLAlchemy]] | PostgreSQL 17.12 and MySQL 8.4.13 |
 | [[drizzle|Drizzle]] | PostgreSQL 17.12 |
 | [[ent|Ent]] | PostgreSQL 17.12 |
+| [[hibernate|Hibernate]] | PostgreSQL 17.12 |
 | [[seaorm|SeaORM]] | SQLite (in memory) |
 | [[peewee|Peewee]] | SQLite (temporary file) |
+| [[gorm|GORM]] | SQLite (temporary file) |
+| [[typeorm|TypeORM]] | SQLite (temporary file via SQL.js) |
 | [[mongoose|Mongoose]] | MongoDB 8.0.40 |
 
 These are the real CRUD tests for the `--config` path in GitHub `main`, not every dialect that
@@ -100,3 +103,26 @@ a temporary SQLite file. Neither fixture modifies a project database.
 
 The separate Mongoose path recognizes a native MongoDB contract before the SQL guard.
 See [[prisma8-mongo|MongoDB contract import]] and [[mongodb-cli-e2e|the installed CLI runtime fixture]].
+
+## MySQL end-to-end test (SQLAlchemy)
+
+For MySQL 8.4 use the `@prisma/orm-mysql` 8.0.0-rc.29 facade and enable
+`mysql8_4` and `mysqlDriver` in the contract. Generate with
+`prismax generate --config prisma.config.ts --generator sqlalchemy --out generated`.
+The bridge currently covers unbound tables with signed `Int`, supported `String`
+lengths, nullable JSON, mapped names, primary and unique constraints, and autoincrement.
+Unsupported adapters, relations, secondary indexes, and unhandled defaults or physical
+types fail before output. This is not MySQL support for other Prismax adapters.
+
+In CI the [MySQL fixture](../test/prisma8-mysql-e2e/test_mysql.py) uses an isolated,
+digest-pinned Oracle MySQL Community 8.4.13 service. The pinned pytest environment
+generates with the official Prisma 8 contract through the Prismax CLI and imports
+the SQLAlchemy model. It creates an independent table, verifies insert, read, update,
+reread, delete, absence, uniqueness, and cleanup, and checks that unsupported input
+writes nothing. To run it with a disposable Oracle MySQL 8.4 service, build with
+`mise exec -- pnpm build` and run
+`python -m pytest -v test/prisma8-mysql-e2e/test_mysql.py` in a Python 3.12 venv
+installed from its hash-pinned `requirements.txt`. Set `PRISMAX_MYSQL_E2E_PORT`
+to a non-default loopback port, `PRISMAX_MYSQL_E2E_PASSWORD` to the fixture's root
+password, and `PRISMAX_MYSQL_E2E_CA` to its local CA certificate. Never point this
+fixture at an existing database server.

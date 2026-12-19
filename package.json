@@ -37,6 +37,14 @@
       "types": "./dist/adapters/ent/index.d.ts",
       "import": "./dist/adapters/ent/index.js"
     },
+    "./adapters/gorm": {
+      "types": "./dist/adapters/gorm/index.d.ts",
+      "import": "./dist/adapters/gorm/index.js"
+    },
+    "./adapters/hibernate": {
+      "types": "./dist/adapters/hibernate/index.d.ts",
+      "import": "./dist/adapters/hibernate/index.js"
+    },
     "./adapters/mongoose": {
       "types": "./dist/adapters/mongoose/index.d.ts",
       "import": "./dist/adapters/mongoose/index.js"
@@ -52,6 +60,10 @@
     "./adapters/drizzle": {
       "types": "./dist/adapters/drizzle/index.d.ts",
       "import": "./dist/adapters/drizzle/index.js"
+    },
+    "./adapters/typeorm": {
+      "types": "./dist/adapters/typeorm/index.d.ts",
+      "import": "./dist/adapters/typeorm/index.js"
     }
   },
   "files": [
@@ -65,8 +77,10 @@
     "compile-check": "pnpm build && python3 scripts/compile_check_diesel.py",
     "check:sqlalchemy": "pnpm build && python3 scripts/check_sqlalchemy_models.py",
     "prepublishOnly": "pnpm build",
+    "check:hibernate": "pnpm build && bash scripts/check_hibernate.sh",
     "check:prisma8": "node scripts/check-prisma8.mjs",
-    "test:drizzle-postgres": "vitest run --config test/prisma8-drizzle-e2e/vitest.config.ts"
+    "test:drizzle-postgres": "vitest run --config test/prisma8-drizzle-e2e/vitest.config.ts",
+    "test:typeorm-sqlite": "vitest run --config test/prisma8-typeorm-e2e/vitest.config.ts"
   },
   "dependencies": {
     "@prisma/prisma-schema-wasm": "8.1.0-2.59be4fda12412a79eeb9c2ae727b6aa723593323",
@@ -81,6 +95,7 @@
     "prisma": "8.0.0-rc.45",
     "@prisma/orm-postgres": "8.0.0-rc.29",
     "@prisma/orm-sqlite": "8.0.0-rc.29",
+    "@prisma/orm-mysql": "8.0.0-rc.29",
     "@prisma/orm-family-mongo": "8.0.0-rc.29",
     "@prisma/orm-framework": "8.0.0-rc.29",
     "@prisma/orm-mongo": "8.0.0-rc.29",
@@ -90,7 +105,9 @@
     "temporal-polyfill": "1.0.8",
     "drizzle-orm": "0.45.4",
     "pg": "8.23.1",
-    "@types/pg": "8.23.1"
+    "@types/pg": "8.23.1",
+    "sql.js": "1.17.0",
+    "typeorm": "1.1.4"
   },
   "engines": {
     "node": ">=20"

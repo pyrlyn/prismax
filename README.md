@@ -5,8 +5,9 @@
 Generates ORM code for other ecosystems from [Prisma](https://www.prisma.io/) schemas:
 [Diesel](docs/diesel.md) and [SeaORM](docs/adapters/seaorm.md) (Rust),
 [SQLAlchemy 2.0](docs/sqlalchemy.md) and [Peewee](docs/peewee.md) (Python),
-[Ent](docs/ent.md) (Go), [Drizzle](docs/drizzle.md) (TypeScript), and
-[Mongoose](docs/mongoose.md) (JavaScript). These are the adapters in this source tree.
+[Ent](docs/ent.md) and [GORM](docs/gorm.md) (Go), [Drizzle](docs/drizzle.md) and
+[TypeORM](docs/typeorm.md) (TypeScript), [Hibernate](docs/hibernate.md) (Java),
+and [Mongoose](docs/mongoose.md) (JavaScript). These are the adapters in this source tree.
 Schemas are parsed by the official Rust engine compiled to WebAssembly
 ([`@prisma/prisma-schema-wasm`](https://www.npmjs.com/package/@prisma/prisma-schema-wasm),
 pinned to `8.1.0-2.59be4fda12412a79eeb9c2ae727b6aa723593323`), so validation matches Prisma.

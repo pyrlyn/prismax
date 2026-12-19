@@ -1,0 +1,24 @@
+datasource db {
+  provider = "sqlite"
+}
+
+model Account {
+  slug      String    @id @map("slug_key")
+  id        Int       @map("id")
+  createdAt DateTime? @map("created_at")
+  updatedAt DateTime? @map("updated_at")
+  enabled   Boolean   @map("is_enabled")
+  payload   Bytes?
+  weight    Float?
+  large     BigInt?
+  @@map("app_account")
+}
+
+model Counter {
+  seq Int @id @default(autoincrement()) @map("counter_no")
+  value Int
+}
+
+model Manual {
+  id Int @id
+}

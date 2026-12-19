@@ -54,13 +54,39 @@ const sqliteScalars: Readonly<Record<string, readonly [string, string]>> = {
   'sqlite/blob@1': ['Bytes', 'sqlite/blob'],
 };
 
-function fromContract(raw: unknown): string {
+function mysqlScalar(type: JsonObject, column: JsonObject, codec: string): string | undefined {
+  const physical = column['dataType'];
+  if (type['typeParams'] === undefined && column['typeParams'] === undefined) {
+    if (codec === 'mysql/int@1' && physical === 'mysql/int') return 'Int';
+    if (codec === 'mysql/json@1' && physical === 'mysql/json') return 'Json';
+  }
+  if (codec === 'sql/varchar@1' && physical === 'mysql/varchar') {
+    const logical = object(type['typeParams'], 'field type parameters');
+    const stored = object(column['typeParams'], 'column type parameters');
+    const length = logical['length'];
+    if (Object.keys(logical).join(',') === 'length' && Object.keys(stored).join(',') === 'length'
+      && typeof length === 'number' && Number.isInteger(length) && length > 0 && length <= 16383
+      && stored['length'] === length) {
+      return 'String @db.VarChar(' + length + ')';
+    }
+  }
+  return undefined;
+}
+
+function fromContract(raw: unknown, adapter: string): string {
   const contract = object(raw, 'root');
   const sqlite = contract['target'] === 'sqlite';
-  if (contract['formatVersion'] !== 1 || contract['targetFamily'] !== 'sql' || (!sqlite && contract['target'] !== 'postgres')) {
-    throw new Error('Expected a Prisma 8 version-1 PostgreSQL or SQLite contract.');
+  const mysql = contract['target'] === 'mysql';
+  if (contract['formatVersion'] !== 1 || contract['targetFamily'] !== 'sql'
+      || (!sqlite && !mysql && contract['target'] !== 'postgres')) {
+    throw new Error('Expected a Prisma 8 version-1 PostgreSQL, SQLite or MySQL contract.');
   }
-  const namespace = sqlite ? 'unbound' : 'public';
+  if (mysql && adapter !== 'sqlalchemy') {
+    throw new Error('Prisma 8 MySQL currently supports only the SQLAlchemy adapter.');
+  }
+  const unbound = sqlite || mysql;
+  const targetName = mysql ? 'MySQL' : 'SQLite';
+  const namespace = unbound ? 'unbound' : 'public';
   for (const key of ['execution', 'extensions'] as const) {
     const section = contract[key];
     if (section !== undefined && Object.keys(object(section, key)).length > 0) {
@@ -74,10 +100,10 @@ function fromContract(raw: unknown): string {
   }
   const domainNamespace = object(domain[namespace], 'domain.' + namespace);
   const storageNamespace = object(storage[namespace], 'storage.' + namespace);
-  if (sqlite && (Object.keys(domainNamespace).some((key) => key !== 'models')
+  if (unbound && (Object.keys(domainNamespace).some((key) => key !== 'models')
     || storageNamespace['id'] !== namespace
     || Object.keys(storageNamespace).some((key) => key !== 'id' && key !== 'entries'))) {
-    throw new Error('Unsupported SQLite namespace properties.');
+    throw new Error('Unsupported ' + targetName + ' namespace properties.');
   }
   const models = object(domainNamespace['models'], 'models');
   const entries = object(storageNamespace['entries'], 'entries');
@@ -85,8 +111,8 @@ function fromContract(raw: unknown): string {
   const tables = object(entries['table'], 'tables');
   const roots = object(contract['roots'], 'roots');
   const seen = new Set<string>();
-  const psl = [sqlite
-    ? 'datasource db {\n  provider = "sqlite"\n}'
+  const psl = [unbound
+    ? 'datasource db {\n  provider = "' + (mysql ? 'mysql' : 'sqlite') + '"\n}'
     : 'datasource db {\n  provider = "postgresql"\n  schemas = ["public"]\n}'];
   for (const [modelName, modelValue] of Object.entries(models)) {
     const name = identifier(modelName, 'model name');
@@ -97,10 +123,10 @@ function fromContract(raw: unknown): string {
     const binding = object(model['storage'], 'model storage');
     const tableName = text(binding['table'], 'table name');
     const root = object(roots[tableName], 'model root');
-    if (sqlite && (Object.keys(model).some((key) => !['fields', 'relations', 'storage'].includes(key))
+    if (unbound && (Object.keys(model).some((key) => !['fields', 'relations', 'storage'].includes(key))
       || Object.keys(binding).some((key) => !['fields', 'namespaceId', 'table'].includes(key))
       || Object.keys(root).some((key) => key !== 'model' && key !== 'namespace'))) {
-      throw new Error(name + ': unsupported SQLite model or binding properties.');
+      throw new Error(name + ': unsupported ' + targetName + ' model or binding properties.');
     }
     if (binding['namespaceId'] !== namespace || root['namespace'] !== namespace || root['model'] !== name || seen.has(tableName)) {
       throw new Error(name + ': unsupported or inconsistent model storage mapping.');
@@ -126,13 +152,14 @@ function fromContract(raw: unknown): string {
     for (const [fieldName, fieldValue] of Object.entries(fields)) {
       const field = object(fieldValue, fieldName);
       const fieldBinding = object(fieldBindings[fieldName], 'field binding');
-      if (sqlite && (Object.keys(fieldBinding).some((key) => key !== 'column')
+      if (unbound && (Object.keys(fieldBinding).some((key) => key !== 'column')
         || Object.keys(field).some((key) => key !== 'type' && key !== 'nullable'))) {
-        throw new Error(name + '.' + fieldName + ': unsupported SQLite field or binding properties.');
+        throw new Error(name + '.' + fieldName + ': unsupported ' + targetName + ' field or binding properties.');
       }
       const columnName = text(fieldBinding['column'], 'column name');
       const column = object(columns[columnName], 'column');
-      if (Object.keys(column).some((key) => !['codecId', 'dataType', 'nullable', 'default'].includes(key))) {
+      if (Object.keys(column).some((key) => !['codecId', 'dataType', 'nullable', 'default'].includes(key)
+        && (!mysql || key !== 'typeParams'))) {
         throw new Error(name + '.' + fieldName + ': unsupported physical column properties.');
       }
       if (names.has(columnName)) throw new Error(name + ': duplicate column mapping.');
@@ -140,18 +167,19 @@ function fromContract(raw: unknown): string {
       const type = object(field['type'], 'field type');
       const codec = text(type['codecId'], 'codecId');
       const sqliteSpec = sqlite && Object.hasOwn(sqliteScalars, codec) ? sqliteScalars[codec] : undefined;
-      const typeSpec = sqlite ? sqliteSpec?.[0] : Object.hasOwn(scalars, codec) ? scalars[codec] : undefined;
+      const typeSpec = mysql ? mysqlScalar(type, column, codec)
+        : sqlite ? sqliteSpec?.[0] : Object.hasOwn(scalars, codec) ? scalars[codec] : undefined;
       const dataType = sqlite ? sqliteSpec?.[1] : codec.split('@')[0];
-      if ((sqlite && Object.keys(type).some((key) => key !== 'kind' && key !== 'codecId'))
+      if ((unbound && Object.keys(type).some((key) => key !== 'kind' && key !== 'codecId' && (!mysql || key !== 'typeParams')))
         || type['kind'] !== 'scalar' || typeSpec === undefined || codec !== column['codecId']
-        || dataType !== column['dataType'] || typeof field['nullable'] !== 'boolean' || column['nullable'] !== field['nullable']) {
+        || (!mysql && dataType !== column['dataType']) || typeof field['nullable'] !== 'boolean' || column['nullable'] !== field['nullable']) {
         throw new Error(name + '.' + fieldName + ': unsupported or inconsistent Prisma 8 field codec ' + codec + '.');
       }
       const [scalar, nativeType] = typeSpec.split(' ');
       const parts = [fieldName, scalar + (field['nullable'] ? '?' : '')];
       if (column['default'] !== undefined) {
         const value = object(column['default'], 'column default');
-        if ((sqlite && Object.keys(value).some((key) => key !== 'kind' && key !== 'expression'))
+        if ((unbound && Object.keys(value).some((key) => key !== 'kind' && key !== 'expression'))
           || value['kind'] !== 'function' || value['expression'] !== 'autoincrement()') {
           throw new Error(name + '.' + fieldName + ': unsupported Prisma 8 default.');
         }
@@ -180,7 +208,7 @@ function fromContract(raw: unknown): string {
     lines.push(constraint(table['primaryKey'], 'id'));
     for (const unique of list(table['uniques'], 'uniques')) lines.push(constraint(unique, 'unique'));
     if (tableName !== name) lines.push('  @@map(' + JSON.stringify(tableName) + ')');
-    if (!sqlite) lines.push('  @@schema("public")');
+    if (!unbound) lines.push('  @@schema("public")');
     psl.push('model ' + name + ' {\n' + lines.join('\n') + '\n}');
   }
   if (seen.size === 0 || seen.size !== Object.keys(tables).length || seen.size !== Object.keys(roots).length) {
@@ -190,7 +218,7 @@ function fromContract(raw: unknown): string {
 }
 
 /** Emit with the project-local Prisma CLI and use its output as the schema source. */
-export function loadPrisma8Schema(configPath: string, cwd: string): string {
+export function loadPrisma8Schema(configPath: string, cwd: string, adapter: string): string {
   const require = createRequire(join(dirname(configPath), '__prismax_resolve__.cjs'));
   let manifestPath: string;
   try {
@@ -220,7 +248,7 @@ export function loadPrisma8Schema(configPath: string, cwd: string): string {
     }
     const emitted: unknown = JSON.parse(readFileSync(join(workspace, 'contract.json'), 'utf8'));
     const envelope = object(emitted, 'root');
-    return envelope['targetFamily'] === 'mongo' ? prisma8MongoToPsl(emitted) : fromContract(emitted);
+    return envelope['targetFamily'] === 'mongo' ? prisma8MongoToPsl(emitted) : fromContract(emitted, adapter);
   } finally {
     rmSync(workspace, { recursive: true, force: true });
   }
