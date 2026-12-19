@@ -1,0 +1,9 @@
+// The official project-local Prisma 8 CLI emits the sqlite-net SQLite test contract.
+import { definePrismaConfig } from 'prisma/config';
+import { defineConfig } from '@prisma/orm-sqlite/config';
+
+export default definePrismaConfig({
+  parent: false,
+  orm: defineConfig({ contract: './contract.prisma' }),
+  skills: { check: false },
+});
