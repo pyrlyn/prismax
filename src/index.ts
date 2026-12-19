@@ -2,10 +2,10 @@
  * Public API. Only this library's own functions and types are exported here;
  * the underlying wasm module and its types are deliberately kept internal.
  */
-export { parseSchema, validate, getDmmf } from './parser.js';
-export { generate } from './generate.js';
+export { parseSchema, parseSchemaFiles, validate, validateSchemaFiles, getDmmf, getDmmfFromFiles } from './parser.js';
+export { generate, generateFromFiles } from './generate.js';
 export * from './core/index.js';
-export type { ParseResult, ParseSuccess, ParseFailure } from './parser.js';
+export type { ParseResult, ParseSuccess, ParseFailure, SchemaFile } from './parser.js';
 export { SchemaError } from './errors.js';
 export type { SchemaErrorCode, Diagnostic, SourceSpan, Position, Severity } from './errors.js';
 export type {
@@ -16,6 +16,8 @@ export type {
   ScalarField,
   EnumField,
   RelationField,
+  CompositeField,
+  CompositeType,
   UnsupportedField,
   FieldDefault,
   Index,

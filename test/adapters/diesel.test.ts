@@ -215,6 +215,7 @@ model Other {
       ['gen', 'r#gen'],
       ['\u00dcn\u00efcode', '\u00dcn\u00efcode'],
       ['auth', 'auth'],
+      ['_auth', '_auth'],
     ] as const) {
       const output = run(dieselAdapter, source(schema));
       expect(file(output, 'schema.rs')).toContain(`\n    ${prefix}.a (id) {`);
@@ -224,7 +225,7 @@ model Other {
   });
 
   it('warns when a @@schema name cannot be written in table!', () => {
-    for (const schema of ['my-schema', 'self', 'crate', 'super', 'Self']) {
+    for (const schema of ['my-schema', '_', 'self', 'crate', 'super', 'Self']) {
       const source =
         `datasource db {\n  provider = "postgresql"\n  schemas = ["${schema}", "public"]\n}\n\n` +
         `model A {\n  id Int @id\n  @@schema("${schema}")\n}\n\n` +

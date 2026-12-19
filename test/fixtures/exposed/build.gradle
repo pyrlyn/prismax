@@ -1,18 +1,20 @@
 plugins {
     id 'org.jetbrains.kotlin.jvm' version '2.5.0'
-    id 'application'
 }
 
 repositories { mavenCentral() }
 
 dependencies {
     implementation 'org.jetbrains.exposed:exposed-core:1.6.2'
-    implementation 'org.jetbrains.exposed:exposed-jdbc:1.6.2'
-    runtimeOnly 'org.xerial:sqlite-jdbc:3.55.0.0'
+    testImplementation 'org.jetbrains.exposed:exposed-jdbc:1.6.2'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
+    testRuntimeOnly 'org.xerial:sqlite-jdbc:3.55.0.0'
 }
 
 kotlin { jvmToolchain(21) }
 
-application {
-    mainClass = 'prismax.generated.exposed.ExposedProbeKt'
+tasks.named('test') {
+    useJUnitPlatform()
+    testLogging { events 'passed', 'failed', 'skipped' }
 }

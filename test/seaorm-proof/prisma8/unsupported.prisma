@@ -1,0 +1,12 @@
+// use prisma-8
+// Value defaults must fail without producing incomplete models.
+
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
+}
+
+model Unsupported {
+  id    Int    @id
+  title String @default("not-translated")
+}

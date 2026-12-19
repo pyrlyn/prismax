@@ -1,0 +1,33 @@
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  userKey Int @id @default(autoincrement()) @map("user_key")
+  name String? @map("full_name") @db.VarChar(80)
+  active Boolean @default(true)
+  posts Post[]
+  tickets Ticket[]
+
+  @@map("members")
+}
+
+model Post {
+  postKey Int @id @map("post_key")
+  authorId Int @map("post_author")
+  author User @relation(fields: [authorId], references: [userKey], onDelete: Restrict, onUpdate: NoAction, map: "post_user_fk")
+  title String @default("A \"quoted\" title") @unique(map: "article_title_key")
+  createdAt DateTime @default(now()) @map("created_at")
+  payload Bytes?
+
+  @@index([authorId], map: "article_author_idx")
+  @@map("articles")
+}
+
+model Ticket {
+  token String @id @map("ticket_token")
+  counter BigInt @default(1234567)
+  weight Float @default(0.25)
+  holderId Int? @map("holder_id")
+  holder User? @relation(fields: [holderId], references: [userKey], onDelete: SetNull, onUpdate: NoAction, map: "ticket_holder_fk")
+}
