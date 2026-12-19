@@ -1,3 +1,4 @@
+/** Translate a narrow, validated subset of the official Prisma 8 contract. */
 import { prisma8MongoToPsl } from './prisma8-mongo.js';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -43,11 +44,23 @@ const scalars: Readonly<Record<string, string>> = {
   'pg/jsonb@1': 'Json',
 };
 
+// SQLite BigInt and Int share a physical type but not the application mapping.
+const sqliteScalars: Readonly<Record<string, readonly [string, string]>> = {
+  'sqlite/integer@1': ['Int', 'sqlite/integer'],
+  'sqlite/bigint@1': ['BigInt', 'sqlite/integer'],
+  'sqlite/real@1': ['Float', 'sqlite/real'],
+  'sqlite/boolean@1': ['Boolean', 'sqlite/boolean'],
+  'sqlite/text@1': ['String', 'sqlite/text'],
+  'sqlite/blob@1': ['Bytes', 'sqlite/blob'],
+};
+
 function fromContract(raw: unknown): string {
   const contract = object(raw, 'root');
-  if (contract['formatVersion'] !== 1 || contract['targetFamily'] !== 'sql' || contract['target'] !== 'postgres') {
-    throw new Error('Expected a Prisma 8 version-1 PostgreSQL contract.');
+  const sqlite = contract['target'] === 'sqlite';
+  if (contract['formatVersion'] !== 1 || contract['targetFamily'] !== 'sql' || (!sqlite && contract['target'] !== 'postgres')) {
+    throw new Error('Expected a Prisma 8 version-1 PostgreSQL or SQLite contract.');
   }
+  const namespace = sqlite ? 'unbound' : 'public';
   for (const key of ['execution', 'extensions'] as const) {
     const section = contract[key];
     if (section !== undefined && Object.keys(object(section, key)).length > 0) {
@@ -56,16 +69,25 @@ function fromContract(raw: unknown): string {
   }
   const domain = object(object(contract['domain'], 'domain')['namespaces'], 'domain.namespaces');
   const storage = object(object(contract['storage'], 'storage')['namespaces'], 'storage.namespaces');
-  if (Object.keys(domain).join(',') !== 'public' || Object.keys(storage).join(',') !== 'public') {
-    throw new Error('The Prisma 8 bridge currently supports the public namespace only.');
+  if (Object.keys(domain).join(',') !== namespace || Object.keys(storage).join(',') !== namespace) {
+    throw new Error('The Prisma 8 bridge currently requires the ' + namespace + ' namespace.');
   }
-  const models = object(object(domain['public'], 'domain.public')['models'], 'models');
-  const entries = object(object(storage['public'], 'storage.public')['entries'], 'entries');
+  const domainNamespace = object(domain[namespace], 'domain.' + namespace);
+  const storageNamespace = object(storage[namespace], 'storage.' + namespace);
+  if (sqlite && (Object.keys(domainNamespace).some((key) => key !== 'models')
+    || storageNamespace['id'] !== namespace
+    || Object.keys(storageNamespace).some((key) => key !== 'id' && key !== 'entries'))) {
+    throw new Error('Unsupported SQLite namespace properties.');
+  }
+  const models = object(domainNamespace['models'], 'models');
+  const entries = object(storageNamespace['entries'], 'entries');
   if (Object.keys(entries).join(',') !== 'table') throw new Error('Unsupported Prisma 8 storage entries.');
   const tables = object(entries['table'], 'tables');
   const roots = object(contract['roots'], 'roots');
   const seen = new Set<string>();
-  const psl = ['datasource db {\n  provider = "postgresql"\n  schemas = ["public"]\n}'];
+  const psl = [sqlite
+    ? 'datasource db {\n  provider = "sqlite"\n}'
+    : 'datasource db {\n  provider = "postgresql"\n  schemas = ["public"]\n}'];
   for (const [modelName, modelValue] of Object.entries(models)) {
     const name = identifier(modelName, 'model name');
     const model = object(modelValue, name);
@@ -75,7 +97,12 @@ function fromContract(raw: unknown): string {
     const binding = object(model['storage'], 'model storage');
     const tableName = text(binding['table'], 'table name');
     const root = object(roots[tableName], 'model root');
-    if (binding['namespaceId'] !== 'public' || root['namespace'] !== 'public' || root['model'] !== name || seen.has(tableName)) {
+    if (sqlite && (Object.keys(model).some((key) => !['fields', 'relations', 'storage'].includes(key))
+      || Object.keys(binding).some((key) => !['fields', 'namespaceId', 'table'].includes(key))
+      || Object.keys(root).some((key) => key !== 'model' && key !== 'namespace'))) {
+      throw new Error(name + ': unsupported SQLite model or binding properties.');
+    }
+    if (binding['namespaceId'] !== namespace || root['namespace'] !== namespace || root['model'] !== name || seen.has(tableName)) {
       throw new Error(name + ': unsupported or inconsistent model storage mapping.');
     }
     seen.add(tableName);
@@ -98,7 +125,12 @@ function fromContract(raw: unknown): string {
     const lines: string[] = [];
     for (const [fieldName, fieldValue] of Object.entries(fields)) {
       const field = object(fieldValue, fieldName);
-      const columnName = text(object(fieldBindings[fieldName], 'field binding')['column'], 'column name');
+      const fieldBinding = object(fieldBindings[fieldName], 'field binding');
+      if (sqlite && (Object.keys(fieldBinding).some((key) => key !== 'column')
+        || Object.keys(field).some((key) => key !== 'type' && key !== 'nullable'))) {
+        throw new Error(name + '.' + fieldName + ': unsupported SQLite field or binding properties.');
+      }
+      const columnName = text(fieldBinding['column'], 'column name');
       const column = object(columns[columnName], 'column');
       if (Object.keys(column).some((key) => !['codecId', 'dataType', 'nullable', 'default'].includes(key))) {
         throw new Error(name + '.' + fieldName + ': unsupported physical column properties.');
@@ -107,15 +139,20 @@ function fromContract(raw: unknown): string {
       names.set(columnName, identifier(fieldName, 'field name'));
       const type = object(field['type'], 'field type');
       const codec = text(type['codecId'], 'codecId');
-      const typeSpec = Object.hasOwn(scalars, codec) ? scalars[codec] : undefined;
-      if (type['kind'] !== 'scalar' || typeSpec === undefined || codec !== column['codecId'] || codec.split('@')[0] !== column['dataType'] || typeof field['nullable'] !== 'boolean' || column['nullable'] !== field['nullable']) {
+      const sqliteSpec = sqlite && Object.hasOwn(sqliteScalars, codec) ? sqliteScalars[codec] : undefined;
+      const typeSpec = sqlite ? sqliteSpec?.[0] : Object.hasOwn(scalars, codec) ? scalars[codec] : undefined;
+      const dataType = sqlite ? sqliteSpec?.[1] : codec.split('@')[0];
+      if ((sqlite && Object.keys(type).some((key) => key !== 'kind' && key !== 'codecId'))
+        || type['kind'] !== 'scalar' || typeSpec === undefined || codec !== column['codecId']
+        || dataType !== column['dataType'] || typeof field['nullable'] !== 'boolean' || column['nullable'] !== field['nullable']) {
         throw new Error(name + '.' + fieldName + ': unsupported or inconsistent Prisma 8 field codec ' + codec + '.');
       }
       const [scalar, nativeType] = typeSpec.split(' ');
       const parts = [fieldName, scalar + (field['nullable'] ? '?' : '')];
       if (column['default'] !== undefined) {
         const value = object(column['default'], 'column default');
-        if (value['kind'] !== 'function' || value['expression'] !== 'autoincrement()') {
+        if ((sqlite && Object.keys(value).some((key) => key !== 'kind' && key !== 'expression'))
+          || value['kind'] !== 'function' || value['expression'] !== 'autoincrement()') {
           throw new Error(name + '.' + fieldName + ': unsupported Prisma 8 default.');
         }
         parts.push('@default(autoincrement())');
@@ -143,7 +180,7 @@ function fromContract(raw: unknown): string {
     lines.push(constraint(table['primaryKey'], 'id'));
     for (const unique of list(table['uniques'], 'uniques')) lines.push(constraint(unique, 'unique'));
     if (tableName !== name) lines.push('  @@map(' + JSON.stringify(tableName) + ')');
-    lines.push('  @@schema("public")');
+    if (!sqlite) lines.push('  @@schema("public")');
     psl.push('model ' + name + ' {\n' + lines.join('\n') + '\n}');
   }
   if (seen.size === 0 || seen.size !== Object.keys(tables).length || seen.size !== Object.keys(roots).length) {

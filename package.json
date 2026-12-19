@@ -67,6 +67,7 @@
     "vitest": "5.1.2",
     "prisma": "8.0.0-rc.45",
     "@prisma/orm-postgres": "8.0.0-rc.29",
+    "@prisma/orm-sqlite": "8.0.0-rc.29",
     "@prisma/orm-family-mongo": "8.0.0-rc.29",
     "@prisma/orm-framework": "8.0.0-rc.29",
     "@prisma/orm-mongo": "8.0.0-rc.29",
