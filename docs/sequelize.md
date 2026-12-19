@@ -1,7 +1,21 @@
+---
+title: Sequelize adapter (SQLite)
+tags:
+  - prismax
+  - guide
+---
+
 # Sequelize adapter (SQLite)
 
 ```sh
 prismax generate --adapter sequelize --schema schema.prisma --out generated
+```
+
+For a supported Prisma 8 SQLite contract, invoke the project-local official
+Prisma CLI through [[prisma8|the Prisma 8 command bridge]]:
+
+```sh
+prismax generate --config prisma.config.ts --generator sequelize --out generated
 ```
 
 The generated `models.ts` registers models on your own Sequelize 6 instance.
@@ -30,17 +44,22 @@ verified scalar defaults, and a real SQLite `CURRENT_TIMESTAMP` default for
 schemas, custom primary key names and unsupported types/defaults cause
 diagnostics without partial output.
 
-The regular test compiles and loads the generated models with real Sequelize
-and tests ORM metadata without loading a native driver. For a local native
-SQLite smoke, provision the exact sqlite3 test binary from the official
-release for your platform, verify its release digest, then run:
+The default test compiles and loads generated models with Sequelize and checks
+metadata without loading a native driver. CI additionally downloads the
+checksum-pinned official sqlite3 N-API v6 Linux x64 (glibc) release artifact
+into the local test dependency; the script does not run package installers.
+After the frozen dependency install, use the same fixture on Linux x64:
 
 ```sh
-PRISMAX_SEQUELIZE_SQLITE_SMOKE=1 pnpm exec vitest run test/adapters/sequelize.test.ts
+mise exec -- python3 scripts/provision_sequelize_sqlite.py
+mise exec -- pnpm test:sequelize-sqlite
+PRISMAX_SEQUELIZE_SQLITE_SMOKE=1 mise exec -- pnpm exec vitest run test/adapters/sequelize.test.ts
 ```
 
-The smoke only creates a temporary in-memory database. Automatic native build
-scripts are blocked so ordinary installs do not download or build a driver.
+The official-path test covers CRUD with mapped autoincrement and compound keys,
+including persistence after reopening a disposable file-backed database. The legacy
+smoke uses only an in-memory database. Automatic native build scripts remain blocked
+so ordinary installs do not download or build a driver.
 
 Programmatic API: `prisma-x/adapters/sequelize`. See
 [Sequelize v6 model basics](https://sequelize.org/docs/v6/core-concepts/model-basics/).
