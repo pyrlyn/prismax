@@ -28,6 +28,7 @@ is `prismax`.
 - [[adapters]]: the adapter contract and how to write an adapter
 - [[diesel|Diesel adapter]]: generated `schema.rs` and `models.rs`, type mapping, diagnostics
 - [[sqlalchemy|SQLAlchemy adapter]]: generated `models.py`, type mapping, diagnostics
+- [[ent|Ent Go adapter]]: generated Go schemas and the supported PostgreSQL slice
 - [[mongoose|Mongoose adapter]]: MongoDB schemas and embedded documents
 - [[cli|CLI]]: options, streams and exit codes
 - [[drizzle|Drizzle adapter]]: PostgreSQL schema generation and isolated CRUD proof
