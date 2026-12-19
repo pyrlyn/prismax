@@ -37,6 +37,10 @@
       "types": "./dist/adapters/ent/index.d.ts",
       "import": "./dist/adapters/ent/index.js"
     },
+    "./adapters/gorm": {
+      "types": "./dist/adapters/gorm/index.d.ts",
+      "import": "./dist/adapters/gorm/index.js"
+    },
     "./adapters/hibernate": {
       "types": "./dist/adapters/hibernate/index.d.ts",
       "import": "./dist/adapters/hibernate/index.js"

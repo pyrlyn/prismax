@@ -65,6 +65,12 @@ workflow: {
 			{
 				name: "Run generated TypeORM entities against SQLite (Vitest)"
 				run: "mise exec -- pnpm test:typeorm-sqlite"
+			}, {
+				name: "Run generated GORM models against SQLite (Go)"
+				run: """
+					mise exec -- python3 scripts/check_gorm.py
+					mise exec -- python3 scripts/check_gorm.py --prisma8
+					"""
 			},
 			{
 				name: "Check generated SQLAlchemy models"
