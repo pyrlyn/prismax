@@ -53,6 +53,10 @@
       "types": "./dist/adapters/peewee/index.d.ts",
       "import": "./dist/adapters/peewee/index.js"
     },
+    "./adapters/sqlc": {
+      "types": "./dist/adapters/sqlc/index.d.ts",
+      "import": "./dist/adapters/sqlc/index.js"
+    },
     "./adapters/sqlalchemy": {
       "types": "./dist/adapters/sqlalchemy/index.d.ts",
       "import": "./dist/adapters/sqlalchemy/index.js"
