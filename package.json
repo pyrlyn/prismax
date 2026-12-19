@@ -45,6 +45,10 @@
       "types": "./dist/adapters/hibernate/index.d.ts",
       "import": "./dist/adapters/hibernate/index.js"
     },
+    "./adapters/ktorm": {
+      "types": "./dist/adapters/ktorm/index.d.ts",
+      "import": "./dist/adapters/ktorm/index.js"
+    },
     "./adapters/mongoose": {
       "types": "./dist/adapters/mongoose/index.d.ts",
       "import": "./dist/adapters/mongoose/index.js"
