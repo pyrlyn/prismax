@@ -61,6 +61,10 @@
       "types": "./dist/adapters/drizzle/index.d.ts",
       "import": "./dist/adapters/drizzle/index.js"
     },
+    "./adapters/toasty": {
+      "types": "./dist/adapters/toasty/index.d.ts",
+      "import": "./dist/adapters/toasty/index.js"
+    },
     "./adapters/typeorm": {
       "types": "./dist/adapters/typeorm/index.d.ts",
       "import": "./dist/adapters/typeorm/index.js"
