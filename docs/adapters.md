@@ -13,6 +13,7 @@ built in:
 | Name | Entry point | Output | Docs |
 | --- | --- | --- | --- |
 | `diesel` | `prisma-x/adapters/diesel` (`dieselAdapter`) | `schema.rs`, `models.rs` | [[diesel\|diesel.md]] |
+| `peewee` | `prisma-x/adapters/peewee` (`peeweeAdapter`) | `models.py` | [[peewee\|peewee.md]] |
 | `sqlalchemy` | `prisma-x/adapters/sqlalchemy` (`sqlalchemyAdapter`) | `models.py` | [[sqlalchemy\|sqlalchemy.md]] |
 | `mongoose` | `prisma-x/adapters/mongoose` (`mongooseAdapter`) | `schema.mjs` | [[mongoose]] |
 
