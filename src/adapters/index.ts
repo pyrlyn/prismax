@@ -2,6 +2,7 @@
 import type { Adapter } from '../core/adapter.js';
 import { seaormAdapter } from './seaorm/index.js';
 import { peeweeAdapter } from './peewee/index.js';
+import { cycleAdapter } from './cycle/index.js';
 import { dieselAdapter } from './diesel/index.js';
 import { drizzleAdapter } from './drizzle/index.js';
 import { entAdapter } from './ent/index.js';
@@ -13,6 +14,7 @@ import { typeormAdapter } from './typeorm/index.js';
 
 export const adapters: Readonly<Record<string, Adapter>> = {
   seaorm: seaormAdapter,
+  cycle: cycleAdapter,
   diesel: dieselAdapter,
   peewee: peeweeAdapter,
   drizzle: drizzleAdapter,
