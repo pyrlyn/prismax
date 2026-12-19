@@ -102,4 +102,41 @@ workflow: {
 			},
 		]
 	}
+	jobs: "mongoose-mongodb": {
+		name:              "Mongoose runtime (MongoDB)"
+		"runs-on":         "ubuntu-24.04"
+		"timeout-minutes": 10
+		services: mongo: {
+			image: "mongo:8.0.40-noble@sha256:6fe1fa3359df93c70add59458a3b799dfb9bed3354909ce77d8026227986248e"
+			env: {
+				MONGO_INITDB_ROOT_USERNAME: "prismax_e2e"
+				MONGO_INITDB_ROOT_PASSWORD: "prismax_e2e"
+			}
+			ports:   ["27017/tcp"]
+			options: "--health-cmd \"mongosh --quiet --norc --host 127.0.0.1 --username prismax_e2e --password prismax_e2e --authenticationDatabase admin --eval 'quit(db.adminCommand({ping:1}).ok ? 0 : 2)'\" --health-interval 5s --health-timeout 5s --health-retries 24"
+		}
+		steps: [
+			{uses: _actions.checkout, with: {"persist-credentials": false}},
+			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			{run: "mise install node pnpm"},
+			{run: "mise exec -- pnpm install --frozen-lockfile"},
+			{run: "mise exec -- pnpm build"},
+			{name: "Check the MongoDB CLI fixture", run: "mise exec -- node scripts/check-mongodb-cli-e2e.mjs"},
+			{
+				name: "Run Mongoose CRUD against MongoDB"
+				env: PRISMAX_MONGODB_PORT: "${{ job.services.mongo.ports[27017] }}"
+				run: """
+					pack="$RUNNER_TEMP/prismax-mongo-pack"
+					app="$RUNNER_TEMP/prismax-mongo-consumer"
+					mkdir -p "$pack" "$app"
+					mise exec -- pnpm pack --pack-destination "$pack"
+					set -- "$pack"/*.tgz
+					test "$#" -eq 1 && test -f "$1"
+					mise exec -- npm install --prefix "$app" --ignore-scripts --no-audit --no-fund "$1"
+					export PRISMAX_E2E_BIN="$app/node_modules/.bin/prismax"
+					mise exec -- pnpm exec vitest run --config vitest.mongodb.config.ts
+					"""
+			},
+		]
+	}
 }

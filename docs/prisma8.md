@@ -50,3 +50,6 @@ The same service runs the Prisma 8 SQLAlchemy fixture, using pytest
 and [hash-pinned dependencies](../test/prisma8-sqlalchemy-e2e/requirements.txt),
 before Diesel. It tests the same generated table and rolls back its work; the
 Diesel test then independently checks that no public tables survived.
+
+The separate Mongoose path recognizes a native MongoDB contract before the SQL guard.
+See [[prisma8-mongo|MongoDB contract import]] and [[mongodb-cli-e2e|the installed CLI runtime fixture]].

@@ -1,0 +1,15 @@
+// Intentionally valid Prisma MongoDB input but unsupported by the Mongoose adapter.
+datasource db {
+  provider = "mongodb"
+}
+
+model Member {
+  id       String @id @default(auto()) @map("_id") @db.ObjectId
+  projects Project[]
+}
+
+model Project {
+  id      String  @id @default(auto()) @map("_id") @db.ObjectId
+  ownerId String  @map("owner_id") @db.ObjectId
+  owner   Member  @relation(fields: [ownerId], references: [id])
+}
