@@ -162,7 +162,7 @@ workflow: {
 		steps: [
 			{uses: _actions.checkout, with: {"persist-credentials": false}},
 			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
-			{run: "mise install node pnpm"},
+			{run: "mise install node pnpm python"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
 			{run: "mise exec -- pnpm build"},
 			{name: "Check the MongoDB CLI fixture", run: "mise exec -- node scripts/check-mongodb-cli-e2e.mjs"},
@@ -179,6 +179,15 @@ workflow: {
 					mise exec -- npm install --prefix "$app" --ignore-scripts --no-audit --no-fund "$1"
 					export PRISMAX_E2E_BIN="$app/node_modules/.bin/prismax"
 					mise exec -- pnpm exec vitest run --config vitest.mongodb.config.ts
+					"""
+			},
+			{
+				name: "Run Beanie CRUD against MongoDB (pytest)"
+				env: PRISMAX_MONGODB_PORT: "${{ job.services.mongo.ports[27017] }}"
+				run: """
+					mise exec python -- python3 -m venv "$RUNNER_TEMP/prismax-beanie"
+					"$RUNNER_TEMP/prismax-beanie/bin/python" -m pip install --only-binary :all: --require-hashes -r test/prisma8-beanie-e2e/requirements.txt
+					mise exec -- "$RUNNER_TEMP/prismax-beanie/bin/python" scripts/check_prisma8_beanie.py
 					"""
 			},
 		]

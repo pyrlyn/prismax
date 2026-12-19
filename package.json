@@ -64,6 +64,10 @@
     "./adapters/typeorm": {
       "types": "./dist/adapters/typeorm/index.d.ts",
       "import": "./dist/adapters/typeorm/index.js"
+    },
+    "./adapters/beanie": {
+      "types": "./dist/adapters/beanie/index.d.ts",
+      "import": "./dist/adapters/beanie/index.js"
     }
   },
   "files": [
