@@ -44,6 +44,7 @@ workflow: {
 					"""
 			},
 			{name: "Compile generated Diesel fixtures", run: "mise exec python -- python3 scripts/compile_check_diesel.py"},
+			{name: "Check generated Ent metadata", run: "mise exec -- python3 scripts/check_ent.py"},
 			{
 				name: "Run generated SeaORM models against SQLite (schema and Prisma 8)"
 				run: """
@@ -88,7 +89,7 @@ workflow: {
 		steps: [
 			{uses: _actions.checkout, with: {"persist-credentials": false}},
 			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
-			{run: "mise install node pnpm python rust"},
+			{run: "mise install node pnpm python rust go"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
 			{run: "mise exec -- pnpm build"},
 			{
@@ -116,6 +117,11 @@ workflow: {
 				name: "Run generated Drizzle models against PostgreSQL (Vitest)"
 				env: PRISMAX_DRIZZLE_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
 				run: "mise exec -- pnpm test:drizzle-postgres"
+			},
+			{
+				name: "Run generated Ent models against PostgreSQL (go test)"
+				env: PGPORT: "${{ job.services.postgres.ports[5432] }}"
+				run: "mise exec -- python3 scripts/check_ent.py --postgres-port \"$PGPORT\""
 			},
 		]
 	}
