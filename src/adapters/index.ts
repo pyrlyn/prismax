@@ -5,9 +5,12 @@ import { peeweeAdapter } from './peewee/index.js';
 import { dieselAdapter } from './diesel/index.js';
 import { drizzleAdapter } from './drizzle/index.js';
 import { entAdapter } from './ent/index.js';
+import { gormAdapter } from './gorm/index.js';
+import { hibernateAdapter } from './hibernate/index.js';
+import { mybatisPlusAdapter } from './mybatis-plus/index.js';
 import { mongooseAdapter } from './mongoose/index.js';
 import { sqlalchemyAdapter } from './sqlalchemy/index.js';
-import { mybatisPlusAdapter } from './mybatis-plus/index.js';
+import { typeormAdapter } from './typeorm/index.js';
 
 export const adapters: Readonly<Record<string, Adapter>> = {
   seaorm: seaormAdapter,
@@ -15,7 +18,10 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   peewee: peeweeAdapter,
   drizzle: drizzleAdapter,
   ent: entAdapter,
+  gorm: gormAdapter,
+  hibernate: hibernateAdapter,
+  'mybatis-plus': mybatisPlusAdapter,
   mongoose: mongooseAdapter,
   sqlalchemy: sqlalchemyAdapter,
-  'mybatis-plus': mybatisPlusAdapter,
+  typeorm: typeormAdapter,
 };

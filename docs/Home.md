@@ -28,8 +28,11 @@ is `prismax`.
 - [[adapters]]: the adapter contract and how to write an adapter
 - [[diesel|Diesel adapter]]: generated `schema.rs` and `models.rs`, type mapping, diagnostics
 - [[peewee|Peewee adapter]]: generated SQLite `models.py`, type mapping, diagnostics
+- [[typeorm|TypeORM adapter]]: decorator-free SQLite entities, mappings and diagnostics
 - [[sqlalchemy|SQLAlchemy adapter]]: generated `models.py`, type mapping, diagnostics
 - [[ent|Ent Go adapter]]: generated Go schemas and the supported PostgreSQL slice
+- [[gorm|GORM adapter]]: Go models for existing SQLite databases
+- [[hibernate|Hibernate adapter]]: Jakarta Persistence entities and PostgreSQL CRUD
 - [[mybatis-plus|MyBatis-Plus adapter]]: typed Java entities and mappers
 - [[mongoose|Mongoose adapter]]: MongoDB schemas and embedded documents
 - [[cli|CLI]]: options, streams and exit codes
@@ -39,6 +42,7 @@ is `prismax`.
 
 ## Testing and release
 
+- [[e2e-schema-coverage|End-to-end schema fixture coverage]]: SQL generation and explicit native Prisma 8 limits
 - [[mongodb-cli-e2e|MongoDB contract and CLI tests]]: fixture generation and live Mongoose CRUD
 - [[reference-tests|Reference tests]]: cases ported from Prisma's validation suite
 - [[publishing|CI and npm publishing]]: the npm release workflow

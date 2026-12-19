@@ -1,0 +1,13 @@
+// use prisma-8
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+enum State {
+  DRAFT
+  PUBLIC
+}
+model Item {
+  id Int @id
+  state State
+}

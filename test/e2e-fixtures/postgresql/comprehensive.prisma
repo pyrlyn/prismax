@@ -1,0 +1,194 @@
+// Broad PostgreSQL contract fixture for the built Prismax CLI, not a migration.
+datasource db {
+  provider = "postgresql"
+  schemas  = ["app", "audit"]
+}
+
+generator legacyCoverage {
+  provider        = "prisma-client-js"
+  previewFeatures = ["views"]
+}
+
+/// Published states with different client and database enum values.
+enum PublicationState {
+  DRAFT     @map("draft")
+  PUBLISHED @map("public")
+  ARCHIVED  @map("archived")
+
+  @@map("publication_state")
+  @@schema("app")
+}
+
+model Tenant {
+  id          Int          @id @default(autoincrement()) @map("tenant_id")
+  slug        String       @unique(map: "tenant_slug_uq") @db.VarChar(80)
+  displayName String       @map("display_name") @db.Text
+  members     Membership[]
+
+  @@map("tenants")
+  @@schema("app")
+}
+
+model Account {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  email       String       @unique(map: "account_email_uq") @db.VarChar(320)
+  enabled     Boolean      @default(true)
+  legacyCode  String?      @map("legacy_code") @db.Char(8) @ignore
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeenAt  DateTime?    @map("last_seen_at") @db.Timestamp(6)
+  changedAt   DateTime     @updatedAt @map("changed_at")
+  profile     Profile?
+  memberships Membership[]
+  posts       Post[]       @relation("PostAuthor")
+  reviewed    Post[]       @relation("PostReviewer")
+  auditRows   AuditRow[]   @ignore
+
+  @@map("accounts")
+  @@schema("app")
+}
+
+model Profile {
+  accountId String  @id @db.Uuid @map("account_id")
+  publicId  String  @unique @default(cuid(2)) @map("public_id")
+  nickname  String? @db.Citext
+  avatar    Bytes?
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade, map: "profile_account_fk")
+
+  @@map("profiles")
+  @@schema("app")
+}
+
+model Membership {
+  tenantId  Int         @map("tenant_id")
+  accountId String      @db.Uuid @map("account_id")
+  handle    String      @db.VarChar(50)
+  tenant    Tenant      @relation(fields: [tenantId], references: [id], onUpdate: Cascade)
+  account   Account     @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  tokens    ApiToken[]
+
+  @@id([tenantId, accountId], name: "membershipId", map: "membership_pk")
+  @@unique([tenantId, handle], name: "tenantHandle", map: "membership_tenant_handle_uq")
+  @@index([accountId], map: "membership_account_idx")
+  @@map("memberships")
+  @@schema("app")
+}
+
+model ApiToken {
+  id        String     @id @default(ulid())
+  shortCode String     @unique @default(nanoid(16)) @map("short_code")
+  tenantId  Int        @map("tenant_id")
+  accountId String     @db.Uuid @map("account_id")
+  member    Membership @relation(fields: [tenantId, accountId], references: [tenantId, accountId], onDelete: Cascade, map: "token_member_fk")
+
+  @@index([tenantId, accountId], map: "api_token_member_idx")
+  @@map("api_tokens")
+  @@schema("app")
+}
+
+model Post {
+  id          BigInt           @id @default(autoincrement())
+  authorId    String           @db.Uuid @map("author_id")
+  reviewerId  String?          @db.Uuid @map("reviewer_id")
+  parentId    BigInt?          @map("parent_id")
+  title       String           @db.VarChar(200)
+  state       PublicationState @default(DRAFT)
+  states      PublicationState[] @default([DRAFT])
+  scores      Int[]            @default([1, 2])
+  keywords    String[]         @default([])
+  publishedAt DateTime?        @db.Timestamptz(3) @map("published_at")
+  metadata    Json             @default("{}") @db.JsonB
+  author      Account          @relation("PostAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  reviewer    Account?         @relation("PostReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  parent      Post?            @relation("Thread", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Post[]           @relation("Thread")
+  tags        Tag[]            @relation("PostTags")
+  links       PostTopic[]
+
+  @@index([state], map: "post_state_idx")
+  @@index([authorId, publishedAt(sort: Desc)], map: "post_author_published_idx")
+  @@index([metadata(ops: JsonbPathOps)], type: Gin, map: "post_metadata_gin")
+  @@map("posts")
+  @@schema("app")
+}
+
+model Tag {
+  id    Int    @id @default(autoincrement())
+  label String @unique @db.VarChar(48)
+  posts Post[] @relation("PostTags")
+
+  @@map("tags")
+  @@schema("app")
+}
+
+model Topic {
+  id    Int         @id @default(autoincrement())
+  label String      @unique @db.VarChar(48)
+  posts PostTopic[]
+
+  @@map("topics")
+  @@schema("app")
+}
+
+model PostTopic {
+  postId   BigInt   @map("post_id")
+  topicId  Int      @map("topic_id")
+  weight   Decimal  @default(0.75) @db.Decimal(8, 3)
+  linkedAt DateTime @default(now()) @map("linked_at")
+  post     Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  topic    Topic    @relation(fields: [topicId], references: [id])
+
+  @@id([postId, topicId])
+  @@map("post_topics")
+  @@schema("app")
+}
+
+/// Mapped PostgreSQL-specific scalar columns and an unsupported SQL type.
+model NativeProbe {
+  id       Int                     @id @default(autoincrement())
+  small    Int                     @db.SmallInt
+  oid      Int?                    @db.Oid
+  real     Float                   @db.Real
+  distance Float
+  money    Decimal                 @db.Money
+  precise  Decimal                 @db.Decimal(24, 8)
+  onDate   DateTime                @db.Date @map("on_date")
+  atTime   DateTime                @db.Time(3) @map("at_time")
+  rawDoc   Json?                   @db.Json @map("raw_doc")
+  bytes    Bytes                   @db.ByteA
+  uuid     String                  @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  position Unsupported("point")?  @map("geo_position")
+
+  @@map("native_probes")
+  @@schema("app")
+}
+
+/// A model with a unique criterion but no primary key.
+model Contact {
+  email String @unique
+  name  String
+
+  @@map("contacts")
+  @@schema("app")
+}
+
+/// A database table without an identity, intentionally omitted by Prisma Client.
+model AuditRow {
+  accountId String   @db.Uuid @map("account_id")
+  action    String
+  at        DateTime @default(now())
+  account   Account  @relation(fields: [accountId], references: [id], map: "audit_account_fk")
+
+  @@index([accountId, at(sort: Desc)], map: "audit_account_at_idx")
+  @@map("event_log")
+  @@schema("audit")
+  @@ignore
+}
+
+/// Preview view with a unique criterion; not a mutable table.
+view AccountSummary {
+  id        String @unique @db.Uuid
+  postCount BigInt @map("post_count")
+
+  @@map("account_summary")
+  @@schema("app")
+}

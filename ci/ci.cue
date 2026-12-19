@@ -30,6 +30,8 @@ workflow: {
 			{run: "mise exec -- pnpm test"},
 			{run: "mise exec -- pnpm build"},
 			{name: "Generate ORM output through Prisma 8 contract emit", run: "mise exec -- pnpm check:prisma8"},
+			{name: "Check comprehensive PostgreSQL schema generation", run: "mise exec -- node scripts/check-postgresql-cli-e2e.mjs"},
+			{name: "Check Prisma 8 PostgreSQL contract coverage", run: "mise exec -- node scripts/check-prisma8-postgresql-coverage.mjs"},
 			{run: "mise exec -- npm pack --dry-run --ignore-scripts"},
 			{run: "mise exec python -- python3 -m unittest discover -s scripts/tests"},
 			{
@@ -60,6 +62,16 @@ workflow: {
 					"$RUNNER_TEMP/prismax-peewee/bin/python" -m pip install --only-binary :all: --require-hashes -r test/fixtures/peewee/requirements.txt
 					mise exec -- "$RUNNER_TEMP/prismax-peewee/bin/python" scripts/check_peewee_models.py
 					mise exec -- "$RUNNER_TEMP/prismax-peewee/bin/python" scripts/check_peewee_models.py --prisma8
+					"""
+			},
+			{
+				name: "Run generated TypeORM entities against SQLite (Vitest)"
+				run: "mise exec -- pnpm test:typeorm-sqlite"
+			}, {
+				name: "Run generated GORM models against SQLite (Go)"
+				run: """
+					mise exec -- python3 scripts/check_gorm.py
+					mise exec -- python3 scripts/check_gorm.py --prisma8
 					"""
 			},
 			{
@@ -124,6 +136,15 @@ workflow: {
 				run: "mise exec -- python3 scripts/check_ent.py --postgres-port \"$PGPORT\""
 			},
 			{
+				name: "Run generated Hibernate entities against H2 (legacy schema)"
+				run: "mise exec -- bash scripts/check_hibernate.sh"
+			},
+			{
+				name: "Run generated Hibernate entities against PostgreSQL (JUnit)"
+				env: PRISMAX_HIBERNATE_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
+				run: "mise exec -- bash scripts/check_hibernate.sh --prisma8"
+			},
+			{
 				name: "Run generated MyBatis-Plus mappers against H2 (legacy schema)"
 				run: "mise exec -- bash scripts/check_mybatis_plus.sh"
 			},
@@ -171,4 +192,43 @@ workflow: {
 			},
 		]
 	}
+	jobs: "prisma8-mysql-e2e": {
+		name:              "Prisma 8 SQLAlchemy end-to-end (MySQL)"
+		"runs-on":         "ubuntu-24.04"
+		"timeout-minutes": 12
+		steps: [
+			{uses: _actions.checkout, with: {"persist-credentials": false}},
+			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			{run: "mise install node pnpm python"},
+			{run: "mise exec -- pnpm install --frozen-lockfile"},
+			{run: "mise exec -- pnpm build"},
+			{
+				name: "Run generated SQLAlchemy models against Oracle MySQL (pytest)"
+				run: """
+					set -euo pipefail
+					venv="$RUNNER_TEMP/prismax-mysql-venv"
+					mise exec python -- python3 -m venv "$venv"
+					"$venv/bin/python" -m pip install --only-binary :all: --require-hashes -r test/prisma8-mysql-e2e/requirements.txt
+					export PRISMAX_MYSQL_E2E_PASSWORD=prismax_e2e_fixture_only
+					image='mysql:8.4.13@sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac'
+					container=$(docker run --detach --publish 127.0.0.1::3306 --env "MYSQL_ROOT_PASSWORD=$PRISMAX_MYSQL_E2E_PASSWORD" --env 'MYSQL_ROOT_HOST=%' "$image")
+					trap 'docker rm -f -v "$container" >/dev/null' EXIT
+					for attempt in $(seq 1 60); do
+					  if docker exec "$container" sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql --protocol=tcp -h 127.0.0.1 -u root -Nse "SELECT 1"' >/dev/null 2>&1; then
+					    break
+					  fi
+					  if [ "$attempt" = 60 ]; then docker logs "$container"; exit 1; fi
+					  sleep 2
+					done
+					binding=$(docker port "$container" 3306/tcp)
+					case "$binding" in 127.0.0.1:*) ;; *) echo "Unexpected MySQL binding: $binding"; exit 1 ;; esac
+					export PRISMAX_MYSQL_E2E_PORT=${binding#127.0.0.1:}
+					export PRISMAX_MYSQL_E2E_CA="$RUNNER_TEMP/prismax-mysql-ca.pem"
+					docker exec "$container" cat /var/lib/mysql/ca.pem > "$PRISMAX_MYSQL_E2E_CA"
+					mise exec -- "$venv/bin/python" -m pytest -v test/prisma8-mysql-e2e/test_mysql.py
+					"""
+			},
+		]
+	}
+
 }
