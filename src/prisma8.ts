@@ -1,4 +1,5 @@
 /** Translate a narrow, validated subset of the official Prisma 8 contract. */
+import { prisma8MongoToPsl } from './prisma8-mongo.js';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -217,7 +218,9 @@ export function loadPrisma8Schema(configPath: string, cwd: string): string {
     if (response['ok'] !== true || response['commandId'] !== 'contract.emit') {
       throw new Error('Prisma CLI did not confirm contract emission.');
     }
-    return fromContract(JSON.parse(readFileSync(join(workspace, 'contract.json'), 'utf8')));
+    const emitted: unknown = JSON.parse(readFileSync(join(workspace, 'contract.json'), 'utf8'));
+    const envelope = object(emitted, 'root');
+    return envelope['targetFamily'] === 'mongo' ? prisma8MongoToPsl(emitted) : fromContract(emitted);
   } finally {
     rmSync(workspace, { recursive: true, force: true });
   }

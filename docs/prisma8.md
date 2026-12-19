@@ -69,3 +69,8 @@ mise exec -- python3 scripts/check_seaorm_models.py --prisma8
 
 The existing `--schema` path can be tested with the same script without the
 `--prisma8` flag. Neither check modifies a project database.
+
+## MongoDB end-to-end test (Mongoose)
+
+The separate Mongoose path recognizes a native MongoDB contract before the SQL guard.
+See [[prisma8-mongo|MongoDB contract import]] and [[mongodb-cli-e2e|the installed CLI runtime fixture]].
