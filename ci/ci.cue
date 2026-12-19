@@ -75,6 +75,10 @@ workflow: {
 					"""
 			},
 			{
+				name: "Run generated Bun Go models against SQLite"
+				run: "mise exec -- python3 scripts/check_bun_sqlite.py"
+			},
+			{
 				name: "Check generated SQLAlchemy models"
 				run: """
 					mise exec -- "$RUNNER_TEMP/prismax-fixtures/bin/python" scripts/check_sqlalchemy_models.py
