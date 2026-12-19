@@ -1,6 +1,7 @@
 /** Built-in adapters by name, as used by the CLI. */
 import type { Adapter } from '../core/adapter.js';
 import { seaormAdapter } from './seaorm/index.js';
+import { peeweeAdapter } from './peewee/index.js';
 import { dieselAdapter } from './diesel/index.js';
 import { doctrineAdapter } from './doctrine/index.js';
 import { drizzleAdapter } from './drizzle/index.js';
@@ -12,6 +13,7 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   seaorm: seaormAdapter,
   diesel: dieselAdapter,
   doctrine: doctrineAdapter,
+  peewee: peeweeAdapter,
   drizzle: drizzleAdapter,
   ent: entAdapter,
   mongoose: mongooseAdapter,

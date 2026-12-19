@@ -54,6 +54,15 @@ workflow: {
 					"""
 			},
 			{
+				name: "Run generated Peewee models against SQLite (pytest)"
+				run: """
+					mise exec python -- python3 -m venv "$RUNNER_TEMP/prismax-peewee"
+					"$RUNNER_TEMP/prismax-peewee/bin/python" -m pip install --only-binary :all: --require-hashes -r test/fixtures/peewee/requirements.txt
+					mise exec -- "$RUNNER_TEMP/prismax-peewee/bin/python" scripts/check_peewee_models.py
+					mise exec -- "$RUNNER_TEMP/prismax-peewee/bin/python" scripts/check_peewee_models.py --prisma8
+					"""
+			},
+			{
 				name: "Check generated SQLAlchemy models"
 				run: """
 					mise exec -- "$RUNNER_TEMP/prismax-fixtures/bin/python" scripts/check_sqlalchemy_models.py
