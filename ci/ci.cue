@@ -222,4 +222,26 @@ workflow: {
 		]
 	}
 
+	jobs: "efcore-sqlite-e2e": {
+		name:              "EF Core end-to-end (SQLite)"
+		"runs-on":         "ubuntu-24.04"
+		"timeout-minutes": 15
+		steps: [
+			{uses: _actions.checkout, with: {"persist-credentials": false}},
+			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			{run: "mise install node pnpm"},
+			{run: "mise exec -- pnpm install --frozen-lockfile"},
+			{run: "mise exec -- pnpm build"},
+			{
+				name: "Run generated EF Core SQLite CRUD"
+				"working-directory": "test/fixtures/efcore"
+				run: """
+					mise trust mise.toml
+					mise install dotnet
+					mise exec -- bash ../../../scripts/check_efcore.sh
+					"""
+			},
+		]
+	}
+
 }
