@@ -5,6 +5,7 @@ import { peeweeAdapter } from './peewee/index.js';
 import { dieselAdapter } from './diesel/index.js';
 import { drizzleAdapter } from './drizzle/index.js';
 import { entAdapter } from './ent/index.js';
+import { exposedAdapter } from './exposed/index.js';
 import { gormAdapter } from './gorm/index.js';
 import { hibernateAdapter } from './hibernate/index.js';
 import { mongooseAdapter } from './mongoose/index.js';
@@ -22,4 +23,5 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   mongoose: mongooseAdapter,
   sqlalchemy: sqlalchemyAdapter,
   typeorm: typeormAdapter,
+  exposed: exposedAdapter,
 };

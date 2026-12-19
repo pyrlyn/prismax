@@ -70,6 +70,10 @@ mise exec -- python3 scripts/check_seaorm_models.py --prisma8
 The existing `--schema` path can be tested with the same script without the
 `--prisma8` flag. Neither check modifies a project database.
 
+[[exposed|JetBrains Exposed]] independently exercises the same official SQLite
+contract path with generated Kotlin table definitions and JUnit CRUD against
+handwritten DDL. Exposed supports only a single primary-key column.
+
 ## MongoDB end-to-end test (Mongoose)
 
 The separate Mongoose path recognizes a native MongoDB contract before the SQL guard.
