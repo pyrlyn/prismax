@@ -27,6 +27,7 @@ is `prismax`.
 - [[core-ir|Core IR]]: the neutral IR and what `buildIr` resolves
 - [[adapters]]: the adapter contract and how to write an adapter
 - [[diesel|Diesel adapter]]: generated `schema.rs` and `models.rs`, type mapping, diagnostics
+- [[peewee|Peewee adapter]]: generated SQLite `models.py`, type mapping, diagnostics
 - [[sequelize|Sequelize adapter]]: generated SQLite models, mappings and diagnostics
 - [[sqlalchemy|SQLAlchemy adapter]]: generated `models.py`, type mapping, diagnostics
 - [[ent|Ent Go adapter]]: generated Go schemas and the supported PostgreSQL slice
