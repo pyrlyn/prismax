@@ -11,6 +11,10 @@ go = "1.26.12"
 java = "temurin-21.0.13.1+2.0.LTS"
 gradle = "9.9.4"
 
+[tasks."test:searchlight"]
+description = "Run the pinned Julia SearchLight SQLite fixture"
+run = "mise exec julia@1.10.10 -- sh scripts/test-searchlight.sh"
+
 [tasks."ci:gen"]
 description = "Regenerate the GitHub Actions workflow from ci/ci.cue"
 run = "sh scripts/gen-ci.sh"

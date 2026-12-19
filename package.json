@@ -64,6 +64,10 @@
     "./adapters/typeorm": {
       "types": "./dist/adapters/typeorm/index.d.ts",
       "import": "./dist/adapters/typeorm/index.js"
+    },
+    "./adapters/searchlight": {
+      "types": "./dist/adapters/searchlight/index.d.ts",
+      "import": "./dist/adapters/searchlight/index.js"
     }
   },
   "files": [

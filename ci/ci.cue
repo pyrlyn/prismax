@@ -75,6 +75,10 @@ workflow: {
 					"""
 			},
 			{
+				name: "Run generated SearchLight models against SQLite (Julia Test)"
+				run: "mise run test:searchlight"
+			},
+			{
 				name: "Check generated SQLAlchemy models"
 				run: """
 					mise exec -- "$RUNNER_TEMP/prismax-fixtures/bin/python" scripts/check_sqlalchemy_models.py
