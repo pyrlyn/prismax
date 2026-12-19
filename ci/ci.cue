@@ -74,6 +74,7 @@ workflow: {
 					mise exec -- python3 scripts/check_gorm.py --prisma8
 					"""
 			},
+			{name: "Run generated RBatis models against SQLite", run: "mise exec -- python3 scripts/check_rbatis_sqlite.py"},
 			{
 				name: "Check generated SQLAlchemy models"
 				run: """

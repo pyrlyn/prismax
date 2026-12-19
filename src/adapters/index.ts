@@ -9,6 +9,7 @@ import { gormAdapter } from './gorm/index.js';
 import { hibernateAdapter } from './hibernate/index.js';
 import { mongooseAdapter } from './mongoose/index.js';
 import { sqlalchemyAdapter } from './sqlalchemy/index.js';
+import { rbatisAdapter } from './rbatis/index.js';
 import { typeormAdapter } from './typeorm/index.js';
 
 export const adapters: Readonly<Record<string, Adapter>> = {
@@ -21,5 +22,6 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   hibernate: hibernateAdapter,
   mongoose: mongooseAdapter,
   sqlalchemy: sqlalchemyAdapter,
+  rbatis: rbatisAdapter,
   typeorm: typeormAdapter,
 };
