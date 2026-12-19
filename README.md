@@ -3,7 +3,10 @@
 [![npm](https://img.shields.io/npm/v/prisma-x)](https://www.npmjs.com/package/prisma-x)
 
 Generates ORM code for other ecosystems from [Prisma](https://www.prisma.io/) schemas:
-[Diesel](https://diesel.rs) (Rust) and [SQLAlchemy 2.0](https://www.sqlalchemy.org/) (Python).
+[Diesel](docs/diesel.md) and [SeaORM](docs/adapters/seaorm.md) (Rust),
+[SQLAlchemy 2.0](docs/sqlalchemy.md) and [Peewee](docs/peewee.md) (Python),
+[Ent](docs/ent.md) (Go), [Drizzle](docs/drizzle.md) (TypeScript), and
+[Mongoose](docs/mongoose.md) (JavaScript). These are the adapters in this source tree.
 Schemas are parsed by the official Rust engine compiled to WebAssembly
 ([`@prisma/prisma-schema-wasm`](https://www.npmjs.com/package/@prisma/prisma-schema-wasm),
 pinned to `8.1.0-2.59be4fda12412a79eeb9c2ae727b6aa723593323`), so validation matches Prisma.
@@ -13,6 +16,9 @@ prismax generate --adapter diesel --schema prisma/schema.prisma --out src/db    
 prismax generate --adapter sqlalchemy --schema prisma/schema.prisma --out app/db    # models.py
 prismax generate --adapter diesel --schema prisma --out src/db                     # multi-file schema
 ```
+
+Using an existing Prisma 8 config? Run `prismax generate --config prisma.config.ts --generator diesel --out src/db`.
+The [Prisma 8 guide](docs/prisma8.md) lists the tested adapters, database dialects and Node.js requirements.
 
 As a library:
 
@@ -69,26 +75,31 @@ Docs:
 - [Diesel](docs/diesel.md)
 - [SQLAlchemy](docs/sqlalchemy.md)
 - [CLI](docs/cli.md)
+- [Prisma 8 contract generation](docs/prisma8.md)
 - [reference tests](docs/reference-tests.md)
 
 ## Install
 
-From npm (once published; see [docs/publishing.md](docs/publishing.md)):
+For a published npm version, check its adapter list with `prismax generate --help`. An installed
+version may differ from GitHub `main`. See [publishing](docs/publishing.md) for the release workflow.
 
 ```sh
 npm install prisma-x        # library
-npx -p prisma-x prismax --help   # CLI
+npx -p prisma-x prismax generate --help   # adapter list for the version npm resolves
 ```
 
 From source:
 
-Requires Node.js 20+ and pnpm. Python 3.9+ is used for the optional scripts, and Rust/cargo for
-the optional Diesel compile check.
+Use [mise](https://mise.jdx.dev/) to install the tools pinned in [`mise.toml`](mise.toml).
+The source checkout includes Prisma 8 test dependencies, so use the pinned Node.js 22.23.4 rather
+than the package's Node.js 20+ baseline. See the [Prisma 8 guide](docs/prisma8.md) for `--config`
+runtime requirements.
 
 ```sh
-pnpm install
-pnpm build
-node dist/cli.js --help
+mise install
+mise exec -- pnpm install --frozen-lockfile
+mise exec -- pnpm build
+mise exec -- node dist/cli.js --help
 ```
 
 ## Test
@@ -104,9 +115,9 @@ pnpm check:sqlalchemy  # optional: import, configure and create the generated SQ
 
 ## CI and publishing
 
-CI is a thin caller of the shared [pyrlyn/ci](https://github.com/pyrlyn/ci) workflow
-(`.github/workflows/publish.yml`). Releases publish to npm
-with provenance via `.github/workflows/publish.yml`. Details: [docs/publishing.md](docs/publishing.md).
+The verification workflow in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) is
+generated from [`ci/ci.cue`](ci/ci.cue). The separate [publishing workflow](.github/workflows/publish.yml)
+handles npm releases with provenance. See [publishing](docs/publishing.md) for details.
 
 ## Roadmap
 
@@ -115,18 +126,19 @@ with provenance via `.github/workflows/publish.yml`. Details: [docs/publishing.m
 - [x] Custom foreign-key names (`@relation(map: ...)`), `@@ignore` models and `@ignore` fields,
       recovered from the schema text
 - [x] Neutral core IR and `Adapter` interface
-- [x] Diesel adapter (PostgreSQL, MySQL, SQLite), compile-checked with `cargo check`
+- [x] Diesel output from standalone schemas, compile-checked with `cargo check`
 - [x] SQLAlchemy 2.0 adapter, checked with real SQLAlchemy (`configure_mappers`, `create_all`)
 - [x] `prismax generate` CLI
 - [x] Behavioral tests ported from Prisma's validation suite
 - [x] Multi-file schemas: directory input and named-file library APIs
-- [ ] Composite types (MongoDB), views
-- [ ] Run as a Prisma generator (`generator x { provider = "prismax" }`)
+- [x] Supported MongoDB embedded documents via the Mongoose adapter
+- [ ] Views
+- [x] Generate from supported Prisma 8 contracts with `prismax generate --config`
+- [ ] Legacy pre-v8 `generator` block integration (not used by Prisma 8)
 - [ ] Browser build (wasm-bindgen `web` target)
 
 ## Limitations
 
-- Private and not published to npm.
 - Node.js only, synchronous. The wasm package is the wasm-bindgen `nodejs` target.
 - Single-string calls report `fileName: "schema.prisma"`; the named-file APIs preserve each supplied path.
   Directory input recursively reads regular `.prisma` files in path order without following nested symlinks.

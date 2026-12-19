@@ -5,29 +5,52 @@ tags: [prismax, guide]
 
 # Generate from a Prisma 8 contract
 
-Prisma 8 replaced the legacy `generator` block and `prisma generate` with
-`prisma contract emit`. Install the Prisma 8 CLI in the project containing
-`prisma.config.ts`. Our integration fixture pins the available 8.0.0-rc.45
-CLI and the corresponding PostgreSQL layer 8.0.0-rc.29.
+Prisma 8 uses `prisma contract emit` instead of the legacy `generator` block and
+`prisma generate`. Install the official CLI and the packages required by your Prisma config
+in the project that owns the config. For example, these are the exact tested PostgreSQL versions:
 
 ```sh
+pnpm add -D --save-exact prisma@8.0.0-rc.45 @prisma/orm-postgres@8.0.0-rc.29
 pnpm exec prismax generate --config prisma.config.ts --generator diesel --out generated
 ```
 
-Prismax runs the project-local official Prisma 8 CLI offline, then translates
+The Prismax package declares Node.js 20+ for its standalone schema mode. The pinned Prisma 8
+CLI requires Node.js `^22.18.0 || ^24.11.0 || >=26.0.0`. CI tests the Prisma 8 path on Node.js
+22.23.4 via mise. Other allowed Node.js versions and newer Prisma releases are not covered by that
+CI result. Run Prismax itself on a supported Node.js version: it uses the same executable to
+invoke the project-local Prisma CLI.
+
+Prismax runs that CLI offline, then translates
 the emitted `contract.json` into adapter input. `--generator` selects a
 Prismax adapter by name and is an alias for `--adapter`. The existing
 `--schema` mode still accepts a legacy Prisma schema file or directory without
 requiring the Prisma CLI. The two inputs are mutually exclusive. Neither mode
 creates or modifies a database.
 
-The contract bridge covers PostgreSQL public tables and unqualified SQLite tables with mapped
+## Verified adapter and database combinations
+
+| Adapter | Database used in the Prisma 8 runtime test |
+| --- | --- |
+| [[diesel|Diesel]] | PostgreSQL 17.12 |
+| [[sqlalchemy|SQLAlchemy]] | PostgreSQL 17.12 |
+| [[drizzle|Drizzle]] | PostgreSQL 17.12 |
+| [[ent|Ent]] | PostgreSQL 17.12 |
+| [[seaorm|SeaORM]] | SQLite (in memory) |
+| [[peewee|Peewee]] | SQLite (temporary file) |
+| [[mongoose|Mongoose]] | MongoDB 8.0.40 |
+
+These are the real CRUD tests for the `--config` path in GitHub `main`, not every dialect that
+an adapter may accept in standalone `--schema` mode. Run `prismax generate --help` to check which
+adapters your installed version includes.
+
+The SQL contract bridge covers PostgreSQL public tables and unqualified SQLite tables with mapped
 model/column names, supported scalar codecs, nullable fields, IDs, unique
 constraints, and autoincrement. It rejects unsupported targets and
 representations, including foreign keys, relations, secondary indexes and
-other defaults (including client-side execution rules and extension metadata), instead of silently dropping them. This is not general
-Prisma 8 adapter coverage. Use a real target database and the target
-language's test runner to verify CRUD after generation.
+other defaults (including client-side execution rules and extension metadata), instead of silently
+dropping them. Individual adapters may support less; for example, Drizzle rejects unique indexes.
+The MongoDB contract reader has its own [[prisma8-mongo|supported subset]]. These fixtures do not
+imply full Prisma 8 coverage.
 
 ## PostgreSQL end-to-end tests
 
@@ -49,9 +72,11 @@ secondary indexes.
 The same service runs the Prisma 8 SQLAlchemy fixture, using pytest
 and [hash-pinned dependencies](../test/prisma8-sqlalchemy-e2e/requirements.txt),
 before Diesel. It tests the same generated table and rolls back its work; the
-Diesel test then independently checks that no public tables survived.
+Diesel test then independently checks that no public tables survived. The same PostgreSQL service
+also runs the [[drizzle#Prisma 8 end-to-end proof|Drizzle Vitest fixture]] against an independently
+defined public table, and the [[ent#Verification|Ent Go fixture]] against disposable PostgreSQL.
 
-## SQLite end-to-end test (SeaORM)
+## SQLite end-to-end tests
 
 The SQLite fixture pins Prisma ORM SQLite 8.0.0-rc.29, declares the official
 `sqlite3_38` and `sqliteDriver` capabilities, and invokes
@@ -67,8 +92,9 @@ mise exec -- pnpm build
 mise exec -- python3 scripts/check_seaorm_models.py --prisma8
 ```
 
-The existing `--schema` path can be tested with the same script without the
-`--prisma8` flag. Neither check modifies a project database.
+The existing SeaORM `--schema` path can be tested with the same script without the `--prisma8`
+flag. The [[peewee|Peewee fixture]] independently runs pytest for both generation routes against
+a temporary SQLite file. Neither fixture modifies a project database.
 
 ## MongoDB end-to-end test (Mongoose)
 
