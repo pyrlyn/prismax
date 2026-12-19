@@ -7,13 +7,14 @@ tags:
 
 # Adapters
 
-An adapter turns the [[core-ir|core IR]] into source files for one target. Built-in adapters:
+An adapter turns the [[core-ir|core IR]] into source files for one target. Built-in adapters include:
 
 | Name | Entry point | Output | Docs |
 | --- | --- | --- | --- |
 | `diesel` | `prisma-x/adapters/diesel` (`dieselAdapter`) | `schema.rs`, `models.rs` | [[diesel\|diesel.md]] |
 | `sqlalchemy` | `prisma-x/adapters/sqlalchemy` (`sqlalchemyAdapter`) | `models.py` | [[sqlalchemy\|sqlalchemy.md]] |
 | `gorm` | `prisma-x/adapters/gorm` (`gormAdapter`) | `models/models.go` | [[gorm]] |
+| `mongoose` | `prisma-x/adapters/mongoose` (`mongooseAdapter`) | `schema.mjs` | [[mongoose]] |
 
 ## How it works
 
@@ -81,13 +82,12 @@ pnpm vitest run test/adapters -u          # accept changed snapshots after revie
 ```
 
 Snapshots live in `test/adapters/__snapshots__/<adapter>/<fixture>/`. Each holds the generated
-files and a `diagnostics.txt`. Standalone scripts check generated code with the real target toolchains:
+files and a `diagnostics.txt`. Two scripts check generated code with the real target toolchain:
 `pnpm compile-check` (Diesel, `cargo check`) and `pnpm check:sqlalchemy` (imports, mapper
-configuration and DDL with SQLAlchemy), and `python3 scripts/check_gorm.py` after
-`pnpm build` (Go compile and in-memory SQLite CRUD).
+configuration and DDL with SQLAlchemy).
 
 ## Limitations
 
 - Adapters see only the IR. Anything the IR does not carry is unavailable to every adapter (see
   [[core-ir#Limitations|core-ir.md]]).
-- Adapters only generate code; they do not generate migrations.
+- Adapters only generate code; neither one generates migrations.

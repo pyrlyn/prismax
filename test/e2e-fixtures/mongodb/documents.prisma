@@ -1,0 +1,54 @@
+// MongoDB companion fixture for the PostgreSQL CLI contract.
+datasource db {
+  provider = "mongodb"
+}
+
+/// A collection with ObjectId keys, BSON scalars and embedded records.
+model Member {
+  id           String         @id @default(auto()) @map("_id") @db.ObjectId
+  displayName  String         @map("display_name")
+  externalId   String?        @map("external_ref") @db.ObjectId
+  headline     String?
+  nickname     String         @default("")
+  enabled      Boolean        @default(true)
+  rank         Int            @default(-2)
+  rating       Float          @default(0.5)
+  payload      Bytes?         @map("payload_bytes")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  reviewedAt   DateTime?      @map("reviewed_at")
+  labels       String[]
+  defaultTags  String[]       @default(["new", "public"]) @map("default_tags")
+  checkpoints  Int[]          @default([1, -2])
+  watchers     String[]       @db.ObjectId
+  preferences  Preferences    @map("settings")
+  address      Address?       @map("primary_address")
+  addresses    Address[]      @map("address_book")
+
+  @@map("e2e_members")
+}
+
+/// A distinct collection with caller-supplied String IDs.
+model Flag {
+  id          String   @id @map("_id")
+  description String?  @map("notes")
+  enabled     Boolean  @default(false)
+  marks       String[] @default([])
+
+  @@map("e2e_flags")
+}
+
+type Preferences {
+  language String @default("en")
+  quiet    Boolean @default(false)
+}
+
+type Address {
+  town       String @map("city")
+  postalCode String? @map("postal_code")
+  geo        Coordinates?
+}
+
+type Coordinates {
+  latitude  Float @map("lat")
+  longitude Float @map("lon")
+}

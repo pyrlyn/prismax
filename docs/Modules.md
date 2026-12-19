@@ -63,8 +63,7 @@ Reference: [[core-ir|Core IR]].
 
 ## Adapters
 
-- [src/adapters/index.ts](../src/adapters/index.ts): the `adapters` registry by name
-  (`diesel`, `sqlalchemy`, `gorm`), used by the CLI.
+- [src/adapters/index.ts](../src/adapters/index.ts): the built-in `adapters` registry, used by the CLI.
 - [src/adapters/shared.ts](../src/adapters/shared.ts): helpers used by multiple adapters: `claim`,
   `identifier`, `columnFields`, `docLines`, `generatedBy`.
 - [src/adapters/diesel/index.ts](../src/adapters/diesel/index.ts): `dieselAdapter`. Type mapping
@@ -97,7 +96,7 @@ Python scripts in [scripts/](../scripts), each with tests in `scripts/tests/`:
   See [[diesel#Testing]].
 - `check_sqlalchemy_models.py`: imports and exercises the generated SQLAlchemy models. See
   [[sqlalchemy#Checking with real SQLAlchemy]].
-- `check_gorm.py`: compiles and tests generated Go models with GORM and in-memory SQLite.
+- `check_gorm.py`: compiles and tests generated Go models with GORM and disposable SQLite, through the legacy schema and Prisma 8 CLI paths.
   See [[gorm#Verification]].
 
 ## Tests

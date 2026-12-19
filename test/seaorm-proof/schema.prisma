@@ -1,0 +1,32 @@
+datasource db {
+  provider = "sqlite"
+}
+
+/// A mapped row read from an existing SQLite database.
+model CurrentUser {
+  userId  Int     @id @default(autoincrement()) @map("user-key")
+  label   String? @map("Display label")
+  enabled Boolean
+  rating  Float
+  payload Bytes?
+  counter BigInt
+  type    String  @map("kind")
+  typeField String @map("kind_2")
+  typeField2 String @map("kind_3")
+
+  @@map("Current user")
+}
+
+model Membership {
+  account Int     @map("account_no")
+  tenant  String  @map("tenant-code")
+  note    String?
+
+  @@id([tenant, account])
+  @@map("access")
+}
+
+model Category {
+  code String @id @map("category_key")
+  @@map("categories")
+}

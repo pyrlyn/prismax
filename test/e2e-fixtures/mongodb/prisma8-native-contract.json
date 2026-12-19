@@ -1,0 +1,639 @@
+{
+  "formatVersion": 1,
+  "targetFamily": "mongo",
+  "target": "mongo",
+  "profileHash": "67feb08173c52ded68d78fc12ab21d028c4bb9a0b90d162f518e67a8bad4c589",
+  "roots": {
+    "e2e_flags": {
+      "model": "Flag",
+      "namespace": "unbound"
+    },
+    "e2e_members": {
+      "model": "Member",
+      "namespace": "unbound"
+    }
+  },
+  "domain": {
+    "namespaces": {
+      "unbound": {
+        "models": {
+          "Flag": {
+            "fields": {
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "enabled": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "marks": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "e2e_flags",
+              "fields": {
+                "description": {
+                  "field": "notes"
+                },
+                "enabled": {
+                  "field": "enabled"
+                },
+                "id": {
+                  "field": "_id"
+                },
+                "marks": {
+                  "field": "marks"
+                }
+              }
+            }
+          },
+          "Member": {
+            "fields": {
+              "address": {
+                "nullable": true,
+                "type": {
+                  "entityKind": "valueObject",
+                  "entityName": "Address",
+                  "kind": "valueObject",
+                  "namespaceId": "unbound",
+                  "plane": "storage"
+                }
+              },
+              "addresses": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "entityKind": "valueObject",
+                  "entityName": "Address",
+                  "kind": "valueObject",
+                  "namespaceId": "unbound",
+                  "plane": "storage"
+                }
+              },
+              "checkpoints": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "defaultTags": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "displayName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "enabled": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "externalId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/objectId@1",
+                  "kind": "scalar"
+                }
+              },
+              "headline": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/objectId@1",
+                  "kind": "scalar"
+                }
+              },
+              "labels": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "nickname": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "payload": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/binary@1",
+                  "kind": "scalar"
+                }
+              },
+              "preferences": {
+                "nullable": false,
+                "type": {
+                  "entityKind": "valueObject",
+                  "entityName": "Preferences",
+                  "kind": "valueObject",
+                  "namespaceId": "unbound",
+                  "plane": "storage"
+                }
+              },
+              "rank": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/int32@1",
+                  "kind": "scalar"
+                }
+              },
+              "rating": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/double@1",
+                  "kind": "scalar"
+                }
+              },
+              "reviewedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "watchers": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/objectId@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "collection": "e2e_members",
+              "fields": {
+                "address": {
+                  "field": "primary_address"
+                },
+                "addresses": {
+                  "field": "address_book"
+                },
+                "checkpoints": {
+                  "field": "checkpoints"
+                },
+                "createdAt": {
+                  "field": "created_at"
+                },
+                "defaultTags": {
+                  "field": "default_tags"
+                },
+                "displayName": {
+                  "field": "display_name"
+                },
+                "enabled": {
+                  "field": "enabled"
+                },
+                "externalId": {
+                  "field": "external_ref"
+                },
+                "headline": {
+                  "field": "headline"
+                },
+                "id": {
+                  "field": "_id"
+                },
+                "labels": {
+                  "field": "labels"
+                },
+                "nickname": {
+                  "field": "nickname"
+                },
+                "payload": {
+                  "field": "payload_bytes"
+                },
+                "preferences": {
+                  "field": "settings"
+                },
+                "rank": {
+                  "field": "rank"
+                },
+                "rating": {
+                  "field": "rating"
+                },
+                "reviewedAt": {
+                  "field": "reviewed_at"
+                },
+                "watchers": {
+                  "field": "watchers"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "storage": {
+    "namespaces": {
+      "unbound": {
+        "entries": {
+          "collection": {
+            "e2e_flags": {
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "string"
+                    },
+                    "enabled": {
+                      "bsonType": "bool"
+                    },
+                    "marks": {
+                      "bsonType": "array",
+                      "items": {
+                        "bsonType": "string"
+                      }
+                    },
+                    "notes": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "enabled",
+                    "marks"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
+            "e2e_members": {
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "objectId"
+                    },
+                    "address_book": {
+                      "bsonType": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "bsonType": "object",
+                        "properties": {
+                          "city": {
+                            "bsonType": "string"
+                          },
+                          "geo": {
+                            "oneOf": [
+                              {
+                                "bsonType": "null"
+                              },
+                              {
+                                "additionalProperties": false,
+                                "bsonType": "object",
+                                "properties": {
+                                  "latitude": {
+                                    "bsonType": "double"
+                                  },
+                                  "longitude": {
+                                    "bsonType": "double"
+                                  }
+                                },
+                                "required": [
+                                  "latitude",
+                                  "longitude"
+                                ]
+                              }
+                            ]
+                          },
+                          "postalCode": {
+                            "bsonType": [
+                              "null",
+                              "string"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "city"
+                        ]
+                      }
+                    },
+                    "checkpoints": {
+                      "bsonType": "array",
+                      "items": {
+                        "bsonType": "int"
+                      }
+                    },
+                    "created_at": {
+                      "bsonType": "date"
+                    },
+                    "default_tags": {
+                      "bsonType": "array",
+                      "items": {
+                        "bsonType": "string"
+                      }
+                    },
+                    "display_name": {
+                      "bsonType": "string"
+                    },
+                    "enabled": {
+                      "bsonType": "bool"
+                    },
+                    "external_ref": {
+                      "bsonType": [
+                        "null",
+                        "objectId"
+                      ]
+                    },
+                    "headline": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "labels": {
+                      "bsonType": "array",
+                      "items": {
+                        "bsonType": "string"
+                      }
+                    },
+                    "nickname": {
+                      "bsonType": "string"
+                    },
+                    "payload_bytes": {
+                      "bsonType": [
+                        "null",
+                        "binData"
+                      ]
+                    },
+                    "primary_address": {
+                      "oneOf": [
+                        {
+                          "bsonType": "null"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "bsonType": "object",
+                          "properties": {
+                            "city": {
+                              "bsonType": "string"
+                            },
+                            "geo": {
+                              "oneOf": [
+                                {
+                                  "bsonType": "null"
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "bsonType": "object",
+                                  "properties": {
+                                    "latitude": {
+                                      "bsonType": "double"
+                                    },
+                                    "longitude": {
+                                      "bsonType": "double"
+                                    }
+                                  },
+                                  "required": [
+                                    "latitude",
+                                    "longitude"
+                                  ]
+                                }
+                              ]
+                            },
+                            "postalCode": {
+                              "bsonType": [
+                                "null",
+                                "string"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "city"
+                          ]
+                        }
+                      ]
+                    },
+                    "rank": {
+                      "bsonType": "int"
+                    },
+                    "rating": {
+                      "bsonType": "double"
+                    },
+                    "reviewed_at": {
+                      "bsonType": [
+                        "null",
+                        "date"
+                      ]
+                    },
+                    "settings": {
+                      "additionalProperties": false,
+                      "bsonType": "object",
+                      "properties": {
+                        "language": {
+                          "bsonType": "string"
+                        },
+                        "quiet": {
+                          "bsonType": "bool"
+                        }
+                      },
+                      "required": [
+                        "language",
+                        "quiet"
+                      ]
+                    },
+                    "watchers": {
+                      "bsonType": "array",
+                      "items": {
+                        "bsonType": "objectId"
+                      }
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "address_book",
+                    "checkpoints",
+                    "created_at",
+                    "default_tags",
+                    "display_name",
+                    "enabled",
+                    "labels",
+                    "nickname",
+                    "rank",
+                    "rating",
+                    "settings",
+                    "watchers"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            }
+          },
+          "valueObject": {
+            "Address": {
+              "fields": {
+                "city": {
+                  "nullable": false,
+                  "type": {
+                    "codecId": "mongo/string@1",
+                    "kind": "scalar"
+                  }
+                },
+                "geo": {
+                  "nullable": true,
+                  "type": {
+                    "entityKind": "valueObject",
+                    "entityName": "Coordinates",
+                    "kind": "valueObject",
+                    "namespaceId": "unbound",
+                    "plane": "storage"
+                  }
+                },
+                "postalCode": {
+                  "nullable": true,
+                  "type": {
+                    "codecId": "mongo/string@1",
+                    "kind": "scalar"
+                  }
+                }
+              }
+            },
+            "Coordinates": {
+              "fields": {
+                "latitude": {
+                  "nullable": false,
+                  "type": {
+                    "codecId": "mongo/double@1",
+                    "kind": "scalar"
+                  }
+                },
+                "longitude": {
+                  "nullable": false,
+                  "type": {
+                    "codecId": "mongo/double@1",
+                    "kind": "scalar"
+                  }
+                }
+              }
+            },
+            "Preferences": {
+              "fields": {
+                "language": {
+                  "nullable": false,
+                  "type": {
+                    "codecId": "mongo/string@1",
+                    "kind": "scalar"
+                  }
+                },
+                "quiet": {
+                  "nullable": false,
+                  "type": {
+                    "codecId": "mongo/bool@1",
+                    "kind": "scalar"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "id": "unbound",
+        "kind": "mongo-database"
+      }
+    },
+    "storageHash": "476ae01810e4d325544d051ab8cdeee539dde5518180fa49b8dcf5a150a1a9cd"
+  },
+  "execution": {
+    "executionHash": "0b4697eb7b8dbb489a370df873073344438899c98b46c85486ca75fc9f1fb3be",
+    "mutations": {
+      "defaults": [
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "e2e_members",
+            "field": "created_at",
+            "namespace": "unbound"
+          }
+        }
+      ]
+    }
+  },
+  "requiredCapabilities": [],
+  "extensions": {},
+  "meta": {},
+  "_generated": {
+    "warning": "⚠️  GENERATED FILE - DO NOT EDIT",
+    "message": "This file is automatically generated by \"prisma contract emit\".",
+    "regenerate": "To regenerate, run: prisma contract emit"
+  }
+}
