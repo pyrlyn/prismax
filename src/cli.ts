@@ -112,7 +112,7 @@ function runGenerate(args: string[], io: CliIo): number {
   let isDirectory = false;
   try {
     if (values.config !== undefined) {
-      source = loadPrisma8Schema(schemaPath, io.cwd);
+      source = loadPrisma8Schema(schemaPath, io.cwd, name);
     } else {
       isDirectory = statSync(schemaPath).isDirectory();
       source = isDirectory ? readSchemaDirectory(schemaPath) : readFileSync(schemaPath, 'utf8');

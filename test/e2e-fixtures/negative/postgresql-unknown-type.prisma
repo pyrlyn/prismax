@@ -1,0 +1,8 @@
+datasource db {
+  provider = "postgresql"
+}
+
+model Broken {
+  id Int @id
+  value UnrecognizedType
+}

@@ -8,6 +8,8 @@ python = "3.12.15"
 rust = { version = "1.100.1", profile = "minimal" }
 cue = "0.18.0"
 go = "1.26.12"
+java = "temurin-21.0.13.1+2.0.LTS"
+gradle = "9.9.4"
 
 [tasks."ci:gen"]
 description = "Regenerate the GitHub Actions workflow from ci/ci.cue"

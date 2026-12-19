@@ -1,0 +1,10 @@
+// use prisma-8
+// A valid native database default not represented by the narrow adapter bridge.
+capabilities {
+  +mysql8_4
+  +mysqlDriver
+}
+model Entry {
+  id Int @id @default(autoincrement())
+  score Int @default(42)
+}
