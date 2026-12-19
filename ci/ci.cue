@@ -75,6 +75,14 @@ workflow: {
 					"""
 			},
 			{
+				name: "Run generated Sequelize models against native SQLite (Vitest)"
+				run: """
+					mise exec -- python3 scripts/provision_sequelize_sqlite.py
+					mise exec -- pnpm test:sequelize-sqlite
+					PRISMAX_SEQUELIZE_SQLITE_SMOKE=1 mise exec -- pnpm exec vitest run test/adapters/sequelize.test.ts
+					"""
+			},
+			{
 				name: "Check generated SQLAlchemy models"
 				run: """
 					mise exec -- "$RUNNER_TEMP/prismax-fixtures/bin/python" scripts/check_sqlalchemy_models.py
