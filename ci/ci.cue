@@ -32,6 +32,7 @@ workflow: {
 			{name: "Generate ORM output through Prisma 8 contract emit", run: "mise exec -- pnpm check:prisma8"},
 			{name: "Check comprehensive PostgreSQL schema generation", run: "mise exec -- node scripts/check-postgresql-cli-e2e.mjs"},
 			{name: "Check Prisma 8 PostgreSQL contract coverage", run: "mise exec -- node scripts/check-prisma8-postgresql-coverage.mjs"},
+			{name: "Run generated Ktorm tables against SQLite (JUnit)", run: "mise exec -- bash scripts/check_ktorm.sh"},
 			{run: "mise exec -- npm pack --dry-run --ignore-scripts"},
 			{run: "mise exec python -- python3 -m unittest discover -s scripts/tests"},
 			{
