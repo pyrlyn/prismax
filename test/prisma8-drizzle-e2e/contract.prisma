@@ -1,0 +1,14 @@
+// use prisma-8
+// PostgreSQL CRUD contract for the generated Drizzle runtime proof.
+
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+model User {
+  id Int @id @default(autoincrement()) @map("user_id")
+  email String @map("email_addr")
+  label String?
+  @@map("drizzle_users")
+}

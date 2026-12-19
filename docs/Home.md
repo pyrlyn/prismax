@@ -30,6 +30,7 @@ is `prismax`.
 - [[sqlalchemy|SQLAlchemy adapter]]: generated `models.py`, type mapping, diagnostics
 - [[mongoose|Mongoose adapter]]: MongoDB schemas and embedded documents
 - [[cli|CLI]]: options, streams and exit codes
+- [[drizzle|Drizzle adapter]]: PostgreSQL schema generation and isolated CRUD proof
 - [[prisma8|Prisma 8 contracts]]: generate from the official CLI contract artifact
 - [[prisma8-mongo|Prisma 8 MongoDB contract import]]: supported fields and explicit limitations
 

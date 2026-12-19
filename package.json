@@ -40,6 +40,10 @@
     "./adapters/sqlalchemy": {
       "types": "./dist/adapters/sqlalchemy/index.d.ts",
       "import": "./dist/adapters/sqlalchemy/index.js"
+    },
+    "./adapters/drizzle": {
+      "types": "./dist/adapters/drizzle/index.d.ts",
+      "import": "./dist/adapters/drizzle/index.js"
     }
   },
   "files": [
@@ -53,7 +57,8 @@
     "compile-check": "pnpm build && python3 scripts/compile_check_diesel.py",
     "check:sqlalchemy": "pnpm build && python3 scripts/check_sqlalchemy_models.py",
     "prepublishOnly": "pnpm build",
-    "check:prisma8": "node scripts/check-prisma8.mjs"
+    "check:prisma8": "node scripts/check-prisma8.mjs",
+    "test:drizzle-postgres": "vitest run --config test/prisma8-drizzle-e2e/vitest.config.ts"
   },
   "dependencies": {
     "@prisma/prisma-schema-wasm": "8.1.0-2.59be4fda12412a79eeb9c2ae727b6aa723593323",
@@ -74,7 +79,10 @@
     "@prisma/orm-target-mongo": "8.0.0-rc.29",
     "@prisma/orm-toolchain": "8.0.0-rc.29",
     "mongodb": "7.10.1",
-    "temporal-polyfill": "1.0.8"
+    "temporal-polyfill": "1.0.8",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1",
+    "@types/pg": "8.23.1"
   },
   "engines": {
     "node": ">=20"

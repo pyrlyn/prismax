@@ -103,6 +103,11 @@ workflow: {
 				env: PGPORT: "${{ job.services.postgres.ports[5432] }}"
 				run: "mise exec -- python3 scripts/check_prisma8_diesel_postgres.py --port \"$PGPORT\""
 			},
+			{
+				name: "Run generated Drizzle models against PostgreSQL (Vitest)"
+				env: PRISMAX_DRIZZLE_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
+				run: "mise exec -- pnpm test:drizzle-postgres"
+			},
 		]
 	}
 	jobs: "mongoose-mongodb": {
