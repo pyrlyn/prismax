@@ -13,13 +13,17 @@ describe('public API', () => {
       'findRelation',
       'formatDiagnostic',
       'generate',
+      'generateFromFiles',
       'getDmmf',
+      'getDmmfFromFiles',
       'parseSchema',
+      'parseSchemaFiles',
       'splitWords',
       'toCamelCase',
       'toPascalCase',
       'toSnakeCase',
       'validate',
+      'validateSchemaFiles',
     ]);
   });
 

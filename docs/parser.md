@@ -11,10 +11,12 @@ tags:
 
 Every public function goes through the same pipeline (`src/parser.ts`):
 
-1. **Input check.** A non-string input becomes an `INVALID_INPUT` failure; nothing throws.
+1. **Input check.** String APIs require a string. The named-file APIs require a nonempty list of
+   `{ path, source }` documents with unique relative paths. Invalid input becomes an
+   `INVALID_INPUT` failure; nothing throws.
 2. **Lint.** `lint` returns structured diagnostics (`start`/`end` offsets, message,
    `is_warning`). Offsets are UTF-16 code units, which was verified against multi-byte input, so
-   they index JS strings directly. `src/spans.ts` adds 1-based line/column positions.
+   they index the named JS source string directly. `src/spans.ts` adds 1-based line/column positions.
 3. **Validate.** `validate` throws a JSON payload `{ error_code, message }` on invalid schemas.
    It becomes `SchemaError { code: 'VALIDATION_FAILED', engineCode: 'P1012', spans }`, where the
    spans are the lint errors. Messages are requested with `noColor` and stripped of ANSI codes.
@@ -127,11 +129,12 @@ version, run the suite and update the assertions that changed.
 
 - Node.js only, synchronous, single-threaded. A 500-model `getDmmf` takes about 0.4 s;
   `parseSchema` takes about 0.07 s.
-- Single-file schemas only; `fileName` is always `schema.prisma`.
+- Single-string input uses `schema.prisma` for `fileName`; multi-file input uses the named file.
+  Multi-file validation and extraction use Prisma’s native named-file format, without concatenating the files.
 - The AST holds what the datamodel holds, plus what the source scan recovers. There are no
   plain `//` comments or attribute positions. Generators and composite types are not mapped.
-- The source scan reads one schema text. It relies on the engine having validated it first, so
-  an invalid schema never reaches it.
+- Source recovery scans each schema file independently after the engine validates the full
+  schema, so an invalid schema never reaches the scan.
 - `getDmmf` panics (`ENGINE_PANIC`) on model names that start with a non-ASCII character. This
   is a bug in the pinned engine build; `parseSchema` uses `get_datamodel`, which is unaffected.
 - Errors that only `get_config` reports (after validation passed) carry no spans.

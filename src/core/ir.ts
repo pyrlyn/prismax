@@ -20,6 +20,8 @@ export interface IrSchema {
   readonly schemas: readonly string[];
   readonly enums: readonly IrEnum[];
   readonly models: readonly IrModel[];
+  /** MongoDB embedded-document definitions, when present. */
+  readonly composites?: readonly IrCompositeType[];
   readonly relations: readonly IrRelation[];
 }
 
@@ -127,6 +129,19 @@ export interface IrEnumField extends IrColumnFieldBase {
   readonly type: string;
 }
 
+export interface IrCompositeType {
+  readonly name: string;
+  readonly fields: readonly IrField[];
+  readonly documentation: string | null;
+}
+
+export interface IrCompositeField extends IrFieldBase {
+  readonly kind: 'composite';
+  readonly type: string;
+  readonly dbName: string;
+  readonly default: IrDefault | null;
+}
+
 export interface IrRelationField extends IrFieldBase {
   readonly kind: 'relation';
   /** Name of the related model. */
@@ -144,7 +159,7 @@ export interface IrUnsupportedField extends IrFieldBase {
 }
 
 export type IrColumnField = IrScalarField | IrEnumField;
-export type IrField = IrScalarField | IrEnumField | IrRelationField | IrUnsupportedField;
+export type IrField = IrScalarField | IrEnumField | IrCompositeField | IrRelationField | IrUnsupportedField;
 
 export interface IrRelationEnd {
   readonly model: string;

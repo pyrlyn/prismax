@@ -9,6 +9,7 @@ import {
   wasmLint,
   wasmValidate,
   type WasmCallResult,
+  type WasmSchema,
 } from './internal/wasm.js';
 import { createSpanMapper } from './spans.js';
 
@@ -25,6 +26,12 @@ export type ParseFailure = {
 };
 
 export type ParseResult<T> = ParseSuccess<T> | ParseFailure;
+
+/** One document in a Prisma schema. `path` is a unique, relative, slash-separated name. */
+export interface SchemaFile {
+  readonly path: string;
+  readonly source: string;
+}
 
 /** Thrown internally to short-circuit a pipeline; always converted to a `ParseFailure`. */
 class Abort {
@@ -79,29 +86,70 @@ function unwrap(result: WasmCallResult, what: string, spans: () => readonly Diag
   );
 }
 
-function lint(source: string): Diagnostic[] {
+function lint(source: WasmSchema): Diagnostic[] {
   const raw = parseJson(unwrap(wasmLint(source), 'lint', () => []), 'lint');
   if (!Array.isArray(raw) || !raw.every(isRawLintDiagnostic)) {
     throw new Abort(new SchemaError('MALFORMED_OUTPUT', 'Engine returned an unexpected lint result'));
   }
   if (raw.length === 0) return [];
-  const toSpan = createSpanMapper(source);
-  return raw.map((d) => ({
-    ...toSpan(d.file_name, d.start, d.end),
-    severity: d.is_warning ? 'warning' : 'error',
-    message: d.text,
-  }));
+  const single = typeof source === 'string' ? createSpanMapper(source) : undefined;
+  const files = typeof source === 'string' ? new Map<string, string>() : new Map(source);
+  const mappers = new Map<string, ReturnType<typeof createSpanMapper>>();
+  return raw.map((d) => {
+    let toSpan = single ?? mappers.get(d.file_name);
+    if (toSpan === undefined) {
+      const text = files.get(d.file_name);
+      if (text === undefined) {
+        throw new Abort(new SchemaError('MALFORMED_OUTPUT', 'Engine returned a diagnostic for an unknown schema file'));
+      }
+      toSpan = createSpanMapper(text);
+      mappers.set(d.file_name, toSpan);
+    }
+    return {
+      ...toSpan(d.file_name, d.start, d.end),
+      severity: d.is_warning ? 'warning' : 'error',
+      message: d.text,
+    };
+  });
+}
+
+function singleSource(source: unknown): string {
+  if (typeof source !== 'string') {
+    throw new Abort(new SchemaError('INVALID_INPUT', `Expected schema source to be a string, got ${typeof source}`));
+  }
+  return source;
+}
+
+function fileSources(input: unknown): WasmSchema {
+  if (!Array.isArray(input) || input.length === 0) {
+    throw new Abort(new SchemaError('INVALID_INPUT', 'Expected at least one schema file'));
+  }
+  const files: [string, string][] = [];
+  const names = new Set<string>();
+  for (const file of input) {
+    const { path, source } = (file ?? {}) as Partial<SchemaFile>;
+    if (typeof path !== 'string' || typeof source !== 'string') {
+      throw new Abort(new SchemaError('INVALID_INPUT', 'Each schema file needs a path and a source string'));
+    }
+    if (/[\\:\u0000-\u001f\u007f]/u.test(path) || path.split('/').some((part) => part === '' || part === '.' || part === '..')) {
+      throw new Abort(new SchemaError('INVALID_INPUT', 'Schema file paths must be relative, slash-separated names'));
+    }
+    if (names.has(path)) {
+      throw new Abort(new SchemaError('INVALID_INPUT', `Duplicate schema file: ${path}`));
+    }
+    names.add(path);
+    files.push([path, source]);
+  }
+  return files;
 }
 
 /**
  * Shared pipeline: checks the input, validates it and collects diagnostics,
  * then runs `step` on a valid schema.
  */
-function run<T>(source: unknown, step: (source: string) => T): ParseResult<T> {
+function run<T>(input: () => WasmSchema, step: (source: WasmSchema) => T): ParseResult<T> {
   try {
-    if (typeof source !== 'string') {
-      throw new Abort(new SchemaError('INVALID_INPUT', `Expected schema source to be a string, got ${typeof source}`));
-    }
+    const source = input();
     const diagnostics = lint(source);
     const errors = diagnostics.filter((d) => d.severity === 'error');
     unwrap(wasmValidate(source), 'validation', () => errors);
@@ -128,7 +176,7 @@ function readDatamodel(value: unknown): DmmfDatamodel {
   return dm as DmmfDatamodel;
 }
 
-function readDatasources(source: string): Datasource[] {
+function readDatasources(source: WasmSchema): Datasource[] {
   const config = parseJson(unwrap(wasmGetConfig(source), 'get_config', () => []), 'get_config') as {
     config?: { datasources?: unknown };
     errors?: unknown;
@@ -149,9 +197,25 @@ function readDatasources(source: string): Datasource[] {
   }));
 }
 
+function readDmmf(valid: WasmSchema): Dmmf {
+  const dmmf = parseJson(unwrap(wasmGetDmmf(valid), 'get_dmmf', () => []), 'get_dmmf') as Partial<Dmmf>;
+  return { datamodel: readDatamodel(dmmf.datamodel), schema: dmmf.schema ?? null, mappings: dmmf.mappings ?? null };
+}
+
+function readAst(valid: WasmSchema): SchemaAst {
+  const datamodel = readDatamodel(parseJson(unwrap(wasmGetDatamodel(valid), 'get_datamodel', () => []), 'get_datamodel'));
+  const sources = typeof valid === 'string' ? [valid] : valid.map(([, source]) => source);
+  return buildAst(datamodel, readDatasources(valid), sources);
+}
+
 /** Validates a schema. Succeeds with `undefined` and any warnings. */
 export function validate(source: string): ParseResult<undefined> {
-  return run(source, () => undefined);
+  return run(() => singleSource(source), () => undefined);
+}
+
+/** Validates multiple named files together, preserving file-local diagnostics. */
+export function validateSchemaFiles(files: readonly SchemaFile[]): ParseResult<undefined> {
+  return run(() => fileSources(files), () => undefined);
 }
 
 /**
@@ -161,16 +225,20 @@ export function validate(source: string): ParseResult<undefined> {
  * only the datamodel is needed.
  */
 export function getDmmf(source: string): ParseResult<Dmmf> {
-  return run(source, (valid) => {
-    const dmmf = parseJson(unwrap(wasmGetDmmf(valid), 'get_dmmf', () => []), 'get_dmmf') as Partial<Dmmf>;
-    return { datamodel: readDatamodel(dmmf.datamodel), schema: dmmf.schema ?? null, mappings: dmmf.mappings ?? null };
-  });
+  return run(() => singleSource(source), readDmmf);
+}
+
+/** Returns the full DMMF for a schema spread across several documents. */
+export function getDmmfFromFiles(files: readonly SchemaFile[]): ParseResult<Dmmf> {
+  return run(() => fileSources(files), readDmmf);
 }
 
 /** Parses a schema into a typed AST of datasources, models, enums and relations. */
 export function parseSchema(source: string): ParseResult<SchemaAst> {
-  return run(source, (valid) => {
-    const datamodel = readDatamodel(parseJson(unwrap(wasmGetDatamodel(valid), 'get_datamodel', () => []), 'get_datamodel'));
-    return buildAst(datamodel, readDatasources(valid), valid);
-  });
+  return run(() => singleSource(source), readAst);
+}
+
+/** Parses several named files as one schema, in the supplied declaration order. */
+export function parseSchemaFiles(files: readonly SchemaFile[]): ParseResult<SchemaAst> {
+  return run(() => fileSources(files), readAst);
 }

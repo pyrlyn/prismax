@@ -1,0 +1,26 @@
+// use prisma-8
+
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
+}
+
+model Item {
+  id Int @id @default(autoincrement()) @map("item id")
+  label String? @map("label text")
+  live Boolean
+  amount BigInt
+  ratio Float
+  binary Bytes?
+  select String @map("select column")
+  class String @map("class column")
+  @@map("Ältere item")
+}
+
+model Membership {
+  team String @map("team key")
+  member Int @map("member key")
+  note String?
+  @@id([team, member])
+  @@map("membership table")
+}

@@ -53,9 +53,9 @@ const DIESEL_SQL_TYPES = new Set(
   ).split(' '),
 );
 
-// @@schema names that cannot prefix a table in table!: self, crate, super and Self
-// cannot be raw identifiers.
-const UNRAWABLE_SCHEMA_NAMES = new Set(['self', 'crate', 'super', 'Self']);
+// These @@schema names cannot prefix a table in table!, even as raw identifiers.
+// A bare underscore is a Rust token, not an identifier; _name remains valid.
+const UNRAWABLE_SCHEMA_NAMES = new Set(['_', 'self', 'crate', 'super', 'Self']);
 // Keywords that r# turns into identifiers (strict, reserved and weak, without the four above).
 const RAW_SCHEMA_KEYWORDS = new Set(
   (
@@ -172,7 +172,7 @@ class DieselGenerator {
   /**
    * The schema prefix of a table (schema.), or '' when there is none. Schema names that are
    * Rust keywords get r#; names that table! cannot express (not an identifier, or
-   * self/crate/super/Self) are left out with a warning, because the table then resolves in the
+   * _/self/crate/super/Self) are left out with a warning, because the table then resolves in the
    * connection's default schema.
    */
   private schemaPrefix(table: Table): string {
@@ -268,6 +268,11 @@ class DieselGenerator {
     const columnIdents = new Set([ident, ...TABLE_MODULE_ITEMS]);
     for (const field of model.fields) {
       if (field.kind === 'relation') continue;
+      if (field.kind === 'composite') {
+        this.diagnostics.error('UNSUPPORTED_TYPE', 'MongoDB composite cannot be emitted as a Diesel column',
+          { model: model.name, field: field.name });
+        continue;
+      }
       if (field.kind === 'unsupported') {
         this.diagnostics.warning(
           'UNSUPPORTED_FIELD',
