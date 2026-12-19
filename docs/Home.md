@@ -29,6 +29,7 @@ is `prismax`.
 - [[diesel|Diesel adapter]]: generated `schema.rs` and `models.rs`, type mapping, diagnostics
 - [[typeorm|TypeORM adapter]]: decorator-free SQLite entities, mappings and diagnostics
 - [[sqlalchemy|SQLAlchemy adapter]]: generated `models.py`, type mapping, diagnostics
+- [[ent|Ent Go adapter]]: generated Go schemas and the supported PostgreSQL slice
 - [[mongoose|Mongoose adapter]]: MongoDB schemas and embedded documents
 - [[cli|CLI]]: options, streams and exit codes
 - [[drizzle|Drizzle adapter]]: PostgreSQL schema generation and isolated CRUD proof
