@@ -222,4 +222,26 @@ workflow: {
 		]
 	}
 
+	jobs: "sqlite-net-e2e": {
+		name:              "sqlite-net end-to-end (SQLite)"
+		"runs-on":         "ubuntu-24.04"
+		"timeout-minutes": 15
+		steps: [
+			{uses: _actions.checkout, with: {"persist-credentials": false}},
+			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			{run: "mise install node pnpm"},
+			{run: "mise exec -- pnpm install --frozen-lockfile"},
+			{run: "mise exec -- pnpm build"},
+			{
+				name: "Run generated sqlite-net SQLite CRUD"
+				"working-directory": "test/fixtures/sqlite-net"
+				run: """
+					mise trust mise.toml
+					mise install dotnet
+					mise exec -- bash ../../../scripts/check_sqlite_net.sh
+					"""
+			},
+		]
+	}
+
 }
