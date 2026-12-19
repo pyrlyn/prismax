@@ -80,9 +80,16 @@ describe('TypeORM SQLite adapter', () => {
           if (memory.isInitialized) await memory.destroy();
         }
       `);
-      execFileSync(process.execPath, [join(root, 'node_modules', 'typescript', 'bin', 'tsc'),
-        '--strict', '--skipLibCheck', '--esModuleInterop', '--module', 'NodeNext', '--target', 'ES2022',
-        '--outDir', join(work, 'out'), join(work, 'proof.ts')], { stdio: 'inherit', timeout: 20_000 });
+      writeFileSync(join(work, 'tsconfig.json'), JSON.stringify({
+        compilerOptions: {
+          strict: true, skipLibCheck: true, esModuleInterop: true, types: ['node'],
+          module: 'NodeNext', target: 'ES2022', rootDir: '.', outDir: 'out',
+        },
+        files: ['proof.ts'],
+      }));
+      execFileSync(process.execPath, [
+        join(root, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', join(work, 'tsconfig.json'),
+      ], { stdio: 'inherit', timeout: 20_000 });
       execFileSync(process.execPath, [join(work, 'out', 'proof.js')], { stdio: 'inherit', timeout: 15_000 });
     } finally {
       rmSync(work, { recursive: true, force: true });

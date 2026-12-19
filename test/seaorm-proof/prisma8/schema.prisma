@@ -1,0 +1,27 @@
+// use prisma-8
+// SQLite contract used by the native SeaORM CRUD proof.
+
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
+}
+
+model Widget {
+  id      Int     @id @default(autoincrement()) @map("widget_id")
+  title   String  @map("display_name")
+  note    String?
+  active  Boolean
+  total   BigInt
+  price   Float
+  payload Bytes?
+
+  @@map("widgets")
+}
+
+model JoinKey {
+  ownerId   Int @map("owner_id")
+  memberId  Int @map("member_id")
+
+  @@id([ownerId, memberId])
+  @@map("join_keys")
+}
