@@ -144,6 +144,17 @@ workflow: {
 				env: PRISMAX_HIBERNATE_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
 				run: "mise exec -- bash scripts/check_hibernate.sh --prisma8"
 			},
+			{
+				name: "Run legacy jOOQ codegen and typed PostgreSQL CRUD (JUnit)"
+				"working-directory": "test/fixtures/jooq"
+				env: PRISMAX_JOOQ_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
+				run: """
+					mise trust mise.toml
+					mise install java gradle
+					mise exec -- bash ../../../scripts/check_jooq.sh
+					mise exec -- bash ../../../scripts/check_jooq.sh --prisma8
+					"""
+			},
 		]
 	}
 	jobs: "mongoose-mongodb": {

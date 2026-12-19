@@ -29,6 +29,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./adapters/jooq": {
+      "types": "./dist/adapters/jooq/index.d.ts",
+      "import": "./dist/adapters/jooq/index.js"
+    },
     "./adapters/diesel": {
       "types": "./dist/adapters/diesel/index.d.ts",
       "import": "./dist/adapters/diesel/index.js"
