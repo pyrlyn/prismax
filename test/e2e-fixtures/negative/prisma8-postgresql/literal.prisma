@@ -1,0 +1,9 @@
+// use prisma-8
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+model Item {
+  id Int @id
+  score Int @default(42)
+}

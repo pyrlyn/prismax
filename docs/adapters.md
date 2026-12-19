@@ -7,14 +7,15 @@ tags:
 
 # Adapters
 
-An adapter turns the [[core-ir|core IR]] into source files for one target. Three adapters are
-built in:
+An adapter turns the [[core-ir|core IR]] into source files for one target. Built-in adapters include:
 
 | Name | Entry point | Output | Docs |
 | --- | --- | --- | --- |
 | `diesel` | `prisma-x/adapters/diesel` (`dieselAdapter`) | `schema.rs`, `models.rs` | [[diesel\|diesel.md]] |
 | `peewee` | `prisma-x/adapters/peewee` (`peeweeAdapter`) | `models.py` | [[peewee\|peewee.md]] |
+| `typeorm` | `prisma-x/adapters/typeorm` (`typeormAdapter`) | `entities.ts` | [[typeorm\|typeorm.md]] |
 | `sqlalchemy` | `prisma-x/adapters/sqlalchemy` (`sqlalchemyAdapter`) | `models.py` | [[sqlalchemy\|sqlalchemy.md]] |
+| `gorm` | `prisma-x/adapters/gorm` (`gormAdapter`) | `models/models.go` | [[gorm]] |
 | `mongoose` | `prisma-x/adapters/mongoose` (`mongooseAdapter`) | `schema.mjs` | [[mongoose]] |
 
 ## How it works
