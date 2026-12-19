@@ -33,6 +33,7 @@ is `prismax`.
 - [[ent|Ent Go adapter]]: generated Go schemas and the supported PostgreSQL slice
 - [[gorm|GORM adapter]]: Go models for existing SQLite databases
 - [[hibernate|Hibernate adapter]]: Jakarta Persistence entities and PostgreSQL CRUD
+- [[mikroorm|MikroORM SQLite adapter]]: generated entity mappings and live CRUD
 - [[mongoose|Mongoose adapter]]: MongoDB schemas and embedded documents
 - [[cli|CLI]]: options, streams and exit codes
 - [[drizzle|Drizzle adapter]]: PostgreSQL schema generation and isolated CRUD proof

@@ -45,6 +45,10 @@
       "types": "./dist/adapters/hibernate/index.d.ts",
       "import": "./dist/adapters/hibernate/index.js"
     },
+    "./adapters/mikroorm": {
+      "types": "./dist/adapters/mikroorm/index.d.ts",
+      "import": "./dist/adapters/mikroorm/index.js"
+    },
     "./adapters/mongoose": {
       "types": "./dist/adapters/mongoose/index.d.ts",
       "import": "./dist/adapters/mongoose/index.js"
@@ -88,6 +92,8 @@
     "commander": "14.0.3"
   },
   "devDependencies": {
+    "@mikro-orm/core": "7.2.14",
+    "@mikro-orm/sqlite": "7.2.14",
     "mongoose": "9.13.6",
     "@types/node": "26.6.12",
     "typescript": "7.1.2",
