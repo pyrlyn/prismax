@@ -30,6 +30,7 @@ is `prismax`.
 - [[peewee|Peewee adapter]]: generated SQLite `models.py`, type mapping, diagnostics
 - [[sqlalchemy|SQLAlchemy adapter]]: generated `models.py`, type mapping, diagnostics
 - [[ent|Ent Go adapter]]: generated Go schemas and the supported PostgreSQL slice
+- [[hibernate|Hibernate adapter]]: Jakarta Persistence entities and PostgreSQL CRUD
 - [[mongoose|Mongoose adapter]]: MongoDB schemas and embedded documents
 - [[cli|CLI]]: options, streams and exit codes
 - [[drizzle|Drizzle adapter]]: PostgreSQL schema generation and isolated CRUD proof

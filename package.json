@@ -37,6 +37,10 @@
       "types": "./dist/adapters/ent/index.d.ts",
       "import": "./dist/adapters/ent/index.js"
     },
+    "./adapters/hibernate": {
+      "types": "./dist/adapters/hibernate/index.d.ts",
+      "import": "./dist/adapters/hibernate/index.js"
+    },
     "./adapters/mongoose": {
       "types": "./dist/adapters/mongoose/index.d.ts",
       "import": "./dist/adapters/mongoose/index.js"
@@ -65,6 +69,7 @@
     "compile-check": "pnpm build && python3 scripts/compile_check_diesel.py",
     "check:sqlalchemy": "pnpm build && python3 scripts/check_sqlalchemy_models.py",
     "prepublishOnly": "pnpm build",
+    "check:hibernate": "pnpm build && bash scripts/check_hibernate.sh",
     "check:prisma8": "node scripts/check-prisma8.mjs",
     "test:drizzle-postgres": "vitest run --config test/prisma8-drizzle-e2e/vitest.config.ts"
   },
