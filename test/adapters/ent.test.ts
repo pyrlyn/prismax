@@ -43,6 +43,18 @@ describe('Ent Go adapter', () => {
     expect(result.diagnostics).toContainEqual(expect.objectContaining({ code, severity: 'error' }));
   });
 
+  it('preserves explicit public scope and rejects other PostgreSQL namespaces', () => {
+    const scoped = (namespace: string) => [
+      'datasource db {', ' provider = "postgresql"', ` schemas = ["${namespace}"]`, '}',
+      'model Role {', ' id Int @id', ` @@schema("${namespace}")`, '}',
+    ].join('\n');
+    const result = expectOk(generate(scoped('public'), entAdapter));
+    expect(result.files[0]?.contents).toContain('entsql.Annotation{Table: "Role", Schema: "public"}');
+    expect(expectOk(generate(scoped('other'), entAdapter))).toMatchObject({
+      files: [], diagnostics: [{ code: 'ENT_MODEL_SCOPE', severity: 'error' }],
+    });
+  });
+
   it('explains the provider limit and permits an explicit provider for a schema without a datasource', () => {
     const model = 'model Person {\n id Int @id\n}';
     const without = expectOk(generate(model, entAdapter));

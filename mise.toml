@@ -1,9 +1,20 @@
-# Toolchain for local development and pyrlyn/ci custom jobs (.github/infra.yml).
-
-min_version = "2026.11.14"
+# Single source of tool versions for local development and GitHub Actions.
+min_version = "2026.12.1"
 
 [tools]
-node = "22"
+node = "22.23.4"
 pnpm = "12.3.4"
-python = "3.12"
-rust = "stable"
+python = "3.12.15"
+rust = { version = "1.100.1", profile = "minimal" }
+cue = "0.18.0"
+go = "1.26.12"
+
+[tasks."ci:gen"]
+description = "Regenerate the GitHub Actions workflow from ci/ci.cue"
+run = "sh scripts/gen-ci.sh"
+dir = "{{config_root}}"
+
+[tasks."ci:check"]
+description = "Check generated GitHub Actions workflow for drift"
+run = "sh scripts/gen-ci.sh --check"
+dir = "{{config_root}}"

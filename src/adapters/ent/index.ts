@@ -128,8 +128,11 @@ function planModel(model: IrModel, diagnostics: DiagnosticBag): ModelPlan | unde
     diagnostics.error('ENT_MODEL_NAME', 'Choose a model name that is not reserved by Go or Ent', owner);
     return;
   }
-  if (model.isIgnored || model.schema !== null || !sqlName(model.dbName, diagnostics, owner)) {
-    if (model.isIgnored || model.schema !== null) diagnostics.error('ENT_MODEL_SCOPE', 'Ignored models and @@schema are not supported by this Ent adapter', owner);
+  if (model.isIgnored || (model.schema !== null && model.schema !== 'public')) {
+    diagnostics.error('ENT_MODEL_SCOPE', 'The Ent adapter supports only the default or explicit public PostgreSQL schema', owner);
+    return;
+  }
+  if (!sqlName(model.dbName, diagnostics, owner)) {
     return;
   }
   const pk = model.primaryKey?.fields;
@@ -229,7 +232,7 @@ function emit(plan: ModelPlan): GeneratedFile {
     ...imports.map((path) => `\t${goString(path)}`), ')', '',
     `type ${plan.name} struct { ent.Schema }`, '',
     `func (${plan.name}) Annotations() []schema.Annotation {`,
-    `\treturn []schema.Annotation{entsql.Annotation{Table: ${goString(plan.model.dbName)}}}`,
+    `\treturn []schema.Annotation{entsql.Annotation{Table: ${goString(plan.model.dbName)}${plan.model.schema === 'public' ? ', Schema: "public"' : ''}}}`,
     '}', '',
   ];
   const list = (method: string, kind: string, values: readonly string[]) => {

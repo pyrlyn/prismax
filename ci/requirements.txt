@@ -1,0 +1,2 @@
+# Real adapter fixture dependency; not a Prismax runtime dependency.
+SQLAlchemy==2.0.45
