@@ -221,5 +221,34 @@ workflow: {
 			},
 		]
 	}
+	jobs: "doctrine-sqlite-e2e": {
+		name:              "Doctrine ORM end-to-end (SQLite)"
+		"runs-on":         "ubuntu-24.04"
+		"timeout-minutes": 25
+		steps: [
+			{uses: _actions.checkout, with: {"persist-credentials": false}},
+			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			{run: "mise install node pnpm"},
+			{run: "mise exec -- pnpm install --frozen-lockfile"},
+			{
+				name: "Install the pinned PHP build prerequisites"
+				run: """
+					sudo apt-get update
+					sudo apt-get install -y --no-install-recommends build-essential autoconf bison re2c pkg-config \
+					  libxml2-dev libonig-dev libicu-dev libsqlite3-dev libpng-dev libreadline-dev \
+					  libssl-dev libcurl4-openssl-dev libzip-dev zlib1g-dev
+					"""
+			},
+			{
+				name: "Run generated Doctrine against PDO SQLite (legacy and Prisma 8 PHPUnit)"
+				"working-directory": "test/fixtures/doctrine"
+				run: """
+					mise trust mise.toml
+					mise install php http:composer
+					mise run check:doctrine
+					"""
+			},
+		]
+	}
 
 }
