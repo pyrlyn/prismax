@@ -181,6 +181,15 @@ workflow: {
 					mise exec -- pnpm exec vitest run --config vitest.mongodb.config.ts
 					"""
 			},
+			{
+				name: "Run MongoEngine CRUD against MongoDB (pytest)"
+				env: PRISMAX_MONGODB_PORT: "${{ job.services.mongo.ports[27017] }}"
+				run: """
+					mise exec python -- python3 -m venv "$RUNNER_TEMP/prismax-mongoengine"
+					"$RUNNER_TEMP/prismax-mongoengine/bin/python" -m pip install --only-binary :all: --require-hashes -r test/prisma8-mongoengine-e2e/requirements.txt
+					mise exec -- "$RUNNER_TEMP/prismax-mongoengine/bin/python" scripts/check_prisma8_mongoengine.py
+					"""
+			},
 		]
 	}
 	jobs: "prisma8-mysql-e2e": {
@@ -217,15 +226,6 @@ workflow: {
 					export PRISMAX_MYSQL_E2E_CA="$RUNNER_TEMP/prismax-mysql-ca.pem"
 					docker exec "$container" cat /var/lib/mysql/ca.pem > "$PRISMAX_MYSQL_E2E_CA"
 					mise exec -- "$venv/bin/python" -m pytest -v test/prisma8-mysql-e2e/test_mysql.py
-					"""
-			},
-			{
-				name: "Run MongoEngine CRUD against MongoDB (pytest)"
-				env: PRISMAX_MONGODB_PORT: "${{ job.services.mongo.ports[27017] }}"
-				run: """
-					mise exec python -- python3 -m venv "$RUNNER_TEMP/prismax-mongoengine"
-					"$RUNNER_TEMP/prismax-mongoengine/bin/python" -m pip install --only-binary :all: --require-hashes -r test/prisma8-mongoengine-e2e/requirements.txt
-					mise exec -- "$RUNNER_TEMP/prismax-mongoengine/bin/python" scripts/check_prisma8_mongoengine.py
 					"""
 			},
 		]
