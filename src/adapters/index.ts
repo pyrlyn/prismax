@@ -1,11 +1,19 @@
 /** Built-in adapters by name, as used by the CLI. */
 import type { Adapter } from '../core/adapter.js';
-import { doctrineAdapter } from './doctrine/index.js';
+import { seaormAdapter } from './seaorm/index.js';
 import { dieselAdapter } from './diesel/index.js';
+import { doctrineAdapter } from './doctrine/index.js';
+import { drizzleAdapter } from './drizzle/index.js';
+import { entAdapter } from './ent/index.js';
+import { mongooseAdapter } from './mongoose/index.js';
 import { sqlalchemyAdapter } from './sqlalchemy/index.js';
 
 export const adapters: Readonly<Record<string, Adapter>> = {
-  doctrine: doctrineAdapter,
+  seaorm: seaormAdapter,
   diesel: dieselAdapter,
+  doctrine: doctrineAdapter,
+  drizzle: drizzleAdapter,
+  ent: entAdapter,
+  mongoose: mongooseAdapter,
   sqlalchemy: sqlalchemyAdapter,
 };

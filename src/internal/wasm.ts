@@ -72,30 +72,33 @@ function call(fn: (mod: WasmModule) => string): WasmCallResult {
   }
 }
 
-function schemaParams(schema: string): string {
+/** Prisma's native schema input: a legacy string or file-name/document pairs. */
+export type WasmSchema = string | readonly (readonly [fileName: string, source: string])[];
+
+function schemaParams(schema: WasmSchema): string {
   return JSON.stringify({ prismaSchema: schema, noColor: true });
 }
 
-export function wasmValidate(schema: string): WasmCallResult {
+export function wasmValidate(schema: WasmSchema): WasmCallResult {
   return call((mod) => {
     mod.validate(schemaParams(schema));
     return '';
   });
 }
 
-export function wasmLint(schema: string): WasmCallResult {
+export function wasmLint(schema: WasmSchema): WasmCallResult {
   return call((mod) => mod.lint(JSON.stringify(schema)));
 }
 
-export function wasmGetDatamodel(schema: string): WasmCallResult {
+export function wasmGetDatamodel(schema: WasmSchema): WasmCallResult {
   return call((mod) => mod.get_datamodel(schemaParams(schema)));
 }
 
-export function wasmGetDmmf(schema: string): WasmCallResult {
+export function wasmGetDmmf(schema: WasmSchema): WasmCallResult {
   return call((mod) => mod.get_dmmf(schemaParams(schema)));
 }
 
-export function wasmGetConfig(schema: string): WasmCallResult {
+export function wasmGetConfig(schema: WasmSchema): WasmCallResult {
   return call((mod) =>
     mod.get_config(
       JSON.stringify({ prismaSchema: schema, datasourceOverrides: {}, ignoreEnvVarErrors: true, env: {} }),

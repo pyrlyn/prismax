@@ -26,6 +26,18 @@ Use Doctrine's attribute metadata driver for the generated directory. Consumers 
 for loading the generated PHP classes (for example, a PSR-4 mapping for the namespace).
 The basic adapter generates metadata, not migrations or settings for a live database.
 
+For the verified Prisma 8 SQLite path, use `@prisma/orm-sqlite` with a contract
+that declares `sqlite3_38` and `sqliteDriver`, then generate through the project's
+official Prisma 8 CLI:
+
+```sh
+prismax generate --config test/fixtures/doctrine/prisma8/prisma.config.ts --generator doctrine --out generated
+```
+
+The fixture uses Prisma CLI 8.0.0-rc.45 and the SQLite facade 8.0.0-rc.29.
+The legacy schema can preserve supported typed literal defaults, but the
+current Prisma 8 bridge accepts only the verified Int identity default.
+
 ## Supported slice
 
 - SQLite only. A Prisma SQLite datasource or `--provider sqlite` for schemas with no datasource
@@ -47,7 +59,8 @@ they are never silently rewritten. See [[adapters]] and the [Doctrine ORM attrib
 
 With the project's locked JS dependencies installed, run the fixture's mise task. It pins PHP
 8.4.29 and Composer 2.11.4 (the official PHAR and its checksum). Trust the repository config as
-appropriate for your environment, and ensure PHP has PDO SQLite:
+appropriate for your environment. PHP needs PDO SQLite and the standard DOM, mbstring, XML,
+and XMLWriter extensions required by PHPUnit:
 
 ```sh
 (cd test/fixtures/doctrine && mise install php http:composer && mise run check:doctrine)
@@ -59,5 +72,11 @@ repository root runs the same check, using the tools on PATH.
 The check installs only the fixture's locked Composer dependencies with plugins and scripts
 disabled, generates a fresh pair of entities, loads ORM 3.8.0 metadata, builds tables using
 `SchemaTool` in an isolated in-memory SQLite database, then persists and reloads the values.
-It also verifies the SQL default on a row inserted without the ORM. Missing `pdo_sqlite` is
-an error, not a skipped integration pass.
+It also verifies the SQL default on a row inserted without the ORM.
+
+A separate PHPUnit 12.5.50 test uses the generated Prisma 8 entities against
+independently created tables in a fresh PDO SQLite memory database. It checks
+assigned and generated identifiers, mapped names, nullable fields, insert, read,
+update, independent reread, delete, and absence. The checks also require explicit
+failure and no output for source-valid unsupported defaults and relationships.
+Missing PHP extensions are errors, not skips.
