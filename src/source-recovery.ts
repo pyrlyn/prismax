@@ -233,8 +233,10 @@ function recoverModel(model: ScanModel, context: Context): RecoveredModel {
  * Recovers every `model` and `view` of the source, in declaration order.
  * `enums` and `types` (composite types) are names the engine never drops.
  */
-export function recoverModels(source: string, enums: Iterable<string>, types: Iterable<string> = []): RecoveredModel[] {
-  const { datasource, models } = scanSchema(source);
+export function recoverModels(source: string | readonly string[], enums: Iterable<string>, types: Iterable<string> = []): RecoveredModel[] {
+  const scans = (typeof source === 'string' ? [source] : source).map(scanSchema);
+  const datasource = scans.find((s) => s.datasource !== undefined)?.datasource;
+  const models = scans.flatMap((s) => s.models);
   const context: Context = {
     enums: new Set(enums),
     types: new Set(types),

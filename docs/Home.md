@@ -27,11 +27,19 @@ is `prismax`.
 - [[core-ir|Core IR]]: the neutral IR and what `buildIr` resolves
 - [[adapters]]: the adapter contract and how to write an adapter
 - [[diesel|Diesel adapter]]: generated `schema.rs` and `models.rs`, type mapping, diagnostics
+- [[peewee|Peewee adapter]]: generated SQLite `models.py`, type mapping, diagnostics
 - [[sqlalchemy|SQLAlchemy adapter]]: generated `models.py`, type mapping, diagnostics
+- [[ent|Ent Go adapter]]: generated Go schemas and the supported PostgreSQL slice
+- [[mybatis-plus|MyBatis-Plus adapter]]: typed Java entities and mappers
+- [[mongoose|Mongoose adapter]]: MongoDB schemas and embedded documents
 - [[cli|CLI]]: options, streams and exit codes
+- [[drizzle|Drizzle adapter]]: PostgreSQL schema generation and isolated CRUD proof
+- [[prisma8|Prisma 8 contracts]]: generate from the official CLI contract artifact
+- [[prisma8-mongo|Prisma 8 MongoDB contract import]]: supported fields and explicit limitations
 
 ## Testing and release
 
+- [[mongodb-cli-e2e|MongoDB contract and CLI tests]]: fixture generation and live Mongoose CRUD
 - [[reference-tests|Reference tests]]: cases ported from Prisma's validation suite
 - [[publishing|CI and npm publishing]]: the npm release workflow
 
