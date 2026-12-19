@@ -31,6 +31,7 @@ is `prismax`.
 - [[typeorm|TypeORM adapter]]: decorator-free SQLite entities, mappings and diagnostics
 - [[sqlalchemy|SQLAlchemy adapter]]: generated `models.py`, type mapping, diagnostics
 - [[ent|Ent Go adapter]]: generated Go schemas and the supported PostgreSQL slice
+- [[upper-db|upper/db adapter]]: Go mappings for SQLite
 - [[gorm|GORM adapter]]: Go models for existing SQLite databases
 - [[hibernate|Hibernate adapter]]: Jakarta Persistence entities and PostgreSQL CRUD
 - [[mongoose|Mongoose adapter]]: MongoDB schemas and embedded documents

@@ -61,6 +61,10 @@
       "types": "./dist/adapters/drizzle/index.d.ts",
       "import": "./dist/adapters/drizzle/index.js"
     },
+    "./adapters/upper-db": {
+      "types": "./dist/adapters/upper-db/index.d.ts",
+      "import": "./dist/adapters/upper-db/index.js"
+    },
     "./adapters/typeorm": {
       "types": "./dist/adapters/typeorm/index.d.ts",
       "import": "./dist/adapters/typeorm/index.js"
