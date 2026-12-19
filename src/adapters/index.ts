@@ -4,6 +4,7 @@ import { seaormAdapter } from './seaorm/index.js';
 import { peeweeAdapter } from './peewee/index.js';
 import { dieselAdapter } from './diesel/index.js';
 import { drizzleAdapter } from './drizzle/index.js';
+import { ebeanAdapter } from './ebean/index.js';
 import { entAdapter } from './ent/index.js';
 import { gormAdapter } from './gorm/index.js';
 import { hibernateAdapter } from './hibernate/index.js';
@@ -16,6 +17,7 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   diesel: dieselAdapter,
   peewee: peeweeAdapter,
   drizzle: drizzleAdapter,
+  ebean: ebeanAdapter,
   ent: entAdapter,
   gorm: gormAdapter,
   hibernate: hibernateAdapter,
