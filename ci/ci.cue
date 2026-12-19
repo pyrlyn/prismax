@@ -63,6 +63,10 @@ workflow: {
 					"""
 			},
 			{
+				name: "Run generated TypeORM entities against SQLite (Vitest)"
+				run: "mise exec -- pnpm test:typeorm-sqlite"
+			},
+			{
 				name: "Check generated SQLAlchemy models"
 				run: """
 					mise exec -- "$RUNNER_TEMP/prismax-fixtures/bin/python" scripts/check_sqlalchemy_models.py

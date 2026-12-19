@@ -8,6 +8,7 @@ import { entAdapter } from './ent/index.js';
 import { hibernateAdapter } from './hibernate/index.js';
 import { mongooseAdapter } from './mongoose/index.js';
 import { sqlalchemyAdapter } from './sqlalchemy/index.js';
+import { typeormAdapter } from './typeorm/index.js';
 
 export const adapters: Readonly<Record<string, Adapter>> = {
   seaorm: seaormAdapter,
@@ -18,4 +19,5 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   hibernate: hibernateAdapter,
   mongoose: mongooseAdapter,
   sqlalchemy: sqlalchemyAdapter,
+  typeorm: typeormAdapter,
 };
