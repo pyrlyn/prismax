@@ -45,6 +45,10 @@
       "types": "./dist/adapters/mongoose/index.d.ts",
       "import": "./dist/adapters/mongoose/index.js"
     },
+    "./adapters/peewee": {
+      "types": "./dist/adapters/peewee/index.d.ts",
+      "import": "./dist/adapters/peewee/index.js"
+    },
     "./adapters/sqlalchemy": {
       "types": "./dist/adapters/sqlalchemy/index.d.ts",
       "import": "./dist/adapters/sqlalchemy/index.js"
