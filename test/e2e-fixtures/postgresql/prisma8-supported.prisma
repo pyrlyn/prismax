@@ -1,0 +1,24 @@
+// use prisma-8
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+model Scalar {
+  id Int @id @default(autoincrement()) @map("scalar_id")
+  code String @unique @map("external_code")
+  signed BigInt
+  fractional Float
+  flag Boolean
+  key Uuid
+  blob Bytes?
+  payload Jsonb?
+  @@map("scalars")
+}
+
+model Item {
+  owner Int
+  sequence Int
+  value String
+  @@id([owner, sequence])
+  @@unique([owner, value])
+}

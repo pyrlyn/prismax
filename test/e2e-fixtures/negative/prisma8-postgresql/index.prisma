@@ -1,0 +1,10 @@
+// use prisma-8
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+model Item {
+  id Int @id
+  value String
+  @@index([value])
+}

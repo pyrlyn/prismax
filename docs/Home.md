@@ -41,6 +41,7 @@ is `prismax`.
 
 ## Testing and release
 
+- [[e2e-schema-coverage|End-to-end schema fixture coverage]]: SQL generation and explicit native Prisma 8 limits
 - [[mongodb-cli-e2e|MongoDB contract and CLI tests]]: fixture generation and live Mongoose CRUD
 - [[reference-tests|Reference tests]]: cases ported from Prisma's validation suite
 - [[publishing|CI and npm publishing]]: the npm release workflow
