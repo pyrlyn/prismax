@@ -89,7 +89,7 @@ workflow: {
 		steps: [
 			{uses: _actions.checkout, with: {"persist-credentials": false}},
 			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
-			{run: "mise install node pnpm python rust go"},
+			{run: "mise install node pnpm python rust go java gradle"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
 			{run: "mise exec -- pnpm build"},
 			{
@@ -122,6 +122,15 @@ workflow: {
 				name: "Run generated Ent models against PostgreSQL (go test)"
 				env: PGPORT: "${{ job.services.postgres.ports[5432] }}"
 				run: "mise exec -- python3 scripts/check_ent.py --postgres-port \"$PGPORT\""
+			},
+			{
+				name: "Run generated Hibernate entities against H2 (legacy schema)"
+				run: "mise exec -- bash scripts/check_hibernate.sh"
+			},
+			{
+				name: "Run generated Hibernate entities against PostgreSQL (JUnit)"
+				env: PRISMAX_HIBERNATE_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
+				run: "mise exec -- bash scripts/check_hibernate.sh --prisma8"
 			},
 		]
 	}
