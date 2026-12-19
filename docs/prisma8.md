@@ -21,7 +21,7 @@ Prismax adapter by name and is an alias for `--adapter`. The existing
 requiring the Prisma CLI. The two inputs are mutually exclusive. Neither mode
 creates or modifies a database.
 
-The initial contract bridge covers PostgreSQL public tables with mapped
+The contract bridge covers PostgreSQL public tables and unqualified SQLite tables with mapped
 model/column names, supported scalar codecs, nullable fields, IDs, unique
 constraints, and autoincrement. It rejects unsupported targets and
 representations, including foreign keys, relations, secondary indexes and
@@ -50,6 +50,27 @@ The same service runs the Prisma 8 SQLAlchemy fixture, using pytest
 and [hash-pinned dependencies](../test/prisma8-sqlalchemy-e2e/requirements.txt),
 before Diesel. It tests the same generated table and rolls back its work; the
 Diesel test then independently checks that no public tables survived.
+
+## SQLite end-to-end test (SeaORM)
+
+The SQLite fixture pins Prisma ORM SQLite 8.0.0-rc.29, declares the official
+`sqlite3_38` and `sqliteDriver` capabilities, and invokes
+`prismax generate --config ... --generator seaorm` before the locked Rust test.
+The supported SQLite scalar mappings are Int, BigInt, Float, Boolean, String,
+and Bytes. The fixture exercises mapped names, native autoincrement,
+composite keys, and nullable values against an isolated in-memory SQLite
+database. An official SQLite contract with an unsupported default must be
+rejected before any code is written.
+
+```sh
+mise exec -- pnpm build
+mise exec -- python3 scripts/check_seaorm_models.py --prisma8
+```
+
+The existing `--schema` path can be tested with the same script without the
+`--prisma8` flag. Neither check modifies a project database.
+
+## MongoDB end-to-end test (Mongoose)
 
 The separate Mongoose path recognizes a native MongoDB contract before the SQL guard.
 See [[prisma8-mongo|MongoDB contract import]] and [[mongodb-cli-e2e|the installed CLI runtime fixture]].

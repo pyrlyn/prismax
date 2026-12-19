@@ -44,6 +44,11 @@ jobs:
           "$RUNNER_TEMP/prismax-fixtures/bin/python" -c 'import sqlalchemy; assert sqlalchemy.__version__.split(".")[0] == "2"'
       - name: Compile generated Diesel fixtures
         run: mise exec python -- python3 scripts/compile_check_diesel.py
+      - name: Run generated SeaORM models against SQLite (schema and Prisma 8)
+        run: |-
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/prismax-seaorm-target"
+          mise exec -- python3 scripts/check_seaorm_models.py
+          mise exec -- python3 scripts/check_seaorm_models.py --prisma8
       - name: Check generated SQLAlchemy models
         run: mise exec -- "$RUNNER_TEMP/prismax-fixtures/bin/python" scripts/check_sqlalchemy_models.py
   prisma8-postgres-e2e:
