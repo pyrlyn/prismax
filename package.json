@@ -49,6 +49,10 @@
       "types": "./dist/adapters/mongoose/index.d.ts",
       "import": "./dist/adapters/mongoose/index.js"
     },
+    "./adapters/mybatis-plus": {
+      "types": "./dist/adapters/mybatis-plus/index.d.ts",
+      "import": "./dist/adapters/mybatis-plus/index.js"
+    },
     "./adapters/peewee": {
       "types": "./dist/adapters/peewee/index.d.ts",
       "import": "./dist/adapters/peewee/index.js"
@@ -78,6 +82,7 @@
     "check:sqlalchemy": "pnpm build && python3 scripts/check_sqlalchemy_models.py",
     "prepublishOnly": "pnpm build",
     "check:hibernate": "pnpm build && bash scripts/check_hibernate.sh",
+    "check:mybatis-plus": "pnpm build && bash scripts/check_mybatis_plus.sh",
     "check:prisma8": "node scripts/check-prisma8.mjs",
     "test:drizzle-postgres": "vitest run --config test/prisma8-drizzle-e2e/vitest.config.ts",
     "test:typeorm-sqlite": "vitest run --config test/prisma8-typeorm-e2e/vitest.config.ts"

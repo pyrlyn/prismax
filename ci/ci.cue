@@ -144,6 +144,15 @@ workflow: {
 				env: PRISMAX_HIBERNATE_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
 				run: "mise exec -- bash scripts/check_hibernate.sh --prisma8"
 			},
+			{
+				name: "Run generated MyBatis-Plus mappers against H2 (legacy schema)"
+				run: "mise exec -- bash scripts/check_mybatis_plus.sh"
+			},
+			{
+				name: "Run generated MyBatis-Plus mappers against PostgreSQL (JUnit)"
+				env: PRISMAX_MYBATIS_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
+				run: "mise exec -- bash scripts/check_mybatis_plus.sh --prisma8"
+			},
 		]
 	}
 	jobs: "mongoose-mongodb": {
