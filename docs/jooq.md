@@ -27,3 +27,16 @@ and compile Java, and H2 2.4.240 in local memory to verify mapped
 columns/keys and a synthetic round-trip. This is not PostgreSQL
 server proof or support for other Prisma providers. JVM dependencies
 are fixture-only, not prerequisites for generation.
+
+## Official Prisma 8 PostgreSQL gate
+
+`check_jooq.sh --prisma8` uses the official project-local Prisma 8 contract
+emitter and the built Prismax CLI, followed by locked OSS jOOQ 3.21.10
+DDLDatabase code generation and a typed JUnit fixture against a disposable
+PostgreSQL 17 server. Independent temporary-table DDL proves create, read,
+update, reread, delete, and absence. Only default `public` metadata is supported;
+the fixture explicitly renders unqualified names in an isolated search path.
+The metadata SQL is not a production migration. Set
+`PRISMAX_JOOQ_POSTGRES_PORT` to the fixture server's loopback port; CI supplies
+its ephemeral PostgreSQL service and synthetic credentials. The legacy H2
+round trip remains a separate check.

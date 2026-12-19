@@ -8,6 +8,8 @@ import { recoverModels, type RecoveredModel } from './source-recovery.js';
 export interface SchemaAst {
   readonly datasources: readonly Datasource[];
   readonly models: readonly Model[];
+  /** MongoDB embedded-document definitions, when present. */
+  readonly composites?: readonly CompositeType[];
   readonly enums: readonly Enum[];
   readonly relations: readonly Relation[];
 }
@@ -64,6 +66,8 @@ export interface Model {
   readonly isIgnored: boolean;
 }
 
+export type CompositeType = Pick<Model, 'name' | 'fields' | 'documentation'>;
+
 export type FieldDefault =
   | { readonly kind: 'literal'; readonly value: JsonValue }
   | { readonly kind: 'function'; readonly name: string; readonly args: readonly JsonValue[] };
@@ -98,6 +102,10 @@ export interface EnumField extends BaseField {
   readonly kind: 'enum';
 }
 
+export interface CompositeField extends BaseField {
+  readonly kind: 'composite';
+}
+
 export interface RelationField extends BaseField {
   readonly kind: 'relation';
   readonly relationName: string;
@@ -122,7 +130,7 @@ export interface UnsupportedField extends BaseField {
   readonly kind: 'unsupported';
 }
 
-export type Field = ScalarField | EnumField | RelationField | UnsupportedField;
+export type Field = ScalarField | EnumField | CompositeField | RelationField | UnsupportedField;
 
 export type RelationKind = 'one-to-one' | 'one-to-many' | 'many-to-many';
 
@@ -164,7 +172,7 @@ interface FieldExtras {
   readonly foreignKeyDbName: string | null;
 }
 
-function toField(field: DmmfField, extras: FieldExtras): Field {
+function toField(field: DmmfField, extras: FieldExtras, compositeNames: ReadonlySet<string>): Field {
   const base: BaseField = {
     name: field.name,
     dbName: field.dbName ?? null,
@@ -191,6 +199,7 @@ function toField(field: DmmfField, extras: FieldExtras): Field {
     case 'unsupported':
       return { ...base, kind: 'unsupported' };
     case 'object':
+      if (compositeNames.has(field.type)) return { ...base, kind: 'composite' };
       return {
         ...base,
         kind: 'relation',
@@ -273,14 +282,14 @@ function toIndex(index: DmmfIndex): Index {
  * The engine's fields plus the recovered ones it omits (`@ignore`,
  * `Unsupported(...)`), in declaration order.
  */
-function fieldsOf(model: DmmfModel, recovered: RecoveredModel | undefined): Field[] {
+function fieldsOf(model: DmmfModel, recovered: RecoveredModel | undefined, compositeNames: ReadonlySet<string>): Field[] {
   const known = new Set(model.fields.map((f) => f.name));
   const declared = recovered?.model.fields ?? [];
   const fields = [...model.fields, ...declared.filter((f) => !known.has(f.name))].map((f) =>
     toField(f, {
       isIgnored: recovered?.ignoredFields.has(f.name) ?? false,
       foreignKeyDbName: recovered?.foreignKeyNames.get(f.name) ?? null,
-    }),
+    }, compositeNames),
   );
   const order = new Map(declared.map((f, i) => [f.name, i]));
   const position = (f: Field) => order.get(f.name) ?? Number.MAX_SAFE_INTEGER;
@@ -288,19 +297,20 @@ function fieldsOf(model: DmmfModel, recovered: RecoveredModel | undefined): Fiel
 }
 
 /**
- * Maps the DMMF datamodel to the AST. `source` is the schema text. It is
- * scanned for what the DMMF leaves out: `Unsupported(...)` and `@ignore`
- * fields, `@@ignore` models and `@relation(map: ...)` names.
+ * Maps the DMMF datamodel to the AST. Scans each schema source for what the
+ * DMMF leaves out: `Unsupported(...)` and `@ignore` fields, `@@ignore` models,
+ * and `@relation(map: ...)` names.
  */
-export function buildAst(datamodel: DmmfDatamodel, datasources: readonly Datasource[], source = ''): SchemaAst {
-  const recovered = source === '' ? [] : recoverModels(source, datamodel.enums.map((e) => e.name), datamodel.types.map((t) => t.name));
+export function buildAst(datamodel: DmmfDatamodel, datasources: readonly Datasource[], sources: readonly string[]): SchemaAst {
+  const compositeNames = new Set(datamodel.types.map((t) => t.name));
+  const recovered = recoverModels(sources, datamodel.enums.map((e) => e.name), [...compositeNames]);
   const byName = new Map(recovered.map((r) => [r.model.name, r]));
   const toModel = (model: DmmfModel, indexes: readonly DmmfIndex[], isIgnored: boolean): Model => ({
     name: model.name,
     dbName: model.dbName,
     schema: model.schema ?? null,
     documentation: model.documentation ?? null,
-    fields: fieldsOf(model, byName.get(model.name)),
+    fields: fieldsOf(model, byName.get(model.name), compositeNames),
     primaryKey: model.primaryKey,
     uniqueIndexes: model.uniqueIndexes,
     indexes: indexes.filter((i) => i.model === model.name).map(toIndex),
@@ -321,5 +331,12 @@ export function buildAst(datamodel: DmmfDatamodel, datasources: readonly Datasou
     values: e.values.map((v) => ({ name: v.name, dbName: v.dbName })),
     documentation: e.documentation ?? null,
   }));
-  return { datasources, models, enums, relations: buildRelations(models) };
+  const composites = datamodel.types.map((type) => ({
+    name: type.name,
+    fields: fieldsOf(type, undefined, compositeNames),
+    documentation: type.documentation ?? null,
+  }));
+  return { datasources, models, enums, relations: buildRelations(models),
+    ...(composites.length > 0 ? { composites } : {}) };
+
 }

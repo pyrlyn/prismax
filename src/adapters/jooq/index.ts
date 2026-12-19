@@ -17,8 +17,8 @@ function ident(name: string): string {
 // metadata description, not a rendering of arbitrary PostgreSQL DDL.
 function table(model: IrModel, bag: DiagnosticBag): string | undefined {
   const at = { model: model.name };
-  if (model.schema !== null || !SQL_NAME.test(model.dbName)) {
-    bag.error('UNSUPPORTED_NAME', 'Only single portable unqualified table names are supported.', at);
+  if ((model.schema !== null && model.schema !== 'public') || !SQL_NAME.test(model.dbName)) {
+    bag.error('UNSUPPORTED_NAME', 'Only portable table names in the default public schema are supported.', at);
     return undefined;
   }
   const key = model.primaryKey;

@@ -96,6 +96,8 @@ function toField(field: Field): IrField {
       };
     case 'enum':
       return { ...column, kind: 'enum', type: field.type };
+    case 'composite':
+      return { ...base, kind: 'composite', type: field.type, dbName: column.dbName, default: column.default };
     case 'relation':
       return { ...base, kind: 'relation', type: field.type, relation: field.relationName };
     case 'unsupported':
@@ -276,9 +278,12 @@ export function buildIr(ast: SchemaAst): IrSchema {
   }));
   const models = ast.models.map((m) => buildModel(m, limit));
   const byName = new Map(models.map((m) => [m.name, m]));
-  const relations: IrRelation[] = ast.relations.map((r) =>
+  // MongoDB relation fields are references, not SQL foreign keys or implicit join tables.
+  const relations: IrRelation[] = (provider === 'mongodb' ? [] : ast.relations).map((r) =>
     r.kind === 'many-to-many' ? buildManyToManyRelation(r, byName, provider, limit) : buildForeignKeyRelation(r, byName, limit),
   );
 
-  return { provider, schemas: datasource?.schemas ?? [], enums, models, relations };
+  const composites = ast.composites?.map((type) => ({ ...type, fields: type.fields.map(toField) }));
+  return { provider, schemas: datasource?.schemas ?? [], enums, models, relations,
+    ...(composites === undefined ? {} : { composites }) };
 }

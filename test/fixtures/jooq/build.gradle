@@ -35,3 +35,13 @@ sourceSets.main.java.srcDir(layout.buildDirectory.dir('generated-sources/jooq'))
 tasks.named('compileJava').configure { dependsOn tasks.named('generateJooq') }
 
 application { mainClass = 'prismax.fixture.JooqProbe' }
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:6.0.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:6.0.3'
+    testRuntimeOnly 'org.postgresql:postgresql:42.7.10'
+}
+test {
+    useJUnitPlatform()
+    testLogging { events 'passed', 'failed' }
+}

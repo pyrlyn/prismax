@@ -1,0 +1,47 @@
+// use prisma-8
+
+type Preferences {
+  language String
+  quiet Boolean
+}
+
+type Coordinates {
+  latitude Float
+  longitude Float
+}
+
+type Address {
+  city String
+  postalCode String?
+  geo Coordinates?
+}
+
+model Member {
+  id ObjectId @id @map("_id")
+  displayName String @map("display_name")
+  externalId ObjectId? @map("external_ref")
+  headline String?
+  nickname String
+  enabled Boolean
+  rank Int
+  rating Float
+  payload Bytes? @map("payload_bytes")
+  createdAt temporal.CreatedAt @map("created_at")
+  reviewedAt DateTime? @map("reviewed_at")
+  labels String[]
+  defaultTags String[] @map("default_tags")
+  checkpoints Int[]
+  watchers ObjectId[]
+  preferences Preferences @map("settings")
+  address Address? @map("primary_address")
+  addresses Address[] @map("address_book")
+  @@map("e2e_members")
+}
+
+model Flag {
+  id String @id @map("_id")
+  description String? @map("notes")
+  enabled Boolean
+  marks String[]
+  @@map("e2e_flags")
+}
