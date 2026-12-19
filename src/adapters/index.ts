@@ -1,5 +1,6 @@
 /** Built-in adapters by name, as used by the CLI. */
 import type { Adapter } from '../core/adapter.js';
+import { searchlightAdapter } from './searchlight/index.js';
 import { seaormAdapter } from './seaorm/index.js';
 import { peeweeAdapter } from './peewee/index.js';
 import { dieselAdapter } from './diesel/index.js';
@@ -12,6 +13,7 @@ import { sqlalchemyAdapter } from './sqlalchemy/index.js';
 import { typeormAdapter } from './typeorm/index.js';
 
 export const adapters: Readonly<Record<string, Adapter>> = {
+  searchlight: searchlightAdapter,
   seaorm: seaormAdapter,
   diesel: dieselAdapter,
   peewee: peeweeAdapter,
