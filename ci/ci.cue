@@ -162,7 +162,7 @@ workflow: {
 		steps: [
 			{uses: _actions.checkout, with: {"persist-credentials": false}},
 			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
-			{run: "mise install node pnpm"},
+			{run: "mise install node pnpm python"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
 			{run: "mise exec -- pnpm build"},
 			{name: "Check the MongoDB CLI fixture", run: "mise exec -- node scripts/check-mongodb-cli-e2e.mjs"},
@@ -217,6 +217,15 @@ workflow: {
 					export PRISMAX_MYSQL_E2E_CA="$RUNNER_TEMP/prismax-mysql-ca.pem"
 					docker exec "$container" cat /var/lib/mysql/ca.pem > "$PRISMAX_MYSQL_E2E_CA"
 					mise exec -- "$venv/bin/python" -m pytest -v test/prisma8-mysql-e2e/test_mysql.py
+					"""
+			},
+			{
+				name: "Run MongoEngine CRUD against MongoDB (pytest)"
+				env: PRISMAX_MONGODB_PORT: "${{ job.services.mongo.ports[27017] }}"
+				run: """
+					mise exec python -- python3 -m venv "$RUNNER_TEMP/prismax-mongoengine"
+					"$RUNNER_TEMP/prismax-mongoengine/bin/python" -m pip install --only-binary :all: --require-hashes -r test/prisma8-mongoengine-e2e/requirements.txt
+					mise exec -- "$RUNNER_TEMP/prismax-mongoengine/bin/python" scripts/check_prisma8_mongoengine.py
 					"""
 			},
 		]

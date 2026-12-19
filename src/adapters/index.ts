@@ -7,6 +7,7 @@ import { drizzleAdapter } from './drizzle/index.js';
 import { entAdapter } from './ent/index.js';
 import { gormAdapter } from './gorm/index.js';
 import { hibernateAdapter } from './hibernate/index.js';
+import { mongoengineAdapter } from './mongoengine/index.js';
 import { mongooseAdapter } from './mongoose/index.js';
 import { sqlalchemyAdapter } from './sqlalchemy/index.js';
 import { typeormAdapter } from './typeorm/index.js';
@@ -19,6 +20,7 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   ent: entAdapter,
   gorm: gormAdapter,
   hibernate: hibernateAdapter,
+  mongoengine: mongoengineAdapter,
   mongoose: mongooseAdapter,
   sqlalchemy: sqlalchemyAdapter,
   typeorm: typeormAdapter,
