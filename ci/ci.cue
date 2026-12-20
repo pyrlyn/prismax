@@ -32,6 +32,7 @@ workflow: {
 			{name: "Generate ORM output through Prisma 8 contract emit", run: "mise exec -- pnpm check:prisma8"},
 			{name: "Check comprehensive PostgreSQL schema generation", run: "mise exec -- node scripts/check-postgresql-cli-e2e.mjs"},
 			{name: "Check Prisma 8 PostgreSQL contract coverage", run: "mise exec -- node scripts/check-prisma8-postgresql-coverage.mjs"},
+			{name: "Run generated Exposed models against SQLite (JUnit)", run: "mise exec -- bash scripts/check_exposed.sh"},
 			{run: "mise exec -- npm pack --dry-run --ignore-scripts"},
 			{run: "mise exec python -- python3 -m unittest discover -s scripts/tests"},
 			{
@@ -75,6 +76,14 @@ workflow: {
 					"""
 			},
 			{
+				name: "Run generated Tortoise ORM models against SQLite (pytest)"
+				run: """
+					mise exec python -- python3 -m venv "$RUNNER_TEMP/prismax-tortoise"
+					"$RUNNER_TEMP/prismax-tortoise/bin/python" -m pip install --only-binary :all: --require-hashes -r test/prisma8-tortoise-e2e/requirements.txt
+					mise exec -- "$RUNNER_TEMP/prismax-tortoise/bin/python" scripts/check_prisma8_tortoise_sqlite.py
+					"""
+			},
+			{
 				name: "Check generated SQLAlchemy models"
 				run: """
 					mise exec -- "$RUNNER_TEMP/prismax-fixtures/bin/python" scripts/check_sqlalchemy_models.py
@@ -101,7 +110,7 @@ workflow: {
 		steps: [
 			{uses: _actions.checkout, with: {"persist-credentials": false}},
 			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
-			{run: "mise install node pnpm python rust go java gradle"},
+			{run: "mise install node pnpm python rust go java gradle sqlc"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
 			{run: "mise exec -- pnpm build"},
 			{
@@ -143,6 +152,20 @@ workflow: {
 				name: "Run generated Hibernate entities against PostgreSQL (JUnit)"
 				env: PRISMAX_HIBERNATE_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
 				run: "mise exec -- bash scripts/check_hibernate.sh --prisma8"
+			},
+			{
+				name: "Run generated MyBatis-Plus mappers against H2 (legacy schema)"
+				run: "mise exec -- bash scripts/check_mybatis_plus.sh"
+			},
+			{
+				name: "Run generated MyBatis-Plus mappers against PostgreSQL (JUnit)"
+				env: PRISMAX_MYBATIS_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
+				run: "mise exec -- bash scripts/check_mybatis_plus.sh --prisma8"
+			},
+			{
+				name: "Run sqlc-generated queries against PostgreSQL (go test)"
+				env: PGPORT: "${{ job.services.postgres.ports[5432] }}"
+				run: "mise exec -- python3 scripts/check_prisma8_sqlc_postgres.py --port \"$PGPORT\""
 			},
 		]
 	}
