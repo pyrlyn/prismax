@@ -1,0 +1,10 @@
+[package]
+name = "prismax-rbatis-fixture"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+rbatis = "=4.9.11"
+rbdc-sqlite = "=4.9.8"
+rbs = "=4.8.4"
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

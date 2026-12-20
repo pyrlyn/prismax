@@ -1,0 +1,11 @@
+// use prisma-8
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
+}
+model Member {
+  id Int @id @default(autoincrement()) @map("member_id")
+  name String @map("display_name")
+  note String @default("not discarded")
+  @@map("member_records")
+}
