@@ -2,6 +2,7 @@
 import type { Adapter } from '../core/adapter.js';
 import { seaormAdapter } from './seaorm/index.js';
 import { peeweeAdapter } from './peewee/index.js';
+import { sqliteNetAdapter } from './sqlite-net/index.js';
 import { bunAdapter } from './bun/index.js';
 import { dieselAdapter } from './diesel/index.js';
 import { efcoreAdapter } from './efcore/index.js';
@@ -26,6 +27,7 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   seaorm: seaormAdapter,
   bun: bunAdapter,
   diesel: dieselAdapter,
+  'sqlite-net': sqliteNetAdapter,
   efcore: efcoreAdapter,
   doctrine: doctrineAdapter,
   peewee: peeweeAdapter,
