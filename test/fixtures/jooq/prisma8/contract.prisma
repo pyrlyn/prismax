@@ -1,0 +1,11 @@
+// use prisma-8
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+model Book {
+  id Int @id @default(autoincrement()) @map("book_id")
+  title String
+  note String?
+  @@map("books")
+}

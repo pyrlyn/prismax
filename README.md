@@ -77,6 +77,7 @@ Docs:
 - [SQLAlchemy](docs/sqlalchemy.md)
 - [CLI](docs/cli.md)
 - [Prisma 8 contract generation](docs/prisma8.md)
+- [Ktorm SQLite adapter](docs/ktorm.md)
 - [reference tests](docs/reference-tests.md)
 
 ## Install

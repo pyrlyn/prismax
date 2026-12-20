@@ -99,6 +99,10 @@ The existing SeaORM `--schema` path can be tested with the same script without t
 flag. The [[peewee|Peewee fixture]] independently runs pytest for both generation routes against
 a temporary SQLite file. Neither fixture modifies a project database.
 
+[[exposed|JetBrains Exposed]] independently exercises the same official SQLite
+contract path with generated Kotlin table definitions and JUnit CRUD against
+handwritten DDL. Exposed supports only a single primary-key column.
+
 ## MongoDB end-to-end test (Mongoose)
 
 The separate Mongoose path recognizes a native MongoDB contract before the SQL guard.
