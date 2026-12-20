@@ -30,6 +30,7 @@ is `prismax`.
 - [[doctrine|Doctrine adapter]]: generated PHP 8 entities for SQLite
 - [[diesel|Diesel adapter]]: generated `schema.rs` and `models.rs`, type mapping, diagnostics
 - [[peewee|Peewee adapter]]: generated SQLite `models.py`, type mapping, diagnostics
+- [[searchlight|SearchLight adapter]]: Julia models for existing SQLite tables
 - [[typeorm|TypeORM adapter]]: decorator-free SQLite entities, mappings and diagnostics
 - [[sequelize|Sequelize adapter]]: generated SQLite models, mappings and diagnostics
 - [[sqlc|sqlc adapter]]: PostgreSQL schema and Go SQL compiler configuration

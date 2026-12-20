@@ -95,6 +95,8 @@ jobs:
           mise exec python -- python3 -m venv "$RUNNER_TEMP/prismax-tortoise"
           "$RUNNER_TEMP/prismax-tortoise/bin/python" -m pip install --only-binary :all: --require-hashes -r test/prisma8-tortoise-e2e/requirements.txt
           mise exec -- "$RUNNER_TEMP/prismax-tortoise/bin/python" scripts/check_prisma8_tortoise_sqlite.py
+      - name: Run generated SearchLight models against SQLite (Julia Test)
+        run: mise run test:searchlight
       - name: Check generated SQLAlchemy models
         run: mise exec -- "$RUNNER_TEMP/prismax-fixtures/bin/python" scripts/check_sqlalchemy_models.py
   prisma8-postgres-e2e:

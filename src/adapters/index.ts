@@ -1,5 +1,6 @@
 /** Built-in adapters by name, as used by the CLI. */
 import type { Adapter } from '../core/adapter.js';
+import { searchlightAdapter } from './searchlight/index.js';
 import { seaormAdapter } from './seaorm/index.js';
 import { peeweeAdapter } from './peewee/index.js';
 import { cycleAdapter } from './cycle/index.js';
@@ -32,6 +33,7 @@ import { tortoiseAdapter } from './tortoise/index.js';
 import { typeormAdapter } from './typeorm/index.js';
 
 export const adapters: Readonly<Record<string, Adapter>> = {
+  searchlight: searchlightAdapter,
   seaorm: seaormAdapter,
   cycle: cycleAdapter,
   bun: bunAdapter,

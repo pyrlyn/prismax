@@ -105,6 +105,10 @@
       "types": "./dist/adapters/rbatis/index.d.ts",
       "import": "./dist/adapters/rbatis/index.js"
     },
+    "./adapters/searchlight": {
+      "types": "./dist/adapters/searchlight/index.d.ts",
+      "import": "./dist/adapters/searchlight/index.js"
+    },
     "./adapters/sequelize": {
       "types": "./dist/adapters/sequelize/index.d.ts",
       "import": "./dist/adapters/sequelize/index.js"
@@ -117,13 +121,13 @@
       "types": "./dist/adapters/sqlc/index.d.ts",
       "import": "./dist/adapters/sqlc/index.js"
     },
-    "./adapters/tortoise": {
-      "types": "./dist/adapters/tortoise/index.d.ts",
-      "import": "./dist/adapters/tortoise/index.js"
-    },
     "./adapters/toasty": {
       "types": "./dist/adapters/toasty/index.d.ts",
       "import": "./dist/adapters/toasty/index.js"
+    },
+    "./adapters/tortoise": {
+      "types": "./dist/adapters/tortoise/index.d.ts",
+      "import": "./dist/adapters/tortoise/index.js"
     },
     "./adapters/typeorm": {
       "types": "./dist/adapters/typeorm/index.d.ts",

@@ -14,6 +14,7 @@ An adapter turns the [[core-ir|core IR]] into source files for one target. Built
 | `doctrine` | `prisma-x/adapters/doctrine` (`doctrineAdapter`) | PHP entity files | [[doctrine\|doctrine.md]] |
 | `diesel` | `prisma-x/adapters/diesel` (`dieselAdapter`) | `schema.rs`, `models.rs` | [[diesel\|diesel.md]] |
 | `peewee` | `prisma-x/adapters/peewee` (`peeweeAdapter`) | `models.py` | [[peewee\|peewee.md]] |
+| `searchlight` | `prisma-x/adapters/searchlight` (`searchlightAdapter`) | `models.jl` | [[searchlight]] |
 | `tortoise` | `prisma-x/adapters/tortoise` (`tortoiseAdapter`) | `models.py` | [[tortoise\|tortoise.md]] |
 | `typeorm` | `prisma-x/adapters/typeorm` (`typeormAdapter`) | `entities.ts` | [[typeorm\|typeorm.md]] |
 | `sequelize` | `prisma-x/adapters/sequelize` (`sequelizeAdapter`) | `models.ts` | [[sequelize\|sequelize.md]] |

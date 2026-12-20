@@ -1,0 +1,4 @@
+[deps]
+SQLite = "0aa819cd-b072-5ff4-a722-6bc24af294d9"
+SearchLight = "340e8cb6-72eb-11e8-37ce-c97ebeb32050"
+SearchLightSQLite = "21a827c4-482a-11ea-3a19-4d2243a4a2c5"
