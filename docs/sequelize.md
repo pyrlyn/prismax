@@ -42,7 +42,13 @@ SQLite text/Boolean/integer/real/datetime/blob columns, nullability, simple
 verified scalar defaults, and a real SQLite `CURRENT_TIMESTAMP` default for
 `now()`. Other providers, relations, indexes, unique indexes, database
 schemas, custom primary key names and unsupported types/defaults cause
-diagnostics without partial output.
+diagnostics without partial output. Ignored models (`@@ignore`) and fields
+(`@ignore`) are rejected rather than silently emitted or dropped. Because
+SQLite compares identifiers case-insensitively, mapped table names that differ
+only by case, and mapped column names within one model that differ only by
+case, are rejected. Property names that shadow Sequelize model instance
+members (for example `get`, `set`, `save`, `update`, `destroy`, `reload`,
+`where`, `increment`, `decrement`, `equals` and `restore`) are rejected too.
 
 The default test compiles and loads generated models with Sequelize and checks
 metadata without loading a native driver. CI additionally downloads the

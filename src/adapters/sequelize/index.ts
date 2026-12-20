@@ -5,7 +5,8 @@ import type { IrScalarField } from '../../core/ir.js';
 const quote = (value: string): string => JSON.stringify(value);
 const types = { String: 'TEXT', Boolean: 'BOOLEAN', Int: 'INTEGER', Float: 'REAL', DateTime: 'DATE', Bytes: 'BLOB' } as const;
 const reserved = new Set(['__proto__', 'constructor', 'prototype', 'sequelize', 'dataValues', 'isNewRecord',
-  'get', 'set', 'save', 'update', 'validate', 'toJSON', 'destroy', 'reload', 'changed', 'previous']);
+  'get', 'set', 'save', 'update', 'validate', 'toJSON', 'destroy', 'reload', 'changed', 'previous', 'where',
+  'increment', 'decrement', 'equals', 'equalsOneOf', 'restore', 'isSoftDeleted', 'getDataValue', 'setDataValue']);
 
 function attribute(field: IrScalarField, primary: boolean, keys: number, diagnostics: DiagnosticBag, model: string): string | null {
   const at = { model, field: field.name };
@@ -52,15 +53,27 @@ export const sequelizeAdapter: Adapter = {
       'import { DataTypes, literal, type Sequelize } from "sequelize";', '',
       'export function defineModels(sequelize: Sequelize) {'];
     const names: string[] = [];
+    // SQLite folds ASCII case in table and column names, so mapped names must stay distinct case-insensitively.
+    const tables = new Set<string>();
     for (const model of ir.models) {
       const at = { model: model.name };
       if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(model.name)) {
         diagnostics.error('UNSUPPORTED_MODEL_NAME', 'Invalid Prisma model identifier.', at);
         continue;
       }
+      if (model.isIgnored) {
+        diagnostics.error('UNSUPPORTED_IGNORED', 'Ignored models (@@ignore) are not generated.', at);
+        continue;
+      }
       if (/[`"\u0000]/u.test(model.dbName)) {
         diagnostics.error('UNSUPPORTED_IDENTIFIER', 'This identifier is not supported by the SQLite adapter.', at);
       }
+      const table = model.dbName.toLowerCase();
+      if (tables.has(table)) {
+        diagnostics.error('UNSUPPORTED_IDENTIFIER', 'This table name collides case-insensitively with another model in SQLite.', at);
+      }
+      tables.add(table);
+      const columns = new Set<string>();
       const keys = model.primaryKey?.fields ?? [];
       if (keys.length === 0) diagnostics.error('UNSUPPORTED_PRIMARY_KEY', 'An explicit primary key is required; no implicit id is generated.', at);
       if (model.primaryKey !== null && model.primaryKey.dbName !== `${model.dbName}_pkey`) {
@@ -85,6 +98,17 @@ export const sequelizeAdapter: Adapter = {
             { ...at, field: name });
           continue;
         }
+        if (field.isIgnored) {
+          diagnostics.error('UNSUPPORTED_IGNORED', 'Ignored fields (@ignore) are not generated.', { ...at, field: name });
+          continue;
+        }
+        const column = field.dbName.toLowerCase();
+        if (columns.has(column)) {
+          diagnostics.error('UNSUPPORTED_IDENTIFIER', 'This column name collides case-insensitively with another field in SQLite.',
+            { ...at, field: name });
+          continue;
+        }
+        columns.add(column);
         const rendered = attribute(field, keys.includes(name), keys.length, diagnostics, model.name);
         if (rendered !== null) lines.push(`    ${quote(name)}: ${rendered},`);
       }

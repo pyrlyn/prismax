@@ -121,13 +121,19 @@ describe('Sequelize SQLite adapter', () => {
     `);
   }, 35_000);
 
-  it.each([
+  it.each<[string, string]>([
     [sqlite.replace('sqlite', 'postgresql') + 'model A {\n id Int @id\n}', 'UNSUPPORTED_PROVIDER'],
     [sqlite + 'model A {\n id Int @id\n sku String @unique\n}', 'UNSUPPORTED_INDEX'],
     [sqlite + 'model A {\n id Int @id\n key String @default(cuid())\n}', 'UNSUPPORTED_DEFAULT'],
     [sqlite + 'model A {\n id Int @id\n extra Json\n}', 'UNSUPPORTED_TYPE'],
     [sqlite + 'model A {\n id Int @id\n last DateTime @updatedAt\n}', 'UNSUPPORTED_UPDATED_AT'],
     [sqlite + 'model A {\n id Int @id\n bs B[]\n}\nmodel B {\n id Int @id\n aId Int\n a A @relation(fields: [aId], references: [id])\n}', 'UNSUPPORTED_RELATION'],
+    [sqlite + 'model A {\n id Int @id\n}\nmodel B {\n id Int @id\n @@map("a")\n}', 'UNSUPPORTED_IDENTIFIER'],
+    [sqlite + 'model A {\n id Int @id\n name String\n label String @map("NAME")\n}', 'UNSUPPORTED_IDENTIFIER'],
+    [sqlite + 'model A {\n id Int @id\n note String? @ignore\n}', 'UNSUPPORTED_IGNORED'],
+    [sqlite + 'model A {\n id Int @id\n}\nmodel B {\n id Int @id\n @@ignore\n}', 'UNSUPPORTED_IGNORED'],
+    ...['where', 'increment', 'decrement', 'equals', 'restore'].map((name): [string, string] =>
+      [sqlite + `model A {\n id Int @id\n ${name} String\n}`, 'UNSUPPORTED_IDENTIFIER']),
   ])('refuses unsupported behavior without writing partial models (%#)', (schema, code) => {
     const generated = output(schema);
     expect(generated.files).toEqual([]);
