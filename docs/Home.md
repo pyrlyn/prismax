@@ -29,7 +29,8 @@ is `prismax`.
 - [[diesel|Diesel adapter]]: generated `schema.rs` and `models.rs`, type mapping, diagnostics
 - [[peewee|Peewee adapter]]: generated SQLite `models.py`, type mapping, diagnostics
 - [[typeorm|TypeORM adapter]]: decorator-free SQLite entities, mappings and diagnostics
-- [[tortoise|Tortoise ORM SQLite adapter]]
+- [[sqlc|sqlc adapter]]: PostgreSQL schema and Go SQL compiler configuration
+- [[tortoise|Tortoise ORM adapter]]: async SQLite models for a documented subset, diagnostics
 - [[sqlalchemy|SQLAlchemy adapter]]: generated `models.py`, type mapping, diagnostics
 - [[ent|Ent Go adapter]]: generated Go schemas and the supported PostgreSQL slice
 - [[gorm|GORM adapter]]: Go models for existing SQLite databases

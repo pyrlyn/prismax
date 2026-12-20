@@ -109,7 +109,7 @@ workflow: {
 		steps: [
 			{uses: _actions.checkout, with: {"persist-credentials": false}},
 			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
-			{run: "mise install node pnpm python rust go java gradle"},
+			{run: "mise install node pnpm python rust go java gradle sqlc"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
 			{run: "mise exec -- pnpm build"},
 			{
@@ -151,6 +151,11 @@ workflow: {
 				name: "Run generated Hibernate entities against PostgreSQL (JUnit)"
 				env: PRISMAX_HIBERNATE_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
 				run: "mise exec -- bash scripts/check_hibernate.sh --prisma8"
+			},
+			{
+				name: "Run sqlc-generated queries against PostgreSQL (go test)"
+				env: PGPORT: "${{ job.services.postgres.ports[5432] }}"
+				run: "mise exec -- python3 scripts/check_prisma8_sqlc_postgres.py --port \"$PGPORT\""
 			},
 		]
 	}
