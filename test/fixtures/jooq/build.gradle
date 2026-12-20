@@ -1,0 +1,47 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+repositories { mavenCentral() }
+
+configurations { jooqCodegen }
+
+dependencies {
+    implementation 'org.jooq:jooq:3.21.10'
+    compileOnly 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.4'
+    jooqCodegen 'org.jooq:jooq-codegen:3.21.10'
+    jooqCodegen 'org.jooq:jooq-meta-extensions:3.21.10'
+    runtimeOnly 'com.h2database:h2:2.4.240'
+}
+
+tasks.withType(JavaExec).configureEach {
+    systemProperty 'org.jooq.no-logo', 'true'
+    systemProperty 'org.jooq.no-tips', 'true'
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+tasks.register('generateJooq', JavaExec) {
+    classpath = configurations.jooqCodegen
+    mainClass = 'org.jooq.codegen.GenerationTool'
+    args 'jooq.xml'
+    workingDir = layout.projectDirectory.asFile
+    inputs.files 'schema.sql', 'jooq.xml'
+    outputs.dir layout.buildDirectory.dir('generated-sources/jooq')
+}
+
+sourceSets.main.java.srcDir(layout.buildDirectory.dir('generated-sources/jooq'))
+tasks.named('compileJava').configure { dependsOn tasks.named('generateJooq') }
+
+application { mainClass = 'prismax.fixture.JooqProbe' }
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:6.0.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:6.0.3'
+    testRuntimeOnly 'org.postgresql:postgresql:42.7.10'
+}
+test {
+    useJUnitPlatform()
+    testLogging { events 'passed', 'failed' }
+}
