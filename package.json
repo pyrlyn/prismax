@@ -73,6 +73,10 @@
       "types": "./dist/adapters/peewee/index.d.ts",
       "import": "./dist/adapters/peewee/index.js"
     },
+    "./adapters/sequelize": {
+      "types": "./dist/adapters/sequelize/index.d.ts",
+      "import": "./dist/adapters/sequelize/index.js"
+    },
     "./adapters/sqlalchemy": {
       "types": "./dist/adapters/sqlalchemy/index.d.ts",
       "import": "./dist/adapters/sqlalchemy/index.js"
@@ -102,10 +106,11 @@
     "check:sqlalchemy": "pnpm build && python3 scripts/check_sqlalchemy_models.py",
     "prepublishOnly": "pnpm build",
     "check:hibernate": "pnpm build && bash scripts/check_hibernate.sh",
-    "check:jooq": "pnpm build && bash scripts/check_jooq.sh",
     "check:prisma8": "node scripts/check-prisma8.mjs",
     "test:drizzle-postgres": "vitest run --config test/prisma8-drizzle-e2e/vitest.config.ts",
     "test:typeorm-sqlite": "vitest run --config test/prisma8-typeorm-e2e/vitest.config.ts",
+    "test:sequelize-sqlite": "vitest run --config test/prisma8-sequelize-e2e/vitest.config.ts",
+    "check:jooq": "pnpm build && bash scripts/check_jooq.sh",
     "check:exposed": "pnpm build && bash scripts/check_exposed.sh",
     "check:mybatis-plus": "pnpm build && bash scripts/check_mybatis_plus.sh"
   },
@@ -134,7 +139,9 @@
     "pg": "8.23.1",
     "@types/pg": "8.23.1",
     "sql.js": "1.17.0",
-    "typeorm": "1.1.4"
+    "typeorm": "1.1.4",
+    "sequelize": "6.37.8",
+    "sqlite3": "6.0.1"
   },
   "engines": {
     "node": ">=20"

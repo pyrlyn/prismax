@@ -12,6 +12,7 @@ import { hibernateAdapter } from './hibernate/index.js';
 import { jooqAdapter } from './jooq/index.js';
 import { mybatisPlusAdapter } from './mybatis-plus/index.js';
 import { mongooseAdapter } from './mongoose/index.js';
+import { sequelizeAdapter } from './sequelize/index.js';
 import { sqlcAdapter } from './sqlc/index.js';
 import { sqlalchemyAdapter } from './sqlalchemy/index.js';
 import { tortoiseAdapter } from './tortoise/index.js';
@@ -29,6 +30,7 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   jooq: jooqAdapter,
   'mybatis-plus': mybatisPlusAdapter,
   mongoose: mongooseAdapter,
+  sequelize: sequelizeAdapter,
   sqlalchemy: sqlalchemyAdapter,
   sqlc: sqlcAdapter,
   tortoise: tortoiseAdapter,

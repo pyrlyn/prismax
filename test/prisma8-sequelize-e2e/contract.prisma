@@ -1,0 +1,24 @@
+// use prisma-8
+
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
+}
+
+model Item {
+  id      Int     @id @default(autoincrement()) @map("row_id")
+  title   String  @map("display_title")
+  note    String? @map("row_note")
+  enabled Boolean
+  rank    Float
+  payload Bytes?
+  @@map("app_items")
+}
+
+model Key {
+  project String @map("project_key")
+  counter Int    @map("serial_number")
+  note    String?
+  @@id([counter, project])
+  @@map("serial_keys")
+}
