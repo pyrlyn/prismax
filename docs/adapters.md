@@ -16,6 +16,7 @@ An adapter turns the [[core-ir|core IR]] into source files for one target. Built
 | `typeorm` | `prisma-x/adapters/typeorm` (`typeormAdapter`) | `entities.ts` | [[typeorm\|typeorm.md]] |
 | `sqlalchemy` | `prisma-x/adapters/sqlalchemy` (`sqlalchemyAdapter`) | `models.py` | [[sqlalchemy\|sqlalchemy.md]] |
 | `gorm` | `prisma-x/adapters/gorm` (`gormAdapter`) | `models/models.go` | [[gorm]] |
+| `rbatis` | `prisma-x/adapters/rbatis` (`rbatisAdapter`) | `<model>.rs` per model | [[rbatis]] |
 | `mongoose` | `prisma-x/adapters/mongoose` (`mongooseAdapter`) | `schema.mjs` | [[mongoose]] |
 
 ## How it works
