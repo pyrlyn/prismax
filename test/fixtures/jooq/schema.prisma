@@ -1,0 +1,10 @@
+datasource db {
+  provider = "postgresql"
+}
+model Note {
+  id BigInt @id @default(autoincrement()) @map("note_id")
+  text String @map("note-text")
+  details String?
+  active Boolean
+  @@map("Note-Table")
+}
