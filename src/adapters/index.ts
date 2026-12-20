@@ -9,6 +9,7 @@ import { entAdapter } from './ent/index.js';
 import { exposedAdapter } from './exposed/index.js';
 import { gormAdapter } from './gorm/index.js';
 import { hibernateAdapter } from './hibernate/index.js';
+import { jooqAdapter } from './jooq/index.js';
 import { mybatisPlusAdapter } from './mybatis-plus/index.js';
 import { mongooseAdapter } from './mongoose/index.js';
 import { sqlcAdapter } from './sqlc/index.js';
@@ -25,6 +26,7 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   ent: entAdapter,
   gorm: gormAdapter,
   hibernate: hibernateAdapter,
+  jooq: jooqAdapter,
   'mybatis-plus': mybatisPlusAdapter,
   mongoose: mongooseAdapter,
   sqlalchemy: sqlalchemyAdapter,

@@ -29,13 +29,17 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./adapters/diesel": {
+      "types": "./dist/adapters/diesel/index.d.ts",
+      "import": "./dist/adapters/diesel/index.js"
+    },
     "./adapters/doctrine": {
       "types": "./dist/adapters/doctrine/index.d.ts",
       "import": "./dist/adapters/doctrine/index.js"
     },
-    "./adapters/diesel": {
-      "types": "./dist/adapters/diesel/index.d.ts",
-      "import": "./dist/adapters/diesel/index.js"
+    "./adapters/drizzle": {
+      "types": "./dist/adapters/drizzle/index.d.ts",
+      "import": "./dist/adapters/drizzle/index.js"
     },
     "./adapters/ent": {
       "types": "./dist/adapters/ent/index.d.ts",
@@ -53,6 +57,10 @@
       "types": "./dist/adapters/hibernate/index.d.ts",
       "import": "./dist/adapters/hibernate/index.js"
     },
+    "./adapters/jooq": {
+      "types": "./dist/adapters/jooq/index.d.ts",
+      "import": "./dist/adapters/jooq/index.js"
+    },
     "./adapters/mongoose": {
       "types": "./dist/adapters/mongoose/index.d.ts",
       "import": "./dist/adapters/mongoose/index.js"
@@ -65,25 +73,21 @@
       "types": "./dist/adapters/peewee/index.d.ts",
       "import": "./dist/adapters/peewee/index.js"
     },
-    "./adapters/sqlc": {
-      "types": "./dist/adapters/sqlc/index.d.ts",
-      "import": "./dist/adapters/sqlc/index.js"
-    },
     "./adapters/sqlalchemy": {
       "types": "./dist/adapters/sqlalchemy/index.d.ts",
       "import": "./dist/adapters/sqlalchemy/index.js"
     },
-    "./adapters/drizzle": {
-      "types": "./dist/adapters/drizzle/index.d.ts",
-      "import": "./dist/adapters/drizzle/index.js"
-    },
-    "./adapters/typeorm": {
-      "types": "./dist/adapters/typeorm/index.d.ts",
-      "import": "./dist/adapters/typeorm/index.js"
+    "./adapters/sqlc": {
+      "types": "./dist/adapters/sqlc/index.d.ts",
+      "import": "./dist/adapters/sqlc/index.js"
     },
     "./adapters/tortoise": {
       "types": "./dist/adapters/tortoise/index.d.ts",
       "import": "./dist/adapters/tortoise/index.js"
+    },
+    "./adapters/typeorm": {
+      "types": "./dist/adapters/typeorm/index.d.ts",
+      "import": "./dist/adapters/typeorm/index.js"
     }
   },
   "files": [
@@ -97,12 +101,13 @@
     "compile-check": "pnpm build && python3 scripts/compile_check_diesel.py",
     "check:sqlalchemy": "pnpm build && python3 scripts/check_sqlalchemy_models.py",
     "prepublishOnly": "pnpm build",
-    "check:exposed": "pnpm build && bash scripts/check_exposed.sh",
     "check:hibernate": "pnpm build && bash scripts/check_hibernate.sh",
-    "check:mybatis-plus": "pnpm build && bash scripts/check_mybatis_plus.sh",
+    "check:jooq": "pnpm build && bash scripts/check_jooq.sh",
     "check:prisma8": "node scripts/check-prisma8.mjs",
     "test:drizzle-postgres": "vitest run --config test/prisma8-drizzle-e2e/vitest.config.ts",
-    "test:typeorm-sqlite": "vitest run --config test/prisma8-typeorm-e2e/vitest.config.ts"
+    "test:typeorm-sqlite": "vitest run --config test/prisma8-typeorm-e2e/vitest.config.ts",
+    "check:exposed": "pnpm build && bash scripts/check_exposed.sh",
+    "check:mybatis-plus": "pnpm build && bash scripts/check_mybatis_plus.sh"
   },
   "dependencies": {
     "@prisma/prisma-schema-wasm": "8.1.0-2.59be4fda12412a79eeb9c2ae727b6aa723593323",
