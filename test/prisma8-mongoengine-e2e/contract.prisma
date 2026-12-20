@@ -1,0 +1,12 @@
+// use prisma-8
+
+model Member {
+  id ObjectId @id @map("_id")
+  displayName String @map("display_name")
+  externalId ObjectId? @map("external_ref")
+  enabled Boolean
+  rank Int
+  rating Float
+  payload Bytes? @map("payload_bytes")
+  @@map("e2e_members")
+}

@@ -69,6 +69,7 @@ Docs:
 - [Diesel](docs/diesel.md)
 - [SQLAlchemy](docs/sqlalchemy.md)
 - [CLI](docs/cli.md)
+- [Ktorm SQLite adapter](docs/ktorm.md)
 - [reference tests](docs/reference-tests.md)
 
 ## Install

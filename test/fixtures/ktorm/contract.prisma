@@ -1,0 +1,12 @@
+// use prisma-8
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
+}
+model Note {
+  id Int @id @map("note_id")
+  body String @map("note_text")
+  active Boolean
+  score Float?
+  @@map("notes")
+}
