@@ -153,6 +153,15 @@ workflow: {
 				run: "mise exec -- bash scripts/check_hibernate.sh --prisma8"
 			},
 			{
+				name: "Run generated MyBatis-Plus mappers against H2 (legacy schema)"
+				run: "mise exec -- bash scripts/check_mybatis_plus.sh"
+			},
+			{
+				name: "Run generated MyBatis-Plus mappers against PostgreSQL (JUnit)"
+				env: PRISMAX_MYBATIS_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
+				run: "mise exec -- bash scripts/check_mybatis_plus.sh --prisma8"
+			},
+			{
 				name: "Run sqlc-generated queries against PostgreSQL (go test)"
 				env: PGPORT: "${{ job.services.postgres.ports[5432] }}"
 				run: "mise exec -- python3 scripts/check_prisma8_sqlc_postgres.py --port \"$PGPORT\""
