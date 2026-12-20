@@ -35,6 +35,7 @@ is `prismax`.
 - [[tortoise|Tortoise ORM adapter]]: async SQLite models for a documented subset, diagnostics
 - [[sqlalchemy|SQLAlchemy adapter]]: generated `models.py`, type mapping, diagnostics
 - [[ent|Ent Go adapter]]: generated Go schemas and the supported PostgreSQL slice
+- [[upper-db|upper/db adapter]]: Go mappings for SQLite
 - [[bun|Bun Go ORM adapter]]: Go models for SQLite
 - [[exposed|JetBrains Exposed adapter]]: generated Kotlin SQLite tables and CRUD proof
 - [[gorm|GORM adapter]]: Go models for existing SQLite databases

@@ -37,7 +37,7 @@ describe('prismax CLI', () => {
     const help = cli('--help');
     expect(help.code).toBe(0);
     const adapterList = /Usage: prismax generate --adapter <([^>]+)>/.exec(help.stdout)?.[1]?.split('|');
-    expect(adapterList).toEqual(expect.arrayContaining(['bun', 'diesel', 'doctrine', 'drizzle', 'efcore', 'ent', 'exposed', 'gorm', 'hibernate', 'jooq', 'mikroorm', 'mongoengine', 'mongoose', 'mybatis-plus', 'peewee', 'seaorm', 'sequelize', 'sqlalchemy', 'sqlc', 'sqlite-net', 'tortoise', 'typeorm']));
+    expect(adapterList).toEqual(expect.arrayContaining(['bun', 'diesel', 'doctrine', 'drizzle', 'efcore', 'ent', 'exposed', 'gorm', 'hibernate', 'jooq', 'mikroorm', 'mongoengine', 'mongoose', 'mybatis-plus', 'peewee', 'seaorm', 'sequelize', 'sqlalchemy', 'sqlc', 'sqlite-net', 'tortoise', 'typeorm', 'upper-db']));
     expect(cli('generate', '--help')).toMatchObject({ code: 0, stdout: expect.stringContaining('--dry-run') });
   });
 

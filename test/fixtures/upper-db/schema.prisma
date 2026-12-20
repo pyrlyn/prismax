@@ -1,0 +1,18 @@
+// use prisma-8
+
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
+}
+
+model Widget {
+  id      Int     @id @default(autoincrement()) @map("widget_id")
+  title   String  @map("display_name")
+  note    String?
+  enabled Boolean @map("is_enabled")
+  total   BigInt  @map("big_total")
+  price   Float
+  payload Bytes?
+
+  @@map("app_widgets")
+}

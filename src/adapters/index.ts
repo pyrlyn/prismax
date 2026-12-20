@@ -20,6 +20,7 @@ import { mongooseAdapter } from './mongoose/index.js';
 import { sequelizeAdapter } from './sequelize/index.js';
 import { sqlcAdapter } from './sqlc/index.js';
 import { sqlalchemyAdapter } from './sqlalchemy/index.js';
+import { upperDbAdapter } from './upper-db/index.js';
 import { tortoiseAdapter } from './tortoise/index.js';
 import { typeormAdapter } from './typeorm/index.js';
 
@@ -42,6 +43,7 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   mongoose: mongooseAdapter,
   sequelize: sequelizeAdapter,
   sqlalchemy: sqlalchemyAdapter,
+  'upper-db': upperDbAdapter,
   sqlc: sqlcAdapter,
   tortoise: tortoiseAdapter,
   typeorm: typeormAdapter,

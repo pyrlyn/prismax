@@ -76,6 +76,7 @@ workflow: {
 					mise exec -- python3 scripts/check_gorm.py --prisma8
 					"""
 			},
+			{name: "Run generated upper/db models against SQLite", run: "mise exec -- python3 scripts/check_upper_db_sqlite.py"},
 			{
 				name: "Run generated Bun Go models against SQLite"
 				run: "mise exec -- python3 scripts/check_bun_sqlite.py"
