@@ -4,6 +4,7 @@ import { seaormAdapter } from './seaorm/index.js';
 import { peeweeAdapter } from './peewee/index.js';
 import { bunAdapter } from './bun/index.js';
 import { dieselAdapter } from './diesel/index.js';
+import { efcoreAdapter } from './efcore/index.js';
 import { doctrineAdapter } from './doctrine/index.js';
 import { drizzleAdapter } from './drizzle/index.js';
 import { entAdapter } from './ent/index.js';
@@ -24,6 +25,7 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   seaorm: seaormAdapter,
   bun: bunAdapter,
   diesel: dieselAdapter,
+  efcore: efcoreAdapter,
   doctrine: doctrineAdapter,
   peewee: peeweeAdapter,
   drizzle: drizzleAdapter,
