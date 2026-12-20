@@ -121,6 +121,10 @@
       "types": "./dist/adapters/tortoise/index.d.ts",
       "import": "./dist/adapters/tortoise/index.js"
     },
+    "./adapters/toasty": {
+      "types": "./dist/adapters/toasty/index.d.ts",
+      "import": "./dist/adapters/toasty/index.js"
+    },
     "./adapters/typeorm": {
       "types": "./dist/adapters/typeorm/index.d.ts",
       "import": "./dist/adapters/typeorm/index.js"

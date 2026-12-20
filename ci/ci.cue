@@ -79,6 +79,7 @@ workflow: {
 					mise exec -- python3 scripts/check_gorm.py --prisma8
 					"""
 			},
+			{name: "Run generated Toasty models against SQLite", run: "mise exec -- python3 scripts/check_toasty_sqlite.py"},
 			{name: "Run generated RBatis models against SQLite", run: "mise exec -- python3 scripts/check_rbatis_sqlite.py"},
 			{name: "Run generated upper/db models against SQLite", run: "mise exec -- python3 scripts/check_upper_db_sqlite.py"},
 			{

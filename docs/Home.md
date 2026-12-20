@@ -37,6 +37,7 @@ is `prismax`.
 - [[sqlalchemy|SQLAlchemy adapter]]: generated `models.py`, type mapping, diagnostics
 - [[ebean|Ebean SQLite adapter]]: generated Java entities and SQLite CRUD
 - [[ent|Ent Go adapter]]: generated Go schemas and the supported PostgreSQL slice
+- [[toasty|Toasty adapter]]: Rust models for SQLite
 - [[rbatis|RBatis adapter]]: Rust models for SQLite
 - [[upper-db|upper/db adapter]]: Go mappings for SQLite
 - [[bun|Bun Go ORM adapter]]: Go models for SQLite

@@ -19,6 +19,7 @@ An adapter turns the [[core-ir|core IR]] into source files for one target. Built
 | `sequelize` | `prisma-x/adapters/sequelize` (`sequelizeAdapter`) | `models.ts` | [[sequelize\|sequelize.md]] |
 | `sqlalchemy` | `prisma-x/adapters/sqlalchemy` (`sqlalchemyAdapter`) | `models.py` | [[sqlalchemy\|sqlalchemy.md]] |
 | `gorm` | `prisma-x/adapters/gorm` (`gormAdapter`) | `models/models.go` | [[gorm]] |
+| `toasty` | `prisma-x/adapters/toasty` (`toastyAdapter`) | `<model>.rs` per model | [[toasty]] |
 | `rbatis` | `prisma-x/adapters/rbatis` (`rbatisAdapter`) | `<model>.rs` per model | [[rbatis]] |
 | `beanie` | `prisma-x/adapters/beanie` (`beanieAdapter`) | `models.py` | [[beanie]] |
 | `mongoengine` | `prisma-x/adapters/mongoengine` (`mongoengineAdapter`) | `models.py` | [[mongoengine]] |

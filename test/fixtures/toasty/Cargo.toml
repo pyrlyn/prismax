@@ -1,0 +1,9 @@
+[package]
+name = "prismax-toasty-fixture"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+toasty = { version = "=0.12.0", default-features = false, features = ["sqlite"] }
+[dev-dependencies]
+rusqlite = { version = "=0.43.0", features = ["bundled"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
