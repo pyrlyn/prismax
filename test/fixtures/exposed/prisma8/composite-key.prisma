@@ -1,0 +1,13 @@
+// use prisma-8
+
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
+}
+
+model Compound {
+  owner Int
+  key   Int
+
+  @@id([owner, key])
+}
