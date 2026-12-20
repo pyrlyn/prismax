@@ -1,0 +1,10 @@
+// use prisma-8
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
+}
+model Rejected {
+  first Int
+  second Int
+  @@id([first, second])
+}
