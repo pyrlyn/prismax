@@ -5,6 +5,8 @@ const storageName = /^[a-z][a-z0-9_]*$/u;
 const rustWords = new Set('as break const continue crate else enum extern false fn for if impl in let loop match mod move mut pub ref return self static struct super trait true type unsafe use where while async await dyn abstract become box do final gen macro override priv try typeof unsized virtual yield union'.split(' '));
 // Conservatively restrict imported SQLite identifiers.
 const sqliteWords = new Set(('abort action add after all alter analyze and as asc attach autoincrement before begin between by cascade case cast check collate column commit conflict constraint create cross current_date current_time current_timestamp database default deferrable deferred delete desc detach distinct do drop each else end escape except exclude exclusive exists explain fail filter first following for foreign from full generated glob group groups having if ignore immediate in index indexed initially inner insert instead intersect into is isnull join key last left like limit match materialized natural no not nothing notnull null nulls of offset on or order others outer over partition plan pragma preceding primary query raise range recursive references regexp reindex release rename replace restrict returning right rollback row rows savepoint select set table temp temporary then ties to transaction trigger unbounded union unique update using vacuum values view virtual when where window with without').split(' '));
+// Generated files are Rust modules next to the crate root, so avoid keywords and crate-root names.
+const moduleWords = new Set([...rustWords, 'lib', 'main', 'mod']);
 const types: Partial<Record<ScalarType, string>> = {
   String: 'String', Int: 'i32', BigInt: 'i64', Float: 'f64',
 };
@@ -19,7 +21,7 @@ const generate = (ir: IrSchema, options?: { provider?: string }): AdapterOutput 
   const files = [];
   for (const model of ir.models) {
     const at = { model: model.name };
-    if (!/^[A-Z][A-Za-z0-9]*$/u.test(model.name) || model.name === 'Self' ||
+    if (!/^[A-Z][A-Za-z0-9]*$/u.test(model.name) || model.name === 'Self' || moduleWords.has(model.name.toLowerCase()) ||
         !storageName.test(model.dbName) || sqliteWords.has(model.dbName) || model.dbName.startsWith('sqlite_') ||
         names.has(model.dbName) || model.schema !== null || model.isIgnored ||
         model.uniques.length || model.indexes.length) {
