@@ -18,6 +18,12 @@ importers:
         specifier: 8.0.1
         version: 8.0.1
     devDependencies:
+      '@mikro-orm/core':
+        specifier: 7.2.14
+        version: 7.2.14
+      '@mikro-orm/sqlite':
+        specifier: 7.2.14
+        version: 7.2.14(@mikro-orm/core@7.2.14)
       '@prisma/orm-family-mongo':
         specifier: 8.0.0-rc.29
         version: 8.0.0-rc.29(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(typescript@7.1.2)
@@ -50,7 +56,7 @@ importers:
         version: 8.23.1
       drizzle-orm:
         specifier: 0.45.4
-        version: 0.45.4(@electric-sql/pglite@0.4.3)(@types/pg@8.23.1)(mysql2@3.26.1(@types/node@26.6.12))(pg@8.23.1)(postgres@3.4.8)(prisma@8.0.0-rc.45(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@26.6.12)(@types/pg@8.23.1)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0)(rollup@4.65.0)(temporal-polyfill@1.0.8)(typescript@7.1.2)(vite@7.3.7(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(ws@8.23.3))(sql.js@1.17.0)(sqlite3@6.0.1)
+        version: 0.45.4(@electric-sql/pglite@0.4.3)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.9)(mysql2@3.26.1(@types/node@26.6.12))(pg@8.23.1)(postgres@3.4.8)(prisma@8.0.0-rc.45(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@26.6.12)(@types/pg@8.23.1)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0)(rollup@4.65.0)(temporal-polyfill@1.0.8)(typescript@7.1.2)(vite@7.3.7(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(ws@8.23.3))(sql.js@1.17.0)(sqlite3@6.0.1)
       mongodb:
         specifier: 7.10.1
         version: 7.10.1
@@ -77,7 +83,7 @@ importers:
         version: 1.0.8
       typeorm:
         specifier: 1.1.4
-        version: 1.1.4(mongodb@7.10.1)(mysql2@3.26.1(@types/node@26.6.12))(pg@8.23.1)(redis@6.4.0)(sql.js@1.17.0)
+        version: 1.1.4(better-sqlite3@13.2.0)(mongodb@7.10.1)(mysql2@3.26.1(@types/node@26.6.12))(pg@8.23.1)(redis@6.4.0)(sql.js@1.17.0)
       typescript:
         specifier: 7.1.2
         version: 7.1.2
@@ -382,6 +388,27 @@ packages:
     resolution: {integrity: sha512-uwPAhccfFJlsfCxMYTwOdVfOz3xqyj8xYL3zJj8f0pb30tLohnnFPhLuqp4/qoEz8sNxe4SESZedcBojRefIzg==}
     engines: {node: '>=18'}
     hasBin: true
+
+  '@mikro-orm/core@7.2.14':
+    resolution: {integrity: sha512-fompiJbQlBhK0LjLUqJi1ebQu8FoG4OMK7McwWgEhtLL0k3S0tdZqAyvvDLd+OvB4izFyPUCday3eLIz6ExXFw==}
+    engines: {node: '>= 22.17.0'}
+    peerDependencies:
+      dataloader: 2.2.3
+    peerDependenciesMeta:
+      dataloader:
+        optional: true
+
+  '@mikro-orm/sql@7.2.14':
+    resolution: {integrity: sha512-1INnh4CsaJkcw2D8w+H0+fCHkgjjodQXiFa41y5SQ8mEdwabhTGIwS+AkF3CfggFDcnrRSEh+mCNuzxnz968Ng==}
+    engines: {node: '>= 22.17.0'}
+    peerDependencies:
+      '@mikro-orm/core': 7.2.14
+
+  '@mikro-orm/sqlite@7.2.14':
+    resolution: {integrity: sha512-XwLKtjMxbeeku7q5Uv7QcxhdCIgJhT3E7nbVxrdEDjRCsDtT6h50XZo6sMug2dFSDuxBJBsUyCLPvmdWiVtj3g==}
+    engines: {node: '>= 22.17.0'}
+    peerDependencies:
+      '@mikro-orm/core': 7.2.14
 
   '@mongodb-js/saslprep@1.6.6':
     resolution: {integrity: sha512-8YBBSPM/akRk9Rw8UKWfI4v9vLsNVWq+93+Wp6eI4VW8gORXvht99dVQtAk7O5pX0YIxEMfXXi4XLIrJal7h6g==}
@@ -1507,6 +1534,10 @@ packages:
   better-result@2.10.0:
     resolution: {integrity: sha512-oQhh0y1qo2/ZKdAAEvHZAqKKiHOFU5k/bW96fE2ScgQOVkJRiHwB+nOS1SgFsYqRlxMDWvefXi9Q3px7QvgNDw==}
 
+  better-sqlite3@13.2.0:
+    resolution: {integrity: sha512-Z8Q/9x/uNyKxA1v4FNodyItRVRw1TeKBrmj32JhxhR0ceNcBY+wMobt/Bv7M7TzwPAXjnZRtNaEsATnUZSKWZQ==}
+    engines: {node: '>=22'}
+
   bignumber.js@11.1.5:
     resolution: {integrity: sha512-6WmzCNtUnfKpbozq+hOgWaZMMzORmYBwF1xZScyoIX3QRYWeKTtxxwDOW5tIz7C9BdjkIYHGTcelCLkXg0mndw==}
 
@@ -2037,6 +2068,10 @@ packages:
   kareem@3.4.1:
     resolution: {integrity: sha512-UlgCAFNAdk/HLSsbfkmbH8pJqpEN52Ek8RG53Ys1i3Q3gbCQruSrWpplZlgIGyDHX/LNoLW97ei3OG43s7UhUA==}
     engines: {node: '>=18.0.0'}
+
+  kysely@0.29.9:
+    resolution: {integrity: sha512-K48ErswC3MlIcBqR0pYIIEl+n9rIgwxgzaM1FxKHMXn7egxr1NHj7bCeF98mXl9A3/QoL5I7mo5S/mLXgeDgGA==}
+    engines: {node: '>=22.0.0'}
 
   lodash@4.18.1:
     resolution: {integrity: sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==}
@@ -3281,6 +3316,20 @@ snapshots:
       - encoding
       - supports-color
 
+  '@mikro-orm/core@7.2.14': {}
+
+  '@mikro-orm/sql@7.2.14(@mikro-orm/core@7.2.14)':
+    dependencies:
+      '@mikro-orm/core': 7.2.14
+      kysely: 0.29.9
+
+  '@mikro-orm/sqlite@7.2.14(@mikro-orm/core@7.2.14)':
+    dependencies:
+      '@mikro-orm/core': 7.2.14
+      '@mikro-orm/sql': 7.2.14(@mikro-orm/core@7.2.14)
+      better-sqlite3: 13.2.0
+      kysely: 0.29.9
+
   '@mongodb-js/saslprep@1.6.6':
     dependencies:
       sparse-bitfield: 3.0.3
@@ -4201,6 +4250,10 @@ snapshots:
 
   better-result@2.10.0: {}
 
+  better-sqlite3@13.2.0:
+    dependencies:
+      node-addon-api: 8.9.2
+
   bignumber.js@11.1.5: {}
 
   bindings@1.5.0:
@@ -4328,10 +4381,12 @@ snapshots:
 
   dottie@2.0.7: {}
 
-  drizzle-orm@0.45.4(@electric-sql/pglite@0.4.3)(@types/pg@8.23.1)(mysql2@3.26.1(@types/node@26.6.12))(pg@8.23.1)(postgres@3.4.8)(prisma@8.0.0-rc.45(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@26.6.12)(@types/pg@8.23.1)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0)(rollup@4.65.0)(temporal-polyfill@1.0.8)(typescript@7.1.2)(vite@7.3.7(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(ws@8.23.3))(sql.js@1.17.0)(sqlite3@6.0.1):
+  drizzle-orm@0.45.4(@electric-sql/pglite@0.4.3)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.9)(mysql2@3.26.1(@types/node@26.6.12))(pg@8.23.1)(postgres@3.4.8)(prisma@8.0.0-rc.45(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@26.6.12)(@types/pg@8.23.1)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0)(rollup@4.65.0)(temporal-polyfill@1.0.8)(typescript@7.1.2)(vite@7.3.7(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(ws@8.23.3))(sql.js@1.17.0)(sqlite3@6.0.1):
     optionalDependencies:
       '@electric-sql/pglite': 0.4.3
       '@types/pg': 8.23.1
+      better-sqlite3: 13.2.0
+      kysely: 0.29.9
       mysql2: 3.26.1(@types/node@26.6.12)
       pg: 8.23.1
       postgres: 3.4.8
@@ -4589,6 +4644,8 @@ snapshots:
   jsonc-parser@3.3.1: {}
 
   kareem@3.4.1: {}
+
+  kysely@0.29.9: {}
 
   lodash@4.18.1: {}
 
@@ -5335,7 +5392,7 @@ snapshots:
 
   typanion@3.14.0: {}
 
-  typeorm@1.1.4(mongodb@7.10.1)(mysql2@3.26.1(@types/node@26.6.12))(pg@8.23.1)(redis@6.4.0)(sql.js@1.17.0):
+  typeorm@1.1.4(better-sqlite3@13.2.0)(mongodb@7.10.1)(mysql2@3.26.1(@types/node@26.6.12))(pg@8.23.1)(redis@6.4.0)(sql.js@1.17.0):
     dependencies:
       '@sqltools/formatter': 1.2.5
       ansis: 4.6.0
@@ -5348,6 +5405,7 @@ snapshots:
       tslib: 2.9.1
       yargs: 18.2.1
     optionalDependencies:
+      better-sqlite3: 13.2.0
       mongodb: 7.10.1
       mysql2: 3.26.1(@types/node@26.6.12)
       pg: 8.23.1

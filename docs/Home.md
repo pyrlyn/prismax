@@ -39,6 +39,7 @@ is `prismax`.
 - [[exposed|JetBrains Exposed adapter]]: generated Kotlin SQLite tables and CRUD proof
 - [[gorm|GORM adapter]]: Go models for existing SQLite databases
 - [[hibernate|Hibernate adapter]]: Jakarta Persistence entities and PostgreSQL CRUD
+- [[mikroorm|MikroORM SQLite adapter]]: generated entity mappings and live CRUD
 - [[mongoengine|MongoEngine adapter]]: standalone Python MongoDB documents
 - [[jooq|jOOQ adapter]]: DDLDatabase metadata for offline jOOQ code generation
 - [[mybatis-plus|MyBatis-Plus adapter]]: typed Java entities and mappers
