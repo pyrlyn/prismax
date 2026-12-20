@@ -53,6 +53,7 @@ is `prismax`.
 - [[prisma8|Prisma 8 contracts]]: generate from the official CLI contract artifact
 - [[prisma8-mongo|Prisma 8 MongoDB contract import]]: supported fields and explicit limitations
 
+- [[mongoid|Mongoid adapter]]
 - [[sqlite-net|sqlite-net SQLite adapter]]
 - [[efcore|EF Core SQLite adapter]]
 

@@ -20,6 +20,7 @@ import { mongoengineAdapter } from './mongoengine/index.js';
 import { jooqAdapter } from './jooq/index.js';
 import { mybatisPlusAdapter } from './mybatis-plus/index.js';
 import { mongooseAdapter } from './mongoose/index.js';
+import { mongoidAdapter } from './mongoid/index.js';
 import { sequelizeAdapter } from './sequelize/index.js';
 import { sqlcAdapter } from './sqlc/index.js';
 import { sqlalchemyAdapter } from './sqlalchemy/index.js';
@@ -47,6 +48,7 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   jooq: jooqAdapter,
   'mybatis-plus': mybatisPlusAdapter,
   mongoose: mongooseAdapter,
+  mongoid: mongoidAdapter,
   sequelize: sequelizeAdapter,
   sqlalchemy: sqlalchemyAdapter,
   'upper-db': upperDbAdapter,

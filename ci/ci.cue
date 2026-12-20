@@ -232,6 +232,19 @@ workflow: {
 					"""
 			},
 			{
+				name: "Run generated Mongoid against authenticated MongoDB"
+				"working-directory": "test/fixtures/mongoid"
+				env: PRISMAX_MONGODB_PORT: "${{ job.services.mongo.ports[27017] }}"
+				run: """
+					mise trust mise.toml
+					sudo apt-get update
+					sudo apt-get install -y --no-install-recommends libyaml-dev
+					mise install ruby
+					BUNDLE_FROZEN=true mise exec -- bundle install
+					mise exec -- bash ../../../scripts/check_mongoid.sh
+					"""
+			},
+			{
 				name: "Run Beanie CRUD against MongoDB (pytest)"
 				env: PRISMAX_MONGODB_PORT: "${{ job.services.mongo.ports[27017] }}"
 				run: """
