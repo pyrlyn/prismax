@@ -34,7 +34,7 @@ workflow: {
 			{name: "Check Prisma 8 PostgreSQL contract coverage", run: "mise exec -- node scripts/check-prisma8-postgresql-coverage.mjs"},
 			{name: "Run generated Ebean entities against SQLite (JUnit)", run: "mise exec -- bash scripts/check_ebean.sh"},
 			{name: "Run generated Ktorm tables against SQLite (JUnit)", run: "mise exec -- bash scripts/check_ktorm.sh"},
-			{name: "Run generated Cycle ORM entities against SQLite", run: "cd test/fixtures/cycle && mise install php http:composer && mise run check:cycle"},
+			{name: "Run generated Cycle ORM entities against SQLite", run: "sudo apt-get update && cd test/fixtures/cycle && mise install php http:composer && mise run check:cycle"},
 			{name: "Run generated MikroORM entities against SQLite", run: "mise exec -- node --test test/fixtures/mikroorm/crud.e2e.mjs"},
 			{name: "Run generated Exposed models against SQLite (JUnit)", run: "mise exec -- bash scripts/check_exposed.sh"},
 			{run: "mise exec -- npm pack --dry-run --ignore-scripts"},
