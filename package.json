@@ -29,6 +29,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./adapters/beanie": {
+      "types": "./dist/adapters/beanie/index.d.ts",
+      "import": "./dist/adapters/beanie/index.js"
+    },
     "./adapters/bun": {
       "types": "./dist/adapters/bun/index.d.ts",
       "import": "./dist/adapters/bun/index.js"

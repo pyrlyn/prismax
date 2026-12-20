@@ -13,6 +13,7 @@ import { entAdapter } from './ent/index.js';
 import { exposedAdapter } from './exposed/index.js';
 import { gormAdapter } from './gorm/index.js';
 import { hibernateAdapter } from './hibernate/index.js';
+import { beanieAdapter } from './beanie/index.js';
 import { ktormAdapter } from './ktorm/index.js';
 import { mikroormAdapter } from './mikroorm/index.js';
 import { mongoengineAdapter } from './mongoengine/index.js';
@@ -39,6 +40,7 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   ent: entAdapter,
   gorm: gormAdapter,
   hibernate: hibernateAdapter,
+  beanie: beanieAdapter,
   ktorm: ktormAdapter,
   mikroorm: mikroormAdapter,
   mongoengine: mongoengineAdapter,

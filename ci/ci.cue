@@ -232,6 +232,15 @@ workflow: {
 					"""
 			},
 			{
+				name: "Run Beanie CRUD against MongoDB (pytest)"
+				env: PRISMAX_MONGODB_PORT: "${{ job.services.mongo.ports[27017] }}"
+				run: """
+					mise exec python -- python3 -m venv "$RUNNER_TEMP/prismax-beanie"
+					"$RUNNER_TEMP/prismax-beanie/bin/python" -m pip install --only-binary :all: --require-hashes -r test/prisma8-beanie-e2e/requirements.txt
+					mise exec -- "$RUNNER_TEMP/prismax-beanie/bin/python" scripts/check_prisma8_beanie.py
+					"""
+			},
+			{
 				name: "Run MongoEngine CRUD against MongoDB (pytest)"
 				env: PRISMAX_MONGODB_PORT: "${{ job.services.mongo.ports[27017] }}"
 				run: """
