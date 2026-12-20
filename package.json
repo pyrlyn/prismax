@@ -96,6 +96,10 @@
     "./adapters/typeorm": {
       "types": "./dist/adapters/typeorm/index.d.ts",
       "import": "./dist/adapters/typeorm/index.js"
+    },
+    "./adapters/mongoengine": {
+      "types": "./dist/adapters/mongoengine/index.d.ts",
+      "import": "./dist/adapters/mongoengine/index.js"
     }
   },
   "files": [
