@@ -1,0 +1,9 @@
+// use prisma-8
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
+}
+model Entry {
+  id Int @id @default(autoincrement())
+  name String @default("not silently dropped")
+}
