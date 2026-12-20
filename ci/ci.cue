@@ -32,6 +32,7 @@ workflow: {
 			{name: "Generate ORM output through Prisma 8 contract emit", run: "mise exec -- pnpm check:prisma8"},
 			{name: "Check comprehensive PostgreSQL schema generation", run: "mise exec -- node scripts/check-postgresql-cli-e2e.mjs"},
 			{name: "Check Prisma 8 PostgreSQL contract coverage", run: "mise exec -- node scripts/check-prisma8-postgresql-coverage.mjs"},
+			{name: "Run generated Exposed models against SQLite (JUnit)", run: "mise exec -- bash scripts/check_exposed.sh"},
 			{run: "mise exec -- npm pack --dry-run --ignore-scripts"},
 			{run: "mise exec python -- python3 -m unittest discover -s scripts/tests"},
 			{
@@ -75,6 +76,14 @@ workflow: {
 					"""
 			},
 			{
+				name: "Run generated Tortoise ORM models against SQLite (pytest)"
+				run: """
+					mise exec python -- python3 -m venv "$RUNNER_TEMP/prismax-tortoise"
+					"$RUNNER_TEMP/prismax-tortoise/bin/python" -m pip install --only-binary :all: --require-hashes -r test/prisma8-tortoise-e2e/requirements.txt
+					mise exec -- "$RUNNER_TEMP/prismax-tortoise/bin/python" scripts/check_prisma8_tortoise_sqlite.py
+					"""
+			},
+			{
 				name: "Check generated SQLAlchemy models"
 				run: """
 					mise exec -- "$RUNNER_TEMP/prismax-fixtures/bin/python" scripts/check_sqlalchemy_models.py
@@ -101,7 +110,7 @@ workflow: {
 		steps: [
 			{uses: _actions.checkout, with: {"persist-credentials": false}},
 			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
-			{run: "mise install node pnpm python rust go java gradle"},
+			{run: "mise install node pnpm python rust go java gradle sqlc"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
 			{run: "mise exec -- pnpm build"},
 			{
@@ -154,6 +163,20 @@ workflow: {
 					mise exec -- bash ../../../scripts/check_jooq.sh
 					mise exec -- bash ../../../scripts/check_jooq.sh --prisma8
 					"""
+			},
+			{
+				name: "Run generated MyBatis-Plus mappers against H2 (legacy schema)"
+				run: "mise exec -- bash scripts/check_mybatis_plus.sh"
+			},
+			{
+				name: "Run generated MyBatis-Plus mappers against PostgreSQL (JUnit)"
+				env: PRISMAX_MYBATIS_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
+				run: "mise exec -- bash scripts/check_mybatis_plus.sh --prisma8"
+			},
+			{
+				name: "Run sqlc-generated queries against PostgreSQL (go test)"
+				env: PGPORT: "${{ job.services.postgres.ports[5432] }}"
+				run: "mise exec -- python3 scripts/check_prisma8_sqlc_postgres.py --port \"$PGPORT\""
 			},
 		]
 	}
@@ -228,6 +251,35 @@ workflow: {
 					export PRISMAX_MYSQL_E2E_CA="$RUNNER_TEMP/prismax-mysql-ca.pem"
 					docker exec "$container" cat /var/lib/mysql/ca.pem > "$PRISMAX_MYSQL_E2E_CA"
 					mise exec -- "$venv/bin/python" -m pytest -v test/prisma8-mysql-e2e/test_mysql.py
+					"""
+			},
+		]
+	}
+	jobs: "doctrine-sqlite-e2e": {
+		name:              "Doctrine ORM end-to-end (SQLite)"
+		"runs-on":         "ubuntu-24.04"
+		"timeout-minutes": 25
+		steps: [
+			{uses: _actions.checkout, with: {"persist-credentials": false}},
+			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			{run: "mise install node pnpm"},
+			{run: "mise exec -- pnpm install --frozen-lockfile"},
+			{
+				name: "Install the pinned PHP build prerequisites"
+				run: """
+					sudo apt-get update
+					sudo apt-get install -y --no-install-recommends build-essential autoconf bison re2c pkg-config \
+					  libxml2-dev libonig-dev libicu-dev libsqlite3-dev libpng-dev libreadline-dev \
+					  libssl-dev libcurl4-openssl-dev libzip-dev zlib1g-dev
+					"""
+			},
+			{
+				name: "Run generated Doctrine against PDO SQLite (legacy and Prisma 8 PHPUnit)"
+				"working-directory": "test/fixtures/doctrine"
+				run: """
+					mise trust mise.toml
+					mise install php http:composer
+					mise run check:doctrine
 					"""
 			},
 		]
