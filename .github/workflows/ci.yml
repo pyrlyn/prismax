@@ -41,7 +41,7 @@ jobs:
       - name: Run generated Ktorm tables against SQLite (JUnit)
         run: mise exec -- bash scripts/check_ktorm.sh
       - name: Run generated Cycle ORM entities against SQLite
-        run: cd test/fixtures/cycle && mise install php http:composer && mise run check:cycle
+        run: sudo apt-get update && cd test/fixtures/cycle && mise install php http:composer && mise run check:cycle
       - name: Run generated MikroORM entities against SQLite
         run: mise exec -- node --test test/fixtures/mikroorm/crud.e2e.mjs
       - name: Run generated Exposed models against SQLite (JUnit)
