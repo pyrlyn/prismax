@@ -383,4 +383,26 @@ workflow: {
 		]
 	}
 
+	jobs: "fluent-sqlite-e2e": {
+		name:              "Vapor Fluent end-to-end (SQLite)"
+		"runs-on":         "ubuntu-24.04"
+		"timeout-minutes": 25
+		steps: [
+			{uses: _actions.checkout, with: {"persist-credentials": false}},
+			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			{run: "mise install node pnpm"},
+			{run: "mise exec -- pnpm install --frozen-lockfile"},
+			{run: "mise exec -- pnpm build"},
+			{
+				name: "Run generated Fluent models against SQLite"
+				"working-directory": "test/fixtures/fluent"
+				run: """
+					mise trust mise.toml
+					mise install swift
+					mise exec -- bash ../../../scripts/check_fluent.sh
+					"""
+			},
+		]
+	}
+
 }

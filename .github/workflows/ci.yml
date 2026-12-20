@@ -347,3 +347,25 @@ jobs:
           mise trust mise.toml
           mise install dotnet
           mise exec -- bash ../../../scripts/check_sqlite_net.sh
+  fluent-sqlite-e2e:
+    name: Vapor Fluent end-to-end (SQLite)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca
+        with:
+          version: 2026.12.1
+          install: false
+          cache: false
+      - run: mise install node pnpm
+      - run: mise exec -- pnpm install --frozen-lockfile
+      - run: mise exec -- pnpm build
+      - name: Run generated Fluent models against SQLite
+        working-directory: test/fixtures/fluent
+        run: |-
+          mise trust mise.toml
+          mise install swift
+          mise exec -- bash ../../../scripts/check_fluent.sh

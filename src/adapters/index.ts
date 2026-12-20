@@ -7,6 +7,7 @@ import { cycleAdapter } from './cycle/index.js';
 import { sqliteNetAdapter } from './sqlite-net/index.js';
 import { bunAdapter } from './bun/index.js';
 import { dieselAdapter } from './diesel/index.js';
+import { fluentAdapter } from './fluent/index.js';
 import { efcoreAdapter } from './efcore/index.js';
 import { doctrineAdapter } from './doctrine/index.js';
 import { drizzleAdapter } from './drizzle/index.js';
@@ -38,6 +39,7 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   cycle: cycleAdapter,
   bun: bunAdapter,
   diesel: dieselAdapter,
+  fluent: fluentAdapter,
   'sqlite-net': sqliteNetAdapter,
   efcore: efcoreAdapter,
   doctrine: doctrineAdapter,
