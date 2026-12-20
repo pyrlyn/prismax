@@ -75,6 +75,14 @@ workflow: {
 					"""
 			},
 			{
+				name: "Run generated Tortoise ORM models against SQLite (pytest)"
+				run: """
+					mise exec python -- python3 -m venv "$RUNNER_TEMP/prismax-tortoise"
+					"$RUNNER_TEMP/prismax-tortoise/bin/python" -m pip install --only-binary :all: --require-hashes -r test/prisma8-tortoise-e2e/requirements.txt
+					mise exec -- "$RUNNER_TEMP/prismax-tortoise/bin/python" scripts/check_prisma8_tortoise_sqlite.py
+					"""
+			},
+			{
 				name: "Check generated SQLAlchemy models"
 				run: """
 					mise exec -- "$RUNNER_TEMP/prismax-fixtures/bin/python" scripts/check_sqlalchemy_models.py
