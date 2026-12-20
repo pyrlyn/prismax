@@ -9,7 +9,9 @@ import { gormAdapter } from './gorm/index.js';
 import { hibernateAdapter } from './hibernate/index.js';
 import { mybatisPlusAdapter } from './mybatis-plus/index.js';
 import { mongooseAdapter } from './mongoose/index.js';
+import { sqlcAdapter } from './sqlc/index.js';
 import { sqlalchemyAdapter } from './sqlalchemy/index.js';
+import { tortoiseAdapter } from './tortoise/index.js';
 import { typeormAdapter } from './typeorm/index.js';
 
 export const adapters: Readonly<Record<string, Adapter>> = {
@@ -23,5 +25,7 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   'mybatis-plus': mybatisPlusAdapter,
   mongoose: mongooseAdapter,
   sqlalchemy: sqlalchemyAdapter,
+  sqlc: sqlcAdapter,
+  tortoise: tortoiseAdapter,
   typeorm: typeormAdapter,
 };

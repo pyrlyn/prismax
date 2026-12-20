@@ -57,6 +57,10 @@
       "types": "./dist/adapters/peewee/index.d.ts",
       "import": "./dist/adapters/peewee/index.js"
     },
+    "./adapters/sqlc": {
+      "types": "./dist/adapters/sqlc/index.d.ts",
+      "import": "./dist/adapters/sqlc/index.js"
+    },
     "./adapters/sqlalchemy": {
       "types": "./dist/adapters/sqlalchemy/index.d.ts",
       "import": "./dist/adapters/sqlalchemy/index.js"
@@ -68,6 +72,10 @@
     "./adapters/typeorm": {
       "types": "./dist/adapters/typeorm/index.d.ts",
       "import": "./dist/adapters/typeorm/index.js"
+    },
+    "./adapters/tortoise": {
+      "types": "./dist/adapters/tortoise/index.d.ts",
+      "import": "./dist/adapters/tortoise/index.js"
     }
   },
   "files": [
