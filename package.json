@@ -64,6 +64,10 @@
     "./adapters/typeorm": {
       "types": "./dist/adapters/typeorm/index.d.ts",
       "import": "./dist/adapters/typeorm/index.js"
+    },
+    "./adapters/tortoise": {
+      "types": "./dist/adapters/tortoise/index.d.ts",
+      "import": "./dist/adapters/tortoise/index.js"
     }
   },
   "files": [
