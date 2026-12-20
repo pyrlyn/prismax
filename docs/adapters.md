@@ -11,20 +11,38 @@ An adapter turns the [[core-ir|core IR]] into source files for one target. Built
 
 | Name | Entry point | Output | Docs |
 | --- | --- | --- | --- |
-| `doctrine` | `prisma-x/adapters/doctrine` (`doctrineAdapter`) | PHP entity files | [[doctrine\|doctrine.md]] |
-| `diesel` | `prisma-x/adapters/diesel` (`dieselAdapter`) | `schema.rs`, `models.rs` | [[diesel\|diesel.md]] |
-| `peewee` | `prisma-x/adapters/peewee` (`peeweeAdapter`) | `models.py` | [[peewee\|peewee.md]] |
-| `searchlight` | `prisma-x/adapters/searchlight` (`searchlightAdapter`) | `models.jl` | [[searchlight]] |
-| `tortoise` | `prisma-x/adapters/tortoise` (`tortoiseAdapter`) | `models.py` | [[tortoise\|tortoise.md]] |
-| `typeorm` | `prisma-x/adapters/typeorm` (`typeormAdapter`) | `entities.ts` | [[typeorm\|typeorm.md]] |
-| `sequelize` | `prisma-x/adapters/sequelize` (`sequelizeAdapter`) | `models.ts` | [[sequelize\|sequelize.md]] |
-| `sqlalchemy` | `prisma-x/adapters/sqlalchemy` (`sqlalchemyAdapter`) | `models.py` | [[sqlalchemy\|sqlalchemy.md]] |
-| `gorm` | `prisma-x/adapters/gorm` (`gormAdapter`) | `models/models.go` | [[gorm]] |
-| `toasty` | `prisma-x/adapters/toasty` (`toastyAdapter`) | `<model>.rs` per model | [[toasty]] |
-| `rbatis` | `prisma-x/adapters/rbatis` (`rbatisAdapter`) | `<model>.rs` per model | [[rbatis]] |
 | `beanie` | `prisma-x/adapters/beanie` (`beanieAdapter`) | `models.py` | [[beanie]] |
+| `bun` | `prisma-x/adapters/bun` (`bunAdapter`) | `models/models.go` | [[bun]] |
+| `cycle` | `prisma-x/adapters/cycle` (`cycleAdapter`) | `Entity/<Model>.php`, `schema.php` | [[cycle]] |
+| `diesel` | `prisma-x/adapters/diesel` (`dieselAdapter`) | `schema.rs`, `models.rs` | [[diesel]] |
+| `doctrine` | `prisma-x/adapters/doctrine` (`doctrineAdapter`) | PHP entity files | [[doctrine\|doctrine.md]] |
+| `drizzle` | `prisma-x/adapters/drizzle` (`drizzleAdapter`) | `schema.ts` | [[drizzle]] |
+| `ebean` | `prisma-x/adapters/ebean` (`ebeanAdapter`) | `prismax/generated/ebean/*.java` | [[ebean]] |
+| `efcore` | `prisma-x/adapters/efcore` (`efcoreAdapter`) | `PrismaxContext.cs` | [[efcore]] |
+| `ent` | `prisma-x/adapters/ent` (`entAdapter`) | `ent/schema/*_schema.go` | [[ent]] |
+| `exposed` | `prisma-x/adapters/exposed` (`exposedAdapter`) | `prismax/generated/exposed/<Model>Table.kt` | [[exposed]] |
+| `fluent` | `prisma-x/adapters/fluent` (`fluentAdapter`) | `Models.swift` | [[fluent]] |
+| `gorm` | `prisma-x/adapters/gorm` (`gormAdapter`) | `models/models.go` | [[gorm]] |
+| `hibernate` | `prisma-x/adapters/hibernate` (`hibernateAdapter`) | `prismax/generated/*.java` | [[hibernate]] |
+| `jooq` | `prisma-x/adapters/jooq` (`jooqAdapter`) | `schema.sql`, `jooq.xml` | [[jooq]] |
+| `ktorm` | `prisma-x/adapters/ktorm` (`ktormAdapter`) | `prismax/generated/ktorm/Tables.kt` | [[ktorm]] |
+| `mikroorm` | `prisma-x/adapters/mikroorm` (`mikroormAdapter`) | `entities.mjs` | [[mikroorm]] |
 | `mongoengine` | `prisma-x/adapters/mongoengine` (`mongoengineAdapter`) | `models.py` | [[mongoengine]] |
+| `mongoid` | `prisma-x/adapters/mongoid` (`mongoidAdapter`) | `models.rb` | [[mongoid]] |
 | `mongoose` | `prisma-x/adapters/mongoose` (`mongooseAdapter`) | `schema.mjs` | [[mongoose]] |
+| `mybatis-plus` | `prisma-x/adapters/mybatis-plus` (`mybatisPlusAdapter`) | `prismax/generated/mybatis/*.java` (entities and mappers) | [[mybatis-plus]] |
+| `peewee` | `prisma-x/adapters/peewee` (`peeweeAdapter`) | `models.py` | [[peewee]] |
+| `rbatis` | `prisma-x/adapters/rbatis` (`rbatisAdapter`) | `<model>.rs` per model | [[rbatis]] |
+| `seaorm` | CLI only | `entities/*.rs` | [[adapters/seaorm]] |
+| `searchlight` | `prisma-x/adapters/searchlight` (`searchlightAdapter`) | `models.jl` | [[searchlight]] |
+| `sequelize` | `prisma-x/adapters/sequelize` (`sequelizeAdapter`) | `models.ts` | [[sequelize\|sequelize.md]] |
+| `sqlalchemy` | `prisma-x/adapters/sqlalchemy` (`sqlalchemyAdapter`) | `models.py` | [[sqlalchemy]] |
+| `sqlc` | `prisma-x/adapters/sqlc` (`sqlcAdapter`) | `schema.sql`, `sqlc.yaml` | [[sqlc]] |
+| `sqlite-net` | `prisma-x/adapters/sqlite-net` (`sqliteNetAdapter`) | `Models.cs` | [[sqlite-net]] |
+| `toasty` | `prisma-x/adapters/toasty` (`toastyAdapter`) | `<model>.rs` per model | [[toasty]] |
+| `tortoise` | `prisma-x/adapters/tortoise` (`tortoiseAdapter`) | `models.py` | [[tortoise\|tortoise.md]] |
+| `typeorm` | `prisma-x/adapters/typeorm` (`typeormAdapter`) | `entities.ts` | [[typeorm]] |
+| `upper-db` | `prisma-x/adapters/upper-db` (`upperDbAdapter`) | `models/models.go` | [[upper-db]] |
 
 ## How it works
 

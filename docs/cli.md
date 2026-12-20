@@ -10,16 +10,24 @@ tags:
 `prismax` generates code from a Prisma schema with one of the [[adapters]].
 
 ```
-prismax generate --adapter <diesel|sqlalchemy> --schema <file|dir> --out <dir> [options]
+prismax generate (--adapter <name> | --generator <name>) (--schema <file|dir> | --config <file>) (--out <dir> | --dry-run)
 
 Options:
-  --adapter <name>     output target
-  --schema <file|dir>      Prisma schema file or directory
-  --out <dir>          output directory (created if missing)
-  --provider <name>    override the datasource provider (postgresql, mysql, sqlite, ...)
-  --dry-run            print the generated files to stdout instead of writing them
-  -h, --help           show this help
+  --adapter <name>    output target
+  --generator <name> alias for --adapter
+  --schema <file|dir> Prisma schema file or directory; no Prisma CLI needed
+  --config <file>     emit a Prisma 8 contract using this config
+  --out <dir>         output directory (required unless --dry-run is set)
+  --provider <name>   override the datasource provider in --schema mode only
+  --dry-run           print the generated files to stdout instead of writing them
+  -h, --help          show help
 ```
+
+[[adapters]] lists the adapters on GitHub `main`. For an installed copy, run
+`prismax generate --help` to see that version's actual adapter list.
+See [[adapters]] for adapter limits and [[prisma8|Prisma 8 contract generation]] for verified
+`--config` combinations. The two input modes are mutually exclusive. If both `--adapter` and
+`--generator` are supplied, they must select the same adapter.
 
 Examples:
 
@@ -28,14 +36,20 @@ prismax generate --adapter diesel --schema prisma/schema.prisma --out src/db
 prismax generate --adapter sqlalchemy --schema prisma/schema.prisma --out app/db
 prismax generate --adapter diesel --schema schema.prisma --provider sqlite --dry-run
 prismax generate --adapter diesel --schema prisma --out src/db
+prismax generate --config prisma.config.ts --generator diesel --out src/db
 ```
 
 ## How it works
 
-`src/cli.ts` parses arguments with `node:util` `parseArgs` (strict: unknown options are errors),
-reads the schema, builds the IR and runs the adapter. A directory is scanned recursively for regular
-`.prisma` files, sorted by relative path. Nested symlinks and other files are ignored. An empty
-directory is an input error. The files are validated together by the Prisma engine.
+`src/cli.ts` uses Commander to parse options and reject unknown flags. Both input modes build the
+IR and run the selected adapter.
+
+- With `--schema`, a directory is scanned recursively for regular `.prisma` files, sorted by
+  relative path. Nested symlinks and other files are ignored. An empty directory is an input error.
+  The files are validated together by the Prisma engine.
+- With `--config`, Execa invokes the official Prisma CLI installed in the project containing
+  the config, under the same Node.js executable as Prismax. Prismax reads the emitted contract,
+  whose provider cannot be overridden.
 
 - **Streams.** Generated files (with `--dry-run`, as `==> path <==` sections) and `wrote <path>`
   lines go to stdout. Everything else goes to stderr:
@@ -48,10 +62,10 @@ directory is an input error. The files are validated together by the Prisma engi
   | Code | When |
   | --- | --- |
   | 0 | Files generated. Warnings and info diagnostics do not change the exit code |
-  | 1 | Invalid schema, unreadable schema, a write failure, or any adapter `error` diagnostic (e.g. unsupported provider, skipped model) |
-  | 2 | Usage error: unknown command, option or adapter, or a missing required option |
+  | 1 | Invalid or unreadable input, Prisma contract emission or conversion failure, a write failure, or any adapter `error` diagnostic |
+  | 2 | Usage error: an unknown command, option or adapter, a missing required option, or incompatible options |
 
-  On a schema error nothing is written. On adapter errors the files that could be generated are
+  On a schema or contract input error nothing is written. On adapter errors the files that could be generated are
   still written, so you can inspect them.
 - **Files** are written under `--out` and existing files are overwritten. Paths that would
   escape the output directory are refused.
@@ -84,6 +98,6 @@ schemas, diagnostics on stderr, adapter errors (exit 1) and `--provider`.
 
 ## Limitations
 
-- No `--watch`, no config file. Generator blocks in the schema are ignored, so the CLI is not
-  run by `prisma generate`.
+- No `--watch` or legacy generator hook. Invoke `prismax generate --config` directly for Prisma 8;
+  a Prisma `generator` block and `prisma generate` do not launch Prismax.
 - Stale files from a previous run are not deleted.
