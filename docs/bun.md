@@ -16,3 +16,7 @@ migrations. The [[prisma8|contract bridge]] further limits imported types.
 The CI fixture uses real Bun and SQLite with independently authored DDL and
 checks CRUD, reread and absence. Go is pinned in mise and Go dependencies are
 locked in the test fixture.
+
+Unit tests in [test/adapters/bun.test.ts](../test/adapters/bun.test.ts) snapshot
+the generated `models/models.go` and check that each unsupported shape fails
+with its `BUN_*` diagnostic and no files.

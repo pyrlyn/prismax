@@ -15,7 +15,7 @@ const goIdentifier = /^[A-Z][A-Za-z0-9_]*$/u;
 function generate(ir: IrSchema, options?: BunOptions): AdapterOutput {
   const bag = new DiagnosticBag();
   if ((options?.provider ?? ir.provider) !== 'sqlite') {
-    bag.error('BUN_PROVIDER', 'BUN currently supports only SQLite.');
+    bag.error('BUN_PROVIDER', 'Bun currently supports only SQLite.');
     return { files: [], diagnostics: bag.items };
   }
 
@@ -57,12 +57,12 @@ function generate(ir: IrSchema, options?: BunOptions): AdapterOutput {
     for (const field of model.fields) {
       const location = { ...at, field: field.name };
       if (field.kind === 'relation') {
-        bag.error('BUN_RELATION', 'BUN relation generation is not supported.', location);
+        bag.error('BUN_RELATION', 'Bun relation generation is not supported.', location);
         continue;
       }
       if (field.kind !== 'scalar' || field.isList || field.isIgnored || field.nativeType !== null || field.isForeignKey ||
           !Object.hasOwn(types, field.type)) {
-        bag.error('BUN_FIELD', 'Unsupported BUN field type or modifier (native type, list, ignored field or foreign key).', location);
+        bag.error('BUN_FIELD', 'Unsupported Bun field type or modifier (native type, list, ignored field or foreign key).', location);
         continue;
       }
       const fieldName = toPascalCase(field.name);
@@ -75,7 +75,7 @@ function generate(ir: IrSchema, options?: BunOptions): AdapterOutput {
       usedFields.add(fieldName);
       usedColumns.add(foldedColumn);
       if (field.isUpdatedAt) {
-        bag.error('BUN_UPDATED_AT', '@updatedAt is not supported; BUN timestamp behavior differs from Prisma.', location);
+        bag.error('BUN_UPDATED_AT', '@updatedAt is not supported; Bun timestamp behavior differs from Prisma.', location);
       }
       const isPk = pkField === field;
       const defaultValue = field.default;
