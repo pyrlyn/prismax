@@ -1,3 +1,8 @@
+---
+title: jOOQ adapter
+tags: [prismax, reference]
+---
+
 # jOOQ adapter
 
 ```sh

@@ -82,6 +82,7 @@
     "check:sqlalchemy": "pnpm build && python3 scripts/check_sqlalchemy_models.py",
     "prepublishOnly": "pnpm build",
     "check:hibernate": "pnpm build && bash scripts/check_hibernate.sh",
+    "check:jooq": "pnpm build && bash scripts/check_jooq.sh",
     "check:prisma8": "node scripts/check-prisma8.mjs",
     "test:drizzle-postgres": "vitest run --config test/prisma8-drizzle-e2e/vitest.config.ts",
     "test:typeorm-sqlite": "vitest run --config test/prisma8-typeorm-e2e/vitest.config.ts"

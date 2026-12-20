@@ -33,13 +33,12 @@ is `prismax`.
 - [[ent|Ent Go adapter]]: generated Go schemas and the supported PostgreSQL slice
 - [[gorm|GORM adapter]]: Go models for existing SQLite databases
 - [[hibernate|Hibernate adapter]]: Jakarta Persistence entities and PostgreSQL CRUD
+- [[jooq|jOOQ adapter]]: DDLDatabase metadata for offline jOOQ code generation
 - [[mongoose|Mongoose adapter]]: MongoDB schemas and embedded documents
 - [[cli|CLI]]: options, streams and exit codes
 - [[drizzle|Drizzle adapter]]: PostgreSQL schema generation and isolated CRUD proof
 - [[prisma8|Prisma 8 contracts]]: generate from the official CLI contract artifact
 - [[prisma8-mongo|Prisma 8 MongoDB contract import]]: supported fields and explicit limitations
-
-- [[jooq|jOOQ metadata adapter]]: portable offline code-generation input
 
 ## Testing and release
 
