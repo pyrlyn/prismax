@@ -53,9 +53,17 @@
       "types": "./dist/adapters/mongoose/index.d.ts",
       "import": "./dist/adapters/mongoose/index.js"
     },
+    "./adapters/mybatis-plus": {
+      "types": "./dist/adapters/mybatis-plus/index.d.ts",
+      "import": "./dist/adapters/mybatis-plus/index.js"
+    },
     "./adapters/peewee": {
       "types": "./dist/adapters/peewee/index.d.ts",
       "import": "./dist/adapters/peewee/index.js"
+    },
+    "./adapters/sqlc": {
+      "types": "./dist/adapters/sqlc/index.d.ts",
+      "import": "./dist/adapters/sqlc/index.js"
     },
     "./adapters/sqlalchemy": {
       "types": "./dist/adapters/sqlalchemy/index.d.ts",
@@ -68,6 +76,10 @@
     "./adapters/typeorm": {
       "types": "./dist/adapters/typeorm/index.d.ts",
       "import": "./dist/adapters/typeorm/index.js"
+    },
+    "./adapters/tortoise": {
+      "types": "./dist/adapters/tortoise/index.d.ts",
+      "import": "./dist/adapters/tortoise/index.js"
     }
   },
   "files": [
@@ -83,6 +95,7 @@
     "prepublishOnly": "pnpm build",
     "check:exposed": "pnpm build && bash scripts/check_exposed.sh",
     "check:hibernate": "pnpm build && bash scripts/check_hibernate.sh",
+    "check:mybatis-plus": "pnpm build && bash scripts/check_mybatis_plus.sh",
     "check:prisma8": "node scripts/check-prisma8.mjs",
     "test:drizzle-postgres": "vitest run --config test/prisma8-drizzle-e2e/vitest.config.ts",
     "test:typeorm-sqlite": "vitest run --config test/prisma8-typeorm-e2e/vitest.config.ts"
