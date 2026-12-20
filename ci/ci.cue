@@ -32,6 +32,10 @@ workflow: {
 			{name: "Generate ORM output through Prisma 8 contract emit", run: "mise exec -- pnpm check:prisma8"},
 			{name: "Check comprehensive PostgreSQL schema generation", run: "mise exec -- node scripts/check-postgresql-cli-e2e.mjs"},
 			{name: "Check Prisma 8 PostgreSQL contract coverage", run: "mise exec -- node scripts/check-prisma8-postgresql-coverage.mjs"},
+			{name: "Run generated Ktorm tables against SQLite (JUnit)", run: "mise exec -- bash scripts/check_ktorm.sh"},
+			{name: "Run generated Cycle ORM entities against SQLite", run: "cd test/fixtures/cycle && mise install php http:composer && mise run check:cycle"},
+			{name: "Run generated MikroORM entities against SQLite", run: "mise exec -- node --test test/fixtures/mikroorm/crud.e2e.mjs"},
+			{name: "Run generated Exposed models against SQLite (JUnit)", run: "mise exec -- bash scripts/check_exposed.sh"},
 			{run: "mise exec -- npm pack --dry-run --ignore-scripts"},
 			{run: "mise exec python -- python3 -m unittest discover -s scripts/tests"},
 			{
@@ -75,6 +79,27 @@ workflow: {
 					"""
 			},
 			{name: "Run generated RBatis models against SQLite", run: "mise exec -- python3 scripts/check_rbatis_sqlite.py"},
+			{name: "Run generated upper/db models against SQLite", run: "mise exec -- python3 scripts/check_upper_db_sqlite.py"},
+			{
+				name: "Run generated Bun Go models against SQLite"
+				run: "mise exec -- python3 scripts/check_bun_sqlite.py"
+			},
+			{
+				name: "Run generated Sequelize models against native SQLite (Vitest)"
+				run: """
+					mise exec -- python3 scripts/provision_sequelize_sqlite.py
+					mise exec -- pnpm test:sequelize-sqlite
+					PRISMAX_SEQUELIZE_SQLITE_SMOKE=1 mise exec -- pnpm exec vitest run test/adapters/sequelize.test.ts
+					"""
+			},
+			{
+				name: "Run generated Tortoise ORM models against SQLite (pytest)"
+				run: """
+					mise exec python -- python3 -m venv "$RUNNER_TEMP/prismax-tortoise"
+					"$RUNNER_TEMP/prismax-tortoise/bin/python" -m pip install --only-binary :all: --require-hashes -r test/prisma8-tortoise-e2e/requirements.txt
+					mise exec -- "$RUNNER_TEMP/prismax-tortoise/bin/python" scripts/check_prisma8_tortoise_sqlite.py
+					"""
+			},
 			{
 				name: "Check generated SQLAlchemy models"
 				run: """
@@ -102,7 +127,7 @@ workflow: {
 		steps: [
 			{uses: _actions.checkout, with: {"persist-credentials": false}},
 			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
-			{run: "mise install node pnpm python rust go java gradle"},
+			{run: "mise install node pnpm python rust go java gradle sqlc"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
 			{run: "mise exec -- pnpm build"},
 			{
@@ -145,6 +170,31 @@ workflow: {
 				env: PRISMAX_HIBERNATE_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
 				run: "mise exec -- bash scripts/check_hibernate.sh --prisma8"
 			},
+			{
+				name: "Run legacy jOOQ codegen and typed PostgreSQL CRUD (JUnit)"
+				"working-directory": "test/fixtures/jooq"
+				env: PRISMAX_JOOQ_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
+				run: """
+					mise trust mise.toml
+					mise install java gradle
+					mise exec -- bash ../../../scripts/check_jooq.sh
+					mise exec -- bash ../../../scripts/check_jooq.sh --prisma8
+					"""
+			},
+			{
+				name: "Run generated MyBatis-Plus mappers against H2 (legacy schema)"
+				run: "mise exec -- bash scripts/check_mybatis_plus.sh"
+			},
+			{
+				name: "Run generated MyBatis-Plus mappers against PostgreSQL (JUnit)"
+				env: PRISMAX_MYBATIS_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
+				run: "mise exec -- bash scripts/check_mybatis_plus.sh --prisma8"
+			},
+			{
+				name: "Run sqlc-generated queries against PostgreSQL (go test)"
+				env: PGPORT: "${{ job.services.postgres.ports[5432] }}"
+				run: "mise exec -- python3 scripts/check_prisma8_sqlc_postgres.py --port \"$PGPORT\""
+			},
 		]
 	}
 	jobs: "mongoose-mongodb": {
@@ -163,7 +213,7 @@ workflow: {
 		steps: [
 			{uses: _actions.checkout, with: {"persist-credentials": false}},
 			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
-			{run: "mise install node pnpm"},
+			{run: "mise install node pnpm python"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
 			{run: "mise exec -- pnpm build"},
 			{name: "Check the MongoDB CLI fixture", run: "mise exec -- node scripts/check-mongodb-cli-e2e.mjs"},
@@ -180,6 +230,37 @@ workflow: {
 					mise exec -- npm install --prefix "$app" --ignore-scripts --no-audit --no-fund "$1"
 					export PRISMAX_E2E_BIN="$app/node_modules/.bin/prismax"
 					mise exec -- pnpm exec vitest run --config vitest.mongodb.config.ts
+					"""
+			},
+			{
+				name: "Run generated Mongoid against authenticated MongoDB"
+				"working-directory": "test/fixtures/mongoid"
+				env: PRISMAX_MONGODB_PORT: "${{ job.services.mongo.ports[27017] }}"
+				run: """
+					mise trust mise.toml
+					sudo apt-get update
+					sudo apt-get install -y --no-install-recommends libyaml-dev
+					mise install ruby
+					BUNDLE_FROZEN=true mise exec -- bundle install
+					mise exec -- bash ../../../scripts/check_mongoid.sh
+					"""
+			},
+			{
+				name: "Run Beanie CRUD against MongoDB (pytest)"
+				env: PRISMAX_MONGODB_PORT: "${{ job.services.mongo.ports[27017] }}"
+				run: """
+					mise exec python -- python3 -m venv "$RUNNER_TEMP/prismax-beanie"
+					"$RUNNER_TEMP/prismax-beanie/bin/python" -m pip install --only-binary :all: --require-hashes -r test/prisma8-beanie-e2e/requirements.txt
+					mise exec -- "$RUNNER_TEMP/prismax-beanie/bin/python" scripts/check_prisma8_beanie.py
+					"""
+			},
+			{
+				name: "Run MongoEngine CRUD against MongoDB (pytest)"
+				env: PRISMAX_MONGODB_PORT: "${{ job.services.mongo.ports[27017] }}"
+				run: """
+					mise exec python -- python3 -m venv "$RUNNER_TEMP/prismax-mongoengine"
+					"$RUNNER_TEMP/prismax-mongoengine/bin/python" -m pip install --only-binary :all: --require-hashes -r test/prisma8-mongoengine-e2e/requirements.txt
+					mise exec -- "$RUNNER_TEMP/prismax-mongoengine/bin/python" scripts/check_prisma8_mongoengine.py
 					"""
 			},
 		]
@@ -218,6 +299,79 @@ workflow: {
 					export PRISMAX_MYSQL_E2E_CA="$RUNNER_TEMP/prismax-mysql-ca.pem"
 					docker exec "$container" cat /var/lib/mysql/ca.pem > "$PRISMAX_MYSQL_E2E_CA"
 					mise exec -- "$venv/bin/python" -m pytest -v test/prisma8-mysql-e2e/test_mysql.py
+					"""
+			},
+		]
+	}
+	jobs: "doctrine-sqlite-e2e": {
+		name:              "Doctrine ORM end-to-end (SQLite)"
+		"runs-on":         "ubuntu-24.04"
+		"timeout-minutes": 25
+		steps: [
+			{uses: _actions.checkout, with: {"persist-credentials": false}},
+			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			{run: "mise install node pnpm"},
+			{run: "mise exec -- pnpm install --frozen-lockfile"},
+			{
+				name: "Install the pinned PHP build prerequisites"
+				run: """
+					sudo apt-get update
+					sudo apt-get install -y --no-install-recommends build-essential autoconf bison re2c pkg-config \
+					  libxml2-dev libonig-dev libicu-dev libsqlite3-dev libpng-dev libreadline-dev \
+					  libssl-dev libcurl4-openssl-dev libzip-dev zlib1g-dev
+					"""
+			},
+			{
+				name: "Run generated Doctrine against PDO SQLite (legacy and Prisma 8 PHPUnit)"
+				"working-directory": "test/fixtures/doctrine"
+				run: """
+					mise trust mise.toml
+					mise install php http:composer
+					mise run check:doctrine
+					"""
+			},
+		]
+	}
+
+	jobs: "efcore-sqlite-e2e": {
+		name:              "EF Core end-to-end (SQLite)"
+		"runs-on":         "ubuntu-24.04"
+		"timeout-minutes": 15
+		steps: [
+			{uses: _actions.checkout, with: {"persist-credentials": false}},
+			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			{run: "mise install node pnpm"},
+			{run: "mise exec -- pnpm install --frozen-lockfile"},
+			{run: "mise exec -- pnpm build"},
+			{
+				name: "Run generated EF Core SQLite CRUD"
+				"working-directory": "test/fixtures/efcore"
+				run: """
+					mise trust mise.toml
+					mise install dotnet
+					mise exec -- bash ../../../scripts/check_efcore.sh
+					"""
+			},
+		]
+	}
+
+	jobs: "sqlite-net-e2e": {
+		name:              "sqlite-net end-to-end (SQLite)"
+		"runs-on":         "ubuntu-24.04"
+		"timeout-minutes": 15
+		steps: [
+			{uses: _actions.checkout, with: {"persist-credentials": false}},
+			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			{run: "mise install node pnpm"},
+			{run: "mise exec -- pnpm install --frozen-lockfile"},
+			{run: "mise exec -- pnpm build"},
+			{
+				name: "Run generated sqlite-net SQLite CRUD"
+				"working-directory": "test/fixtures/sqlite-net"
+				run: """
+					mise trust mise.toml
+					mise install dotnet
+					mise exec -- bash ../../../scripts/check_sqlite_net.sh
 					"""
 			},
 		]

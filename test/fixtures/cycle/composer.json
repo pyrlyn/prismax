@@ -1,0 +1,1 @@
+{"name":"prismax/fixture-cycle","description":"Generated SQLite mapping verification","license":"Apache-2.0","require":{"php":"~8.4.29","ext-pdo_sqlite":"*","cycle/orm":"2.19.1"}}

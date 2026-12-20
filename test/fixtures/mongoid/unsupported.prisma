@@ -1,0 +1,8 @@
+// use prisma-8
+model Member {
+  id ObjectId @id @map("_id")
+  displayName String @map("display_name")
+  enabled Boolean
+  rating Int
+  @@map("mongoid_members")
+}
