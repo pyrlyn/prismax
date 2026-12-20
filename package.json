@@ -69,6 +69,10 @@
       "types": "./dist/adapters/jooq/index.d.ts",
       "import": "./dist/adapters/jooq/index.js"
     },
+    "./adapters/ktorm": {
+      "types": "./dist/adapters/ktorm/index.d.ts",
+      "import": "./dist/adapters/ktorm/index.js"
+    },
     "./adapters/mikroorm": {
       "types": "./dist/adapters/mikroorm/index.d.ts",
       "import": "./dist/adapters/mikroorm/index.js"
