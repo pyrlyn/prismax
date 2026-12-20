@@ -37,6 +37,10 @@
       "types": "./dist/adapters/ent/index.d.ts",
       "import": "./dist/adapters/ent/index.js"
     },
+    "./adapters/exposed": {
+      "types": "./dist/adapters/exposed/index.d.ts",
+      "import": "./dist/adapters/exposed/index.js"
+    },
     "./adapters/gorm": {
       "types": "./dist/adapters/gorm/index.d.ts",
       "import": "./dist/adapters/gorm/index.js"
@@ -89,6 +93,7 @@
     "compile-check": "pnpm build && python3 scripts/compile_check_diesel.py",
     "check:sqlalchemy": "pnpm build && python3 scripts/check_sqlalchemy_models.py",
     "prepublishOnly": "pnpm build",
+    "check:exposed": "pnpm build && bash scripts/check_exposed.sh",
     "check:hibernate": "pnpm build && bash scripts/check_hibernate.sh",
     "check:mybatis-plus": "pnpm build && bash scripts/check_mybatis_plus.sh",
     "check:prisma8": "node scripts/check-prisma8.mjs",

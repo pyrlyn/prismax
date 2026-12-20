@@ -33,6 +33,7 @@ is `prismax`.
 - [[tortoise|Tortoise ORM adapter]]: async SQLite models for a documented subset, diagnostics
 - [[sqlalchemy|SQLAlchemy adapter]]: generated `models.py`, type mapping, diagnostics
 - [[ent|Ent Go adapter]]: generated Go schemas and the supported PostgreSQL slice
+- [[exposed|JetBrains Exposed adapter]]: generated Kotlin SQLite tables and CRUD proof
 - [[gorm|GORM adapter]]: Go models for existing SQLite databases
 - [[hibernate|Hibernate adapter]]: Jakarta Persistence entities and PostgreSQL CRUD
 - [[mybatis-plus|MyBatis-Plus adapter]]: typed Java entities and mappers
