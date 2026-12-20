@@ -76,6 +76,10 @@ workflow: {
 					"""
 			},
 			{
+				name: "Run generated Bun Go models against SQLite"
+				run: "mise exec -- python3 scripts/check_bun_sqlite.py"
+			},
+			{
 				name: "Run generated Sequelize models against native SQLite (Vitest)"
 				run: """
 					mise exec -- python3 scripts/provision_sequelize_sqlite.py
