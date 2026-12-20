@@ -5,8 +5,8 @@ If an AGENTS.md or CLAUDE.md exists higher in the tree, follow it too; on confli
 ## What this repo is
 
 `prismax` is a TypeScript library and CLI (npm package `prisma-x`, command `prismax`) that
-generates ORM code for other ecosystems from Prisma schemas: Diesel (Rust) and SQLAlchemy 2.0
-(Python). Schemas are parsed and validated by Prisma's own engine through the pinned
+generates ORM code for other ecosystems from Prisma schemas; [docs/adapters.md](docs/adapters.md)
+lists the adapters. Schemas are parsed and validated by Prisma's own engine through the pinned
 `@prisma/prisma-schema-wasm` package. A target-neutral core turns the parsed schema into an IR,
 and adapters turn the IR into files and diagnostics.
 

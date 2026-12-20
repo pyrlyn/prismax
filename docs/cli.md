@@ -23,8 +23,8 @@ Options:
   -h, --help          show help
 ```
 
-GitHub `main` includes `diesel`, `drizzle`, `ent`, `mongoose`, `peewee`, `seaorm` and `sqlalchemy`.
-For an installed copy, run `prismax generate --help` to see that version's actual adapter list.
+[[adapters]] lists the adapters on GitHub `main`. For an installed copy, run
+`prismax generate --help` to see that version's actual adapter list.
 See [[adapters]] for adapter limits and [[prisma8|Prisma 8 contract generation]] for verified
 `--config` combinations. The two input modes are mutually exclusive. If both `--adapter` and
 `--generator` are supplied, they must select the same adapter.
