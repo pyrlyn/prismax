@@ -3,6 +3,7 @@ import type { Adapter } from '../core/adapter.js';
 import { seaormAdapter } from './seaorm/index.js';
 import { peeweeAdapter } from './peewee/index.js';
 import { dieselAdapter } from './diesel/index.js';
+import { doctrineAdapter } from './doctrine/index.js';
 import { drizzleAdapter } from './drizzle/index.js';
 import { entAdapter } from './ent/index.js';
 import { exposedAdapter } from './exposed/index.js';
@@ -18,6 +19,7 @@ import { typeormAdapter } from './typeorm/index.js';
 export const adapters: Readonly<Record<string, Adapter>> = {
   seaorm: seaormAdapter,
   diesel: dieselAdapter,
+  doctrine: doctrineAdapter,
   peewee: peeweeAdapter,
   drizzle: drizzleAdapter,
   ent: entAdapter,

@@ -221,3 +221,28 @@ jobs:
           export PRISMAX_MYSQL_E2E_CA="$RUNNER_TEMP/prismax-mysql-ca.pem"
           docker exec "$container" cat /var/lib/mysql/ca.pem > "$PRISMAX_MYSQL_E2E_CA"
           mise exec -- "$venv/bin/python" -m pytest -v test/prisma8-mysql-e2e/test_mysql.py
+  doctrine-sqlite-e2e:
+    name: Doctrine ORM end-to-end (SQLite)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca
+        with:
+          version: 2026.12.1
+          install: false
+          cache: false
+      - run: mise install node pnpm
+      - run: mise exec -- pnpm install --frozen-lockfile
+      - name: Install the pinned PHP build prerequisites
+        run: |-
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential autoconf bison re2c pkg-config   libxml2-dev libonig-dev libicu-dev libsqlite3-dev libpng-dev libreadline-dev   libssl-dev libcurl4-openssl-dev libzip-dev zlib1g-dev
+      - name: Run generated Doctrine against PDO SQLite (legacy and Prisma 8 PHPUnit)
+        working-directory: test/fixtures/doctrine
+        run: |-
+          mise trust mise.toml
+          mise install php http:composer
+          mise run check:doctrine
