@@ -21,3 +21,7 @@ instead of emitting incomplete mappings. It does not create or migrate tables.
 The SQLite fixture runs `mise exec -- node --test test/fixtures/mikroorm/crud.e2e.mjs`
 after building Prismax. It tests MikroORM 7.2.14 against an independently created
 in-memory SQLite table, including update reread and absence after delete.
+
+Unit tests in [test/adapters/mikroorm.test.ts](../test/adapters/mikroorm.test.ts)
+snapshot the generated `entities.mjs` and check that each unsupported shape fails
+with its diagnostic and no files.
