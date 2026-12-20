@@ -4,7 +4,7 @@ const fields: Readonly<Record<string, string>> = {
   String: 'str', Boolean: 'bool', Int: 'int',
   Float: 'float', Bytes: 'bytes', DateTime: 'datetime',
 };
-const reserved = /^(?:class|def|from|import|if|else|pass|return|raise|try|except|finally|True|False|None|and|as|assert|async|await|break|continue|del|elif|for|global|in|is|lambda|nonlocal|not|or|while|with|yield|meta|Settings|model_config|model_fields|model_dump|model_validate|model_copy|get_motor_collection|get_pymongo_collection|insert|replace|find|find_one|get|pk|objects|save|delete|update|modify|reload|validate|clean|to_json|to_mongo|from_json|switch_db|switch_collection|ensure_indexes|compare_indexes|drop_collection)$/u;
+const reserved = /^(?:class|def|from|import|if|else|pass|return|raise|try|except|finally|True|False|None|and|as|assert|async|await|break|continue|del|elif|for|global|in|is|lambda|nonlocal|not|or|while|with|yield|meta|Settings|revision_id|model_config|model_fields|model_dump|model_validate|model_copy|get_motor_collection|get_pymongo_collection|insert|replace|find|find_one|get|pk|objects|save|delete|update|modify|reload|validate|clean|to_json|to_mongo|from_json|switch_db|switch_collection|ensure_indexes|compare_indexes|drop_collection)$/u;
 const safePath = (name: string) => name.length > 0 && !/[.$\u0000]/u.test(name);
 const quote = (name: string) => JSON.stringify(name);
 
