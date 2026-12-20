@@ -1,0 +1,17 @@
+// use prisma-8
+
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
+}
+
+model Item {
+  id Int @id @default(autoincrement()) @map("item_id")
+  title String @map("display_title")
+  note String?
+  active Boolean
+  total BigInt
+  score Float
+  data Bytes?
+  @@map("app_items")
+}

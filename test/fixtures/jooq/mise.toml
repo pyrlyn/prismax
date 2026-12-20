@@ -1,0 +1,4 @@
+# Only the jOOQ fixture needs this exact JVM/tool profile.
+[tools]
+java = "temurin-21.0.13.1+2.0.LTS"
+gradle = "9.9.4"
