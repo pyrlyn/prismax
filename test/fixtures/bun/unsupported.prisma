@@ -1,0 +1,13 @@
+// use prisma-8
+
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
+}
+
+model CompoundKey {
+  ownerId Int
+  memberId Int
+
+  @@id([ownerId, memberId])
+}
