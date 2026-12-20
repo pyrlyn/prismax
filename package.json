@@ -33,6 +33,10 @@
       "types": "./dist/adapters/bun/index.d.ts",
       "import": "./dist/adapters/bun/index.js"
     },
+    "./adapters/cycle": {
+      "types": "./dist/adapters/cycle/index.d.ts",
+      "import": "./dist/adapters/cycle/index.js"
+    },
     "./adapters/diesel": {
       "types": "./dist/adapters/diesel/index.d.ts",
       "import": "./dist/adapters/diesel/index.js"
@@ -101,13 +105,13 @@
       "types": "./dist/adapters/tortoise/index.d.ts",
       "import": "./dist/adapters/tortoise/index.js"
     },
-    "./adapters/upper-db": {
-      "types": "./dist/adapters/upper-db/index.d.ts",
-      "import": "./dist/adapters/upper-db/index.js"
-    },
     "./adapters/typeorm": {
       "types": "./dist/adapters/typeorm/index.d.ts",
       "import": "./dist/adapters/typeorm/index.js"
+    },
+    "./adapters/upper-db": {
+      "types": "./dist/adapters/upper-db/index.d.ts",
+      "import": "./dist/adapters/upper-db/index.js"
     }
   },
   "files": [
@@ -136,8 +140,6 @@
     "commander": "14.0.3"
   },
   "devDependencies": {
-    "@mikro-orm/core": "7.2.14",
-    "@mikro-orm/sqlite": "7.2.14",
     "mongoose": "9.13.6",
     "@types/node": "26.6.12",
     "typescript": "7.1.2",
@@ -158,6 +160,8 @@
     "@types/pg": "8.23.1",
     "sql.js": "1.17.0",
     "typeorm": "1.1.4",
+    "@mikro-orm/core": "7.2.14",
+    "@mikro-orm/sqlite": "7.2.14",
     "sequelize": "6.37.8",
     "sqlite3": "6.0.1"
   },

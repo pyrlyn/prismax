@@ -1,0 +1,19 @@
+datasource db {
+  provider = "sqlite"
+}
+
+model Account {
+  id Int @id @default(autoincrement()) @map("account-id")
+  label String @map("display-name")
+  active Boolean
+  score Float?
+  note String?
+
+  @@map("group")
+}
+
+model Marker {
+  code String @id
+  weight Int
+  @@map("markers")
+}

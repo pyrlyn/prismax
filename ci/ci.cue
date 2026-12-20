@@ -32,6 +32,7 @@ workflow: {
 			{name: "Generate ORM output through Prisma 8 contract emit", run: "mise exec -- pnpm check:prisma8"},
 			{name: "Check comprehensive PostgreSQL schema generation", run: "mise exec -- node scripts/check-postgresql-cli-e2e.mjs"},
 			{name: "Check Prisma 8 PostgreSQL contract coverage", run: "mise exec -- node scripts/check-prisma8-postgresql-coverage.mjs"},
+			{name: "Run generated Cycle ORM entities against SQLite", run: "cd test/fixtures/cycle && mise install php http:composer && mise run check:cycle"},
 			{name: "Run generated MikroORM entities against SQLite", run: "mise exec -- node --test test/fixtures/mikroorm/crud.e2e.mjs"},
 			{name: "Run generated Exposed models against SQLite (JUnit)", run: "mise exec -- bash scripts/check_exposed.sh"},
 			{run: "mise exec -- npm pack --dry-run --ignore-scripts"},
