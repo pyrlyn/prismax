@@ -1,0 +1,11 @@
+// use prisma-8
+
+capabilities {
+  +sqlite3_38
+  +sqliteDriver
+}
+
+model Rejected {
+  id   Int    @id
+  text String @default("not-translated")
+}
