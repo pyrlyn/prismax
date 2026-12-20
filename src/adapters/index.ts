@@ -9,6 +9,7 @@ import { dieselAdapter } from './diesel/index.js';
 import { efcoreAdapter } from './efcore/index.js';
 import { doctrineAdapter } from './doctrine/index.js';
 import { drizzleAdapter } from './drizzle/index.js';
+import { ebeanAdapter } from './ebean/index.js';
 import { entAdapter } from './ent/index.js';
 import { exposedAdapter } from './exposed/index.js';
 import { gormAdapter } from './gorm/index.js';
@@ -39,6 +40,7 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   doctrine: doctrineAdapter,
   peewee: peeweeAdapter,
   drizzle: drizzleAdapter,
+  ebean: ebeanAdapter,
   ent: entAdapter,
   gorm: gormAdapter,
   hibernate: hibernateAdapter,

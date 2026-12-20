@@ -53,6 +53,10 @@
       "types": "./dist/adapters/drizzle/index.d.ts",
       "import": "./dist/adapters/drizzle/index.js"
     },
+    "./adapters/ebean": {
+      "types": "./dist/adapters/ebean/index.d.ts",
+      "import": "./dist/adapters/ebean/index.js"
+    },
     "./adapters/ent": {
       "types": "./dist/adapters/ent/index.d.ts",
       "import": "./dist/adapters/ent/index.js"
@@ -97,6 +101,10 @@
       "types": "./dist/adapters/peewee/index.d.ts",
       "import": "./dist/adapters/peewee/index.js"
     },
+    "./adapters/rbatis": {
+      "types": "./dist/adapters/rbatis/index.d.ts",
+      "import": "./dist/adapters/rbatis/index.js"
+    },
     "./adapters/sequelize": {
       "types": "./dist/adapters/sequelize/index.d.ts",
       "import": "./dist/adapters/sequelize/index.js"
@@ -112,10 +120,6 @@
     "./adapters/tortoise": {
       "types": "./dist/adapters/tortoise/index.d.ts",
       "import": "./dist/adapters/tortoise/index.js"
-    },
-    "./adapters/rbatis": {
-      "types": "./dist/adapters/rbatis/index.d.ts",
-      "import": "./dist/adapters/rbatis/index.js"
     },
     "./adapters/typeorm": {
       "types": "./dist/adapters/typeorm/index.d.ts",

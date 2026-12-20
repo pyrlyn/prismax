@@ -35,6 +35,7 @@ is `prismax`.
 - [[sqlc|sqlc adapter]]: PostgreSQL schema and Go SQL compiler configuration
 - [[tortoise|Tortoise ORM adapter]]: async SQLite models for a documented subset, diagnostics
 - [[sqlalchemy|SQLAlchemy adapter]]: generated `models.py`, type mapping, diagnostics
+- [[ebean|Ebean SQLite adapter]]: generated Java entities and SQLite CRUD
 - [[ent|Ent Go adapter]]: generated Go schemas and the supported PostgreSQL slice
 - [[rbatis|RBatis adapter]]: Rust models for SQLite
 - [[upper-db|upper/db adapter]]: Go mappings for SQLite
