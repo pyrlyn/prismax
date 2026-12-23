@@ -154,3 +154,10 @@ handles npm releases with provenance. See [publishing](docs/publishing.md) for d
   `parseSchema` uses the much smaller datamodel-only call.
 - Engine bug in the pinned build: `getDmmf` panics on a model name whose *first* character is
   non-ASCII (e.g. `Ünï`). It is reported as `ENGINE_PANIC`; `parseSchema` and `validate` are not affected.
+
+## SonarCloud
+
+The generated CI workflow has an independent SonarCloud scan for source and
+tooling, not generated ORM fixtures. The organization provides `SONAR_TOKEN`;
+fork and Dependabot PRs do not receive it. Automatic Analysis must be disabled
+for CI-based analysis. No coverage report is imported.
