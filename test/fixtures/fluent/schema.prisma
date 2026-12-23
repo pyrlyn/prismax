@@ -1,0 +1,15 @@
+datasource db {
+  provider = "sqlite"
+}
+model Note {
+  row BigInt @id @default(autoincrement()) @map("note_id")
+  text String @map("note-text")
+  details String?
+  active Boolean
+  @@map("Note-Table")
+}
+model Code {
+  key String @id @map("Key")
+  value Float?
+  @@map("Codes")
+}

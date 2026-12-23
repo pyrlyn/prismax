@@ -25,12 +25,13 @@ Node.js 20 or newer is required.
 ```sh
 prismax generate --adapter diesel --schema prisma/schema.prisma --out src/db        # schema.rs, models.rs
 prismax generate --adapter sqlalchemy --schema prisma/schema.prisma --out app/db    # models.py
+prismax generate --adapter fluent --schema schema.prisma --out Sources/App/Models
 prismax generate --adapter diesel --schema schema.prisma --provider sqlite --dry-run
 ```
 
 | Option | Meaning |
 | --- | --- |
-| `--adapter <name>` | Output target: `diesel` or `sqlalchemy`. Required |
+| `--adapter <name>` | Output target listed in [[adapters]], e.g. `fluent`. Required |
 | `--schema <file>` | Prisma schema file. Required |
 | `--out <dir>` | Output directory, created if missing. Required unless `--dry-run` is given |
 | `--provider <name>` | Overrides the datasource provider of the schema |
@@ -43,7 +44,7 @@ write failure or any adapter `error` diagnostic, and 2 for a usage error. Full d
 [[cli|CLI]].
 
 What each adapter emits, and what the consuming Rust crate or Python project needs, is described
-in [[diesel#Enabling and disabling]] and [[sqlalchemy#Enabling and disabling]].
+in [[diesel#Enabling and disabling]], [[sqlalchemy#Enabling and disabling]] and [[fluent]].
 
 ## Library
 
@@ -69,6 +70,7 @@ Entry points:
 | `prisma-x` | `parseSchema`, `validate`, `getDmmf`, `generate`, `buildIr`, the name helpers, `formatDiagnostic`, `findRelation`, `DiagnosticBag`, `SchemaError` and the AST, DMMF, IR and adapter types |
 | `prisma-x/adapters/diesel` | `dieselAdapter` |
 | `prisma-x/adapters/sqlalchemy` | `sqlalchemyAdapter` |
+| `prisma-x/adapters/fluent` | `fluentAdapter` |
 
 - Every parser function returns a `ParseResult`: check `result.ok` before reading `value` or
   `error`. See [[parser#Result and error types]].

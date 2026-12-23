@@ -7,9 +7,9 @@ tags:
 
 # Modules
 
-All source is under [src/](../src). The package has three entry points, declared in
+All source is under [src/](../src). The package has four entry points, declared in
 [package.json](../package.json): the root (`dist/index.js`), `prisma-x/adapters/diesel` and
-`prisma-x/adapters/sqlalchemy`. The `prismax` command is `dist/cli.js`.
+`prisma-x/adapters/sqlalchemy`, and `prisma-x/adapters/fluent`. The `prismax` command is `dist/cli.js`.
 
 ## Public entry point
 
@@ -65,7 +65,7 @@ Reference: [[core-ir|Core IR]].
 ## Adapters
 
 - [src/adapters/index.ts](../src/adapters/index.ts): the `adapters` registry by name
-  (`diesel`, `sqlalchemy`), used by the CLI.
+  (`diesel`, `sqlalchemy`, `fluent`), used by the CLI.
 - [src/adapters/shared.ts](../src/adapters/shared.ts): helpers used by both adapters: `claim`,
   `identifier`, `columnFields`, `docLines`, `generatedBy`.
 - [src/adapters/diesel/index.ts](../src/adapters/diesel/index.ts): `dieselAdapter`. Type mapping
@@ -75,6 +75,7 @@ Reference: [[core-ir|Core IR]].
   Type mapping per dialect is in
   [src/adapters/sqlalchemy/types.ts](../src/adapters/sqlalchemy/types.ts) (`mapScalarType`).
   Reference: [[sqlalchemy|SQLAlchemy adapter]].
+- [src/adapters/fluent/index.ts](../src/adapters/fluent/index.ts): the SQLite-only Swift model adapter. See [[fluent]].
 
 Adapters depend on the core (`adapter`, `ir`, `names`) and on `shared`. The contract and the
 steps to add one are in [[adapters]].

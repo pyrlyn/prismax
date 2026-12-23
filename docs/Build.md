@@ -36,10 +36,12 @@ pnpm test              # vitest run, test/**/*.test.ts
 pnpm test:py           # python3 -m pytest scripts/tests -q
 pnpm compile-check     # pnpm build, then scripts/compile_check_diesel.py
 pnpm check:sqlalchemy  # pnpm build, then scripts/check_sqlalchemy_models.py
+pnpm check:fluent      # compile generated Swift and run the local SQLite fixture
 ```
 
 - `pnpm compile-check` exits 0 with a message when `cargo` is not installed.
 - `pnpm check:sqlalchemy` exits 0 with a message when SQLAlchemy 2 is not installed.
+- `pnpm check:fluent` needs Swift 6.4 for the verified setup and runs separately from CI. See [[fluent#Verification]].
 - The Python tests are `unittest`-based, so `python3 -m unittest discover -s scripts/tests` runs
   them without pytest.
 

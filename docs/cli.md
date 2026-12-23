@@ -10,7 +10,7 @@ tags:
 `prismax` generates code from a Prisma schema with one of the [[adapters]].
 
 ```
-prismax generate --adapter <diesel|sqlalchemy> --schema <file> --out <dir> [options]
+prismax generate --adapter <name> --schema <file> --out <dir> [options]
 
 Options:
   --adapter <name>     output target
@@ -26,6 +26,7 @@ Examples:
 ```sh
 prismax generate --adapter diesel --schema prisma/schema.prisma --out src/db
 prismax generate --adapter sqlalchemy --schema prisma/schema.prisma --out app/db
+prismax generate --adapter fluent --schema schema.prisma --out Sources/App/Models
 prismax generate --adapter diesel --schema schema.prisma --provider sqlite --dry-run
 ```
 
