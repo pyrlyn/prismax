@@ -1,0 +1,19 @@
+datasource db {
+  provider = "sqlite"
+}
+
+model Item {
+  id      Int     @id @default(autoincrement()) @map("item_key")
+  title   String
+  note    String? @map("memo")
+  active  Boolean
+  score   Float?
+  count   BigInt?
+  payload Bytes?
+  @@map("stock_items")
+}
+
+model Tag {
+  code String @id
+  value String
+}
