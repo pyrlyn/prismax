@@ -406,3 +406,22 @@ workflow: {
 	}
 
 }
+
+// Static analysis is independent of the existing unit/integration/ORM fixture gates.
+workflow: jobs: sonarcloud: {
+    name: "SonarCloud scan"
+    "runs-on": "ubuntu-24.04"
+    "timeout-minutes": 15
+    "if": "${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]') }}"
+    steps: [
+      {uses: _actions.checkout, with: {"fetch-depth": 0, "persist-credentials": false}},
+      {
+        name: "SonarCloud scan"
+        uses: "SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079"
+        env: {
+          SONAR_TOKEN: "${{ secrets.SONAR_TOKEN }}"
+          SONAR_HOST_URL: "https://sonarcloud.io"
+        }
+      },
+    ]
+}
