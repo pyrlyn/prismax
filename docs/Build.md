@@ -61,8 +61,11 @@ Accept changed adapter snapshots with `pnpm vitest run test/adapters -u` after r
 
 ## CI and release
 
-[CI](../.github/workflows/ci.yml) runs on pull requests and main pushes on a GitHub-hosted Linux
-runner using the same pinned [mise tools](../mise.toml) as local development. It checks types, runs Vitest and the Python harness unit tests, builds the package,
+[CI](../.github/workflows/ci.yml) runs on main pushes and once per pull request, when it is opened,
+reopened or marked ready for review. Drafts and later pushes start nothing: comment `/ci` or
+`run ci` on the pull request to run it for the last commit. The drift check and the typecheck run
+first, then all test jobs, and the first failure stops the rest. The jobs run on GitHub-hosted Linux
+runners using the same pinned [mise tools](../mise.toml) as local development. It checks types, runs Vitest and the Python harness unit tests, builds the package,
 compile-checks generated Diesel fixtures, checks generated models with real SQLAlchemy, and runs
 `npm pack --dry-run --ignore-scripts` after the build. The fixture commands use local data; no live
 database, npm credentials, or publication is required. CI verifies that Cargo and SQLAlchemy

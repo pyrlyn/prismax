@@ -40,7 +40,7 @@ workflow that no longer exists in `pyrlyn/ci`. npm publishing remains in
 ### Test
 
 - `npm pack --dry-run` lists the exact files that would be published (only `dist/`,
-  `README.md` and `package.json`). CI runs it on every pull request.
+  `README.md` and `package.json`). Every CI run includes it.
 - A dry run of the whole workflow is not possible without publishing; check `npm pack` output and
   the version/tag rule instead.
 
