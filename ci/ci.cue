@@ -1,4 +1,10 @@
 // Authoritative description of the non-publishing workflow. The release workflow is separate.
+//
+// Order: the drift check and the typecheck, then every test job. A failed job stops the rest.
+// A pull request starts CI once, when it is opened or marked ready for review; drafts and later
+// pushes start nothing. Comment `/ci` or `run ci` on the pull request to run it for the last commit
+// (.github/workflows/ci-command.yml). GitHub does not count such a run on the pull request, so
+// `manual-result` copies its result to the commit.
 package ci
 
 _actions: {
@@ -6,27 +12,53 @@ _actions: {
 	mise:     "jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca"  // v5.6.0
 }
 
+// Pinned commit of pyrlyn/ci.
+_shared: "6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106"
+
+// A test job starts after the lint job and, when it fails, stops the jobs beside it. `_stop` is its last step.
+_test: {
+	needs: "lint"
+	permissions: {contents: "read", actions: "write"}
+	...
+}
+_stop: {if: "failure()", uses: "pyrlyn/ci/.github/actions/stop-run@\(_shared)"}
+
 workflow: {
 	name: "CI"
 	on: {
-		pull_request: {}
+		pull_request: types: ["opened", "reopened", "ready_for_review"]
 		push: branches: ["main"]
+		workflow_dispatch: {}
 	}
 	permissions: contents: "read"
+	// A pull request and the manual runs on its branch share a group, so a new run replaces the old one.
 	concurrency: {
-		group:                "prismax-ci-${{ github.event.pull_request.number || github.ref }}"
-		"cancel-in-progress": "${{ github.event_name == 'pull_request' }}"
+		group:                "prismax-ci-${{ github.event_name == 'push' && github.ref || github.event.pull_request.head.label || format('{0}:{1}', github.repository_owner, github.ref_name) }}"
+		"cancel-in-progress": "${{ github.event_name != 'push' }}"
 	}
-	jobs: checks: {
-		name:              "Typecheck, test, build and adapter fixtures (Linux)"
+	jobs: lint: {
+		name:              "Generated workflow and typecheck"
+		if:                "github.event_name != 'pull_request' || !github.event.pull_request.draft"
+		"runs-on":         "ubuntu-24.04"
+		"timeout-minutes": 15
+		steps: [
+			{uses: _actions.checkout, with: {"persist-credentials": false}},
+			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			{run: "mise install node pnpm cue"},
+			{name: "Check generated workflow", run: "mise run ci:check"},
+			{run: "mise exec -- pnpm install --frozen-lockfile"},
+			{run: "mise exec -- pnpm typecheck"},
+		]
+	}
+
+	jobs: checks: _test & {
+		name:              "Test, build and adapter fixtures (Linux)"
 		"runs-on":         "ubuntu-24.04"
 		"timeout-minutes": 20
 		steps: [
 			{uses: _actions.checkout, with: {"persist-credentials": false}},
 			{uses: _actions.mise, with: {version: "2026.12.1", install: true, cache: false}},
-			{name: "Check generated workflow", run: "mise run ci:check"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
-			{run: "mise exec -- pnpm typecheck"},
 			{run: "mise exec -- pnpm test"},
 			{run: "mise exec -- pnpm build"},
 			{name: "Generate ORM output through Prisma 8 contract emit", run: "mise exec -- pnpm check:prisma8"},
@@ -112,10 +144,11 @@ workflow: {
 					mise exec -- "$RUNNER_TEMP/prismax-fixtures/bin/python" scripts/check_sqlalchemy_models.py
 					"""
 			},
+			_stop,
 		]
 	}
 
-	jobs: "prisma8-postgres-e2e": {
+	jobs: "prisma8-postgres-e2e": _test & {
 		name:              "Prisma 8 ORM end-to-end (PostgreSQL)"
 		"runs-on":         "ubuntu-24.04"
 		"timeout-minutes": 12
@@ -201,9 +234,10 @@ workflow: {
 				env: PGPORT: "${{ job.services.postgres.ports[5432] }}"
 				run: "mise exec -- python3 scripts/check_prisma8_sqlc_postgres.py --port \"$PGPORT\""
 			},
+			_stop,
 		]
 	}
-	jobs: "mongoose-mongodb": {
+	jobs: "mongoose-mongodb": _test & {
 		name:              "Mongoose runtime (MongoDB)"
 		"runs-on":         "ubuntu-24.04"
 		"timeout-minutes": 10
@@ -269,9 +303,10 @@ workflow: {
 					mise exec -- "$RUNNER_TEMP/prismax-mongoengine/bin/python" scripts/check_prisma8_mongoengine.py
 					"""
 			},
+			_stop,
 		]
 	}
-	jobs: "prisma8-mysql-e2e": {
+	jobs: "prisma8-mysql-e2e": _test & {
 		name:              "Prisma 8 SQLAlchemy end-to-end (MySQL)"
 		"runs-on":         "ubuntu-24.04"
 		"timeout-minutes": 12
@@ -307,9 +342,10 @@ workflow: {
 					mise exec -- "$venv/bin/python" -m pytest -v test/prisma8-mysql-e2e/test_mysql.py
 					"""
 			},
+			_stop,
 		]
 	}
-	jobs: "doctrine-sqlite-e2e": {
+	jobs: "doctrine-sqlite-e2e": _test & {
 		name:              "Doctrine ORM end-to-end (SQLite)"
 		"runs-on":         "ubuntu-24.04"
 		"timeout-minutes": 25
@@ -336,10 +372,11 @@ workflow: {
 					mise run check:doctrine
 					"""
 			},
+			_stop,
 		]
 	}
 
-	jobs: "efcore-sqlite-e2e": {
+	jobs: "efcore-sqlite-e2e": _test & {
 		name:              "EF Core end-to-end (SQLite)"
 		"runs-on":         "ubuntu-24.04"
 		"timeout-minutes": 15
@@ -358,10 +395,11 @@ workflow: {
 					mise exec -- bash ../../../scripts/check_efcore.sh
 					"""
 			},
+			_stop,
 		]
 	}
 
-	jobs: "sqlite-net-e2e": {
+	jobs: "sqlite-net-e2e": _test & {
 		name:              "sqlite-net end-to-end (SQLite)"
 		"runs-on":         "ubuntu-24.04"
 		"timeout-minutes": 15
@@ -380,10 +418,11 @@ workflow: {
 					mise exec -- bash ../../../scripts/check_sqlite_net.sh
 					"""
 			},
+			_stop,
 		]
 	}
 
-	jobs: "fluent-sqlite-e2e": {
+	jobs: "fluent-sqlite-e2e": _test & {
 		name:              "Vapor Fluent end-to-end (SQLite)"
 		"runs-on":         "ubuntu-24.04"
 		"timeout-minutes": 25
@@ -402,7 +441,16 @@ workflow: {
 					mise exec -- bash ../../../scripts/check_fluent.sh
 					"""
 			},
+			_stop,
 		]
 	}
 
+	jobs: "manual-result": {
+		name: "manual result"
+		needs: ["lint", "checks", "prisma8-postgres-e2e", "mongoose-mongodb", "prisma8-mysql-e2e", "doctrine-sqlite-e2e", "efcore-sqlite-e2e", "sqlite-net-e2e", "fluent-sqlite-e2e"]
+		if: "always() && github.event_name == 'workflow_dispatch'"
+		permissions: statuses: "write"
+		uses: "pyrlyn/ci/.github/workflows/ci-report.yml@\(_shared)"
+		with: needs: "${{ toJSON(needs) }}"
+	}
 }

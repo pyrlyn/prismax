@@ -1,18 +1,46 @@
 # Generated from ci/ci.cue by mise run ci:gen. Do not edit by hand.
 name: CI
 "on":
-  pull_request: {}
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - ready_for_review
   push:
     branches:
       - main
+  workflow_dispatch: {}
 permissions:
   contents: read
 concurrency:
-  group: prismax-ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: prismax-ci-${{ github.event_name == 'push' && github.ref || github.event.pull_request.head.label || format('{0}:{1}', github.repository_owner, github.ref_name) }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 jobs:
+  lint:
+    name: Generated workflow and typecheck
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca
+        with:
+          version: 2026.12.1
+          install: false
+          cache: false
+      - run: mise install node pnpm cue
+      - name: Check generated workflow
+        run: mise run ci:check
+      - run: mise exec -- pnpm install --frozen-lockfile
+      - run: mise exec -- pnpm typecheck
   checks:
-    name: Typecheck, test, build and adapter fixtures (Linux)
+    name: Test, build and adapter fixtures (Linux)
+    needs: lint
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -24,10 +52,7 @@ jobs:
           version: 2026.12.1
           install: true
           cache: false
-      - name: Check generated workflow
-        run: mise run ci:check
       - run: mise exec -- pnpm install --frozen-lockfile
-      - run: mise exec -- pnpm typecheck
       - run: mise exec -- pnpm test
       - run: mise exec -- pnpm build
       - name: Generate ORM output through Prisma 8 contract emit
@@ -99,8 +124,14 @@ jobs:
         run: mise run test:searchlight
       - name: Check generated SQLAlchemy models
         run: mise exec -- "$RUNNER_TEMP/prismax-fixtures/bin/python" scripts/check_sqlalchemy_models.py
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
   prisma8-postgres-e2e:
     name: Prisma 8 ORM end-to-end (PostgreSQL)
+    needs: lint
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     services:
@@ -174,8 +205,14 @@ jobs:
         env:
           PGPORT: ${{ job.services.postgres.ports[5432] }}
         run: mise exec -- python3 scripts/check_prisma8_sqlc_postgres.py --port "$PGPORT"
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
   mongoose-mongodb:
     name: Mongoose runtime (MongoDB)
+    needs: lint
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     services:
@@ -239,8 +276,14 @@ jobs:
           mise exec python -- python3 -m venv "$RUNNER_TEMP/prismax-mongoengine"
           "$RUNNER_TEMP/prismax-mongoengine/bin/python" -m pip install --only-binary :all: --require-hashes -r test/prisma8-mongoengine-e2e/requirements.txt
           mise exec -- "$RUNNER_TEMP/prismax-mongoengine/bin/python" scripts/check_prisma8_mongoengine.py
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
   prisma8-mysql-e2e:
     name: Prisma 8 SQLAlchemy end-to-end (MySQL)
+    needs: lint
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -278,8 +321,14 @@ jobs:
           export PRISMAX_MYSQL_E2E_CA="$RUNNER_TEMP/prismax-mysql-ca.pem"
           docker exec "$container" cat /var/lib/mysql/ca.pem > "$PRISMAX_MYSQL_E2E_CA"
           mise exec -- "$venv/bin/python" -m pytest -v test/prisma8-mysql-e2e/test_mysql.py
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
   doctrine-sqlite-e2e:
     name: Doctrine ORM end-to-end (SQLite)
+    needs: lint
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -303,8 +352,14 @@ jobs:
           mise trust mise.toml
           mise install php http:composer
           mise run check:doctrine
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
   efcore-sqlite-e2e:
     name: EF Core end-to-end (SQLite)
+    needs: lint
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -325,8 +380,14 @@ jobs:
           mise trust mise.toml
           mise install dotnet
           mise exec -- bash ../../../scripts/check_efcore.sh
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
   sqlite-net-e2e:
     name: sqlite-net end-to-end (SQLite)
+    needs: lint
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -347,8 +408,14 @@ jobs:
           mise trust mise.toml
           mise install dotnet
           mise exec -- bash ../../../scripts/check_sqlite_net.sh
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
   fluent-sqlite-e2e:
     name: Vapor Fluent end-to-end (SQLite)
+    needs: lint
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -369,3 +436,23 @@ jobs:
           mise trust mise.toml
           mise install swift
           mise exec -- bash ../../../scripts/check_fluent.sh
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
+  manual-result:
+    name: manual result
+    needs:
+      - lint
+      - checks
+      - prisma8-postgres-e2e
+      - mongoose-mongodb
+      - prisma8-mysql-e2e
+      - doctrine-sqlite-e2e
+      - efcore-sqlite-e2e
+      - sqlite-net-e2e
+      - fluent-sqlite-e2e
+    if: always() && github.event_name == 'workflow_dispatch'
+    permissions:
+      statuses: write
+    uses: pyrlyn/ci/.github/workflows/ci-report.yml@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
+    with:
+      needs: ${{ toJSON(needs) }}
