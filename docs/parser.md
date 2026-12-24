@@ -114,8 +114,9 @@ Suites:
   documentation, recovered `Unsupported(...)` fields, the four relation shapes, same-named
   relations across model pairs).
 - `test/source-recovery.test.ts`: recovered models equal the engine's (see above); `@@ignore`,
-  `@ignore` and `map:` recovery; scanner edge cases (comments, strings, doc comments,
-  `Unsupported`, dotted attribute names).
+  `@ignore` and `map:` recovery; the datasource name taken from any file of a multi-file
+  schema; scanner edge cases (comments, strings, doc comments, `Unsupported`, dotted attribute
+  names).
 - `test/reference/`: cases ported from Prisma's own validation suite (see
   [[reference-tests|reference-tests.md]]).
 - `test/public-api.test.ts`: the public surface (root and adapter entry points) exports no wasm
@@ -134,7 +135,8 @@ version, run the suite and update the assertions that changed.
 - The AST holds what the datamodel holds, plus what the source scan recovers. There are no
   plain `//` comments or attribute positions. Generators and composite types are not mapped.
 - Source recovery scans each schema file independently after the engine validates the full
-  schema, so an invalid schema never reaches the scan.
+  schema, so an invalid schema never reaches the scan. Native type attributes (`@db.VarChar`)
+  are read with the name of the `datasource` block from whichever file declares it.
 - `getDmmf` panics (`ENGINE_PANIC`) on model names that start with a non-ASCII character. This
   is a bug in the pinned engine build; `parseSchema` uses `get_datamodel`, which is unaffected.
 - Errors that only `get_config` reports (after validation passed) carry no spans.

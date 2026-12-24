@@ -256,6 +256,13 @@ model Log {
     ]);
     expect(log!.indexes.map(indexShape)).toEqual([{ type: 'normal', isDefinedOnField: false, name: null, dbName: null, fields: ['userId'] }]);
   });
+
+  it('reads native types with the datasource name from any file of a multi-file schema', () => {
+    const models = 'model Item {\n  id   Int    @id\n  code String @pg.VarChar(8) @ignore\n}\n';
+    const schema = 'datasource pg {\n  provider = "postgresql"\n}\n';
+    const [item] = recoverModels([models, schema], []);
+    expect(item!.model.fields.find((f) => f.name === 'code')?.nativeType).toEqual(['VarChar', ['8']]);
+  });
 });
 
 describe('source scan', () => {
