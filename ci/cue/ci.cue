@@ -1,49 +1,53 @@
-// Authoritative description of the non-publishing workflow. The release workflow is separate.
+// Source of .github/workflows/ci.yml. The rules that every repository shares come from
+// github.com/pyrlyn/ci. After a change run `mise run ci:gen` (bash ci/cue/gen.sh).
 //
 // Order: the drift check and the typecheck, then every test job. A failed job stops the rest.
 // A pull request starts CI once, when it is opened or marked ready for review; drafts and later
 // pushes start nothing. Comment `/ci` or `run ci` on the pull request to run it for the last commit
-// (.github/workflows/ci-command.yml). GitHub does not count such a run on the pull request, so
-// `manual-result` copies its result to the commit.
+// (ci-command.cue). GitHub does not count such a run on the pull request, so `manual-result` copies
+// its result to the commit.
 package ci
 
-_actions: {
-	checkout: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" // v7.0.1
-	mise:     "jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca"  // v5.6.0
-}
+import (
+	"github.com/pyrlyn/ci/pipeline"
+	shared "github.com/pyrlyn/ci/steps"
+)
 
-// Pinned commit of pyrlyn/ci.
-_shared: "6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106"
+// The mise release that installs the tools. mise.toml needs at least this one.
+_mise: "2026.12.1"
 
-// A test job starts after the lint job and, when it fails, stops the jobs beside it. `_stop` is its last step.
+_checkout: {uses: shared.#Actions.checkout.ref, with: "persist-credentials": false}
+// mise alone: the steps that follow install the tools that the job needs.
+_installMise: {uses: shared.#Actions.mise.ref, with: {version: _mise, install: false, cache: false}}
+
+// A test job starts after the lint job and, when it fails, stops the jobs beside it. #StopRun is its last step.
 _test: {
-	needs: "lint"
-	permissions: {contents: "read", actions: "write"}
+	needs:       "lint"
+	permissions: pipeline.#StopPermissions
 	...
 }
-_stop: {if: "failure()", uses: "pyrlyn/ci/.github/actions/stop-run@\(_shared)"}
 
-workflow: {
+workflows: ci: {
 	name: "CI"
 	on: {
-		pull_request: types: ["opened", "reopened", "ready_for_review"]
-		push: branches: ["main"]
+		pull_request: types: pipeline.#PullRequestTypes
+		push: branches:      ["main"]
 		workflow_dispatch: {}
 	}
 	permissions: contents: "read"
-	// A pull request and the manual runs on its branch share a group, so a new run replaces the old one.
-	concurrency: {
-		group:                "prismax-ci-${{ github.event_name == 'push' && github.ref || github.event.pull_request.head.label || format('{0}:{1}', github.repository_owner, github.ref_name) }}"
+	concurrency: pipeline.#Concurrency & {
+		#prefix:              "prismax-ci"
+		#push:                "ref"
 		"cancel-in-progress": "${{ github.event_name != 'push' }}"
 	}
 	jobs: lint: {
 		name:              "Generated workflow and typecheck"
-		if:                "github.event_name != 'pull_request' || !github.event.pull_request.draft"
+		if:                pipeline.#NotDraft
 		"runs-on":         "ubuntu-24.04"
 		"timeout-minutes": 15
 		steps: [
-			{uses: _actions.checkout, with: {"persist-credentials": false}},
-			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			_checkout,
+			_installMise,
 			{run: "mise install node pnpm cue"},
 			{name: "Check generated workflow", run: "mise run ci:check"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
@@ -56,8 +60,8 @@ workflow: {
 		"runs-on":         "ubuntu-24.04"
 		"timeout-minutes": 20
 		steps: [
-			{uses: _actions.checkout, with: {"persist-credentials": false}},
-			{uses: _actions.mise, with: {version: "2026.12.1", install: true, cache: false}},
+			_checkout,
+			{uses: shared.#Actions.mise.ref, with: {version: _mise, install: true, cache: false}},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
 			{run: "mise exec -- pnpm test"},
 			{run: "mise exec -- pnpm build"},
@@ -103,7 +107,7 @@ workflow: {
 			},
 			{
 				name: "Run generated TypeORM entities against SQLite (Vitest)"
-				run: "mise exec -- pnpm test:typeorm-sqlite"
+				run:  "mise exec -- pnpm test:typeorm-sqlite"
 			}, {
 				name: "Run generated GORM models against SQLite (Go)"
 				run: """
@@ -116,7 +120,7 @@ workflow: {
 			{name: "Run generated upper/db models against SQLite", run: "mise exec -- python3 scripts/check_upper_db_sqlite.py"},
 			{
 				name: "Run generated Bun Go models against SQLite"
-				run: "mise exec -- python3 scripts/check_bun_sqlite.py"
+				run:  "mise exec -- python3 scripts/check_bun_sqlite.py"
 			},
 			{
 				name: "Run generated Sequelize models against native SQLite (Vitest)"
@@ -136,7 +140,7 @@ workflow: {
 			},
 			{
 				name: "Run generated SearchLight models against SQLite (Julia Test)"
-				run: "mise run test:searchlight"
+				run:  "mise run test:searchlight"
 			},
 			{
 				name: "Check generated SQLAlchemy models"
@@ -144,7 +148,7 @@ workflow: {
 					mise exec -- "$RUNNER_TEMP/prismax-fixtures/bin/python" scripts/check_sqlalchemy_models.py
 					"""
 			},
-			_stop,
+			pipeline.#StopRun,
 		]
 	}
 
@@ -164,8 +168,8 @@ workflow: {
 			options: "--health-cmd \"pg_isready -h 127.0.0.1 -U prismax_e2e -d prismax_e2e\" --health-interval 5s --health-timeout 3s --health-retries 12"
 		}
 		steps: [
-			{uses: _actions.checkout, with: {"persist-credentials": false}},
-			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			_checkout,
+			_installMise,
 			{run: "mise install node pnpm python rust go java gradle sqlc"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
 			{run: "mise exec -- pnpm build"},
@@ -202,7 +206,7 @@ workflow: {
 			},
 			{
 				name: "Run generated Hibernate entities against H2 (legacy schema)"
-				run: "mise exec -- bash scripts/check_hibernate.sh"
+				run:  "mise exec -- bash scripts/check_hibernate.sh"
 			},
 			{
 				name: "Run generated Hibernate entities against PostgreSQL (JUnit)"
@@ -210,7 +214,7 @@ workflow: {
 				run: "mise exec -- bash scripts/check_hibernate.sh --prisma8"
 			},
 			{
-				name: "Run legacy jOOQ codegen and typed PostgreSQL CRUD (JUnit)"
+				name:                "Run legacy jOOQ codegen and typed PostgreSQL CRUD (JUnit)"
 				"working-directory": "test/fixtures/jooq"
 				env: PRISMAX_JOOQ_POSTGRES_PORT: "${{ job.services.postgres.ports[5432] }}"
 				run: """
@@ -222,7 +226,7 @@ workflow: {
 			},
 			{
 				name: "Run generated MyBatis-Plus mappers against H2 (legacy schema)"
-				run: "mise exec -- bash scripts/check_mybatis_plus.sh"
+				run:  "mise exec -- bash scripts/check_mybatis_plus.sh"
 			},
 			{
 				name: "Run generated MyBatis-Plus mappers against PostgreSQL (JUnit)"
@@ -234,7 +238,7 @@ workflow: {
 				env: PGPORT: "${{ job.services.postgres.ports[5432] }}"
 				run: "mise exec -- python3 scripts/check_prisma8_sqlc_postgres.py --port \"$PGPORT\""
 			},
-			_stop,
+			pipeline.#StopRun,
 		]
 	}
 	jobs: "mongoose-mongodb": _test & {
@@ -251,8 +255,8 @@ workflow: {
 			options: "--health-cmd \"mongosh --quiet --norc --host 127.0.0.1 --username prismax_e2e --password prismax_e2e --authenticationDatabase admin --eval 'quit(db.adminCommand({ping:1}).ok ? 0 : 2)'\" --health-interval 5s --health-timeout 5s --health-retries 24"
 		}
 		steps: [
-			{uses: _actions.checkout, with: {"persist-credentials": false}},
-			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			_checkout,
+			_installMise,
 			{run: "mise install node pnpm python"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
 			{run: "mise exec -- pnpm build"},
@@ -273,7 +277,7 @@ workflow: {
 					"""
 			},
 			{
-				name: "Run generated Mongoid against authenticated MongoDB"
+				name:                "Run generated Mongoid against authenticated MongoDB"
 				"working-directory": "test/fixtures/mongoid"
 				env: PRISMAX_MONGODB_PORT: "${{ job.services.mongo.ports[27017] }}"
 				run: """
@@ -303,7 +307,7 @@ workflow: {
 					mise exec -- "$RUNNER_TEMP/prismax-mongoengine/bin/python" scripts/check_prisma8_mongoengine.py
 					"""
 			},
-			_stop,
+			pipeline.#StopRun,
 		]
 	}
 	jobs: "prisma8-mysql-e2e": _test & {
@@ -311,8 +315,8 @@ workflow: {
 		"runs-on":         "ubuntu-24.04"
 		"timeout-minutes": 12
 		steps: [
-			{uses: _actions.checkout, with: {"persist-credentials": false}},
-			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			_checkout,
+			_installMise,
 			{run: "mise install node pnpm python"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
 			{run: "mise exec -- pnpm build"},
@@ -342,7 +346,7 @@ workflow: {
 					mise exec -- "$venv/bin/python" -m pytest -v test/prisma8-mysql-e2e/test_mysql.py
 					"""
 			},
-			_stop,
+			pipeline.#StopRun,
 		]
 	}
 	jobs: "doctrine-sqlite-e2e": _test & {
@@ -350,8 +354,8 @@ workflow: {
 		"runs-on":         "ubuntu-24.04"
 		"timeout-minutes": 25
 		steps: [
-			{uses: _actions.checkout, with: {"persist-credentials": false}},
-			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			_checkout,
+			_installMise,
 			{run: "mise install node pnpm"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
 			{
@@ -364,7 +368,7 @@ workflow: {
 					"""
 			},
 			{
-				name: "Run generated Doctrine against PDO SQLite (legacy and Prisma 8 PHPUnit)"
+				name:                "Run generated Doctrine against PDO SQLite (legacy and Prisma 8 PHPUnit)"
 				"working-directory": "test/fixtures/doctrine"
 				run: """
 					mise trust mise.toml
@@ -372,7 +376,7 @@ workflow: {
 					mise run check:doctrine
 					"""
 			},
-			_stop,
+			pipeline.#StopRun,
 		]
 	}
 
@@ -381,13 +385,13 @@ workflow: {
 		"runs-on":         "ubuntu-24.04"
 		"timeout-minutes": 15
 		steps: [
-			{uses: _actions.checkout, with: {"persist-credentials": false}},
-			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			_checkout,
+			_installMise,
 			{run: "mise install node pnpm"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
 			{run: "mise exec -- pnpm build"},
 			{
-				name: "Run generated EF Core SQLite CRUD"
+				name:                "Run generated EF Core SQLite CRUD"
 				"working-directory": "test/fixtures/efcore"
 				run: """
 					mise trust mise.toml
@@ -395,7 +399,7 @@ workflow: {
 					mise exec -- bash ../../../scripts/check_efcore.sh
 					"""
 			},
-			_stop,
+			pipeline.#StopRun,
 		]
 	}
 
@@ -404,13 +408,13 @@ workflow: {
 		"runs-on":         "ubuntu-24.04"
 		"timeout-minutes": 15
 		steps: [
-			{uses: _actions.checkout, with: {"persist-credentials": false}},
-			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			_checkout,
+			_installMise,
 			{run: "mise install node pnpm"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
 			{run: "mise exec -- pnpm build"},
 			{
-				name: "Run generated sqlite-net SQLite CRUD"
+				name:                "Run generated sqlite-net SQLite CRUD"
 				"working-directory": "test/fixtures/sqlite-net"
 				run: """
 					mise trust mise.toml
@@ -418,7 +422,7 @@ workflow: {
 					mise exec -- bash ../../../scripts/check_sqlite_net.sh
 					"""
 			},
-			_stop,
+			pipeline.#StopRun,
 		]
 	}
 
@@ -427,13 +431,13 @@ workflow: {
 		"runs-on":         "ubuntu-24.04"
 		"timeout-minutes": 25
 		steps: [
-			{uses: _actions.checkout, with: {"persist-credentials": false}},
-			{uses: _actions.mise, with: {version: "2026.12.1", install: false, cache: false}},
+			_checkout,
+			_installMise,
 			{run: "mise install node pnpm"},
 			{run: "mise exec -- pnpm install --frozen-lockfile"},
 			{run: "mise exec -- pnpm build"},
 			{
-				name: "Run generated Fluent models against SQLite"
+				name:                "Run generated Fluent models against SQLite"
 				"working-directory": "test/fixtures/fluent"
 				run: """
 					mise trust mise.toml
@@ -441,16 +445,11 @@ workflow: {
 					mise exec -- bash ../../../scripts/check_fluent.sh
 					"""
 			},
-			_stop,
+			pipeline.#StopRun,
 		]
 	}
 
-	jobs: "manual-result": {
-		name: "manual result"
+	jobs: "manual-result": pipeline.#ManualResult & {
 		needs: ["lint", "checks", "prisma8-postgres-e2e", "mongoose-mongodb", "prisma8-mysql-e2e", "doctrine-sqlite-e2e", "efcore-sqlite-e2e", "sqlite-net-e2e", "fluent-sqlite-e2e"]
-		if: "always() && github.event_name == 'workflow_dispatch'"
-		permissions: statuses: "write"
-		uses: "pyrlyn/ci/.github/workflows/ci-report.yml@\(_shared)"
-		with: needs: "${{ toJSON(needs) }}"
 	}
 }

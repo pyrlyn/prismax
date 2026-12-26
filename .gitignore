@@ -6,3 +6,4 @@ __pycache__/
 .obsidian/workspace*.json
 .obsidian/cache
 test/.sequelize-*/
+ci/cue/.deps/

@@ -71,8 +71,9 @@ compile-checks generated Diesel fixtures, checks generated models with real SQLA
 database, npm credentials, or publication is required. CI verifies that Cargo and SQLAlchemy
 are installed because the standalone fixture scripts intentionally skip when a prerequisite is missing.
 
-Edit the authoritative [CUE source](../ci/ci.cue), then run `mise run ci:gen` and commit the
-updated YAML. `mise run ci:check` verifies the YAML has no drift; CI runs this check too.
+Edit the authoritative [CUE source](../ci/cue), then run `mise run ci:gen` and commit the
+updated YAML. `mise run ci:check` verifies the YAML has no drift; CI runs this check too. The shared
+rules come from [pyrlyn/ci](https://github.com/pyrlyn/ci); `bash ci/cue/gen.sh update` takes the newest.
 
 [Publishing](../.github/workflows/publish.yml) is separate: only a published GitHub release or
 manual dispatch with an existing tag can publish to npm. See [[publishing|CI and npm publishing]].
