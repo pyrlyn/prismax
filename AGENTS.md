@@ -35,3 +35,14 @@ notes live in `docs/` and start from `docs/Home.md`.
 - Any pull request that changes code must also update the corresponding Obsidian Vault
   documentation in `docs/` in the same pull request. If no note covers the changed code,
   add one and link it from `docs/Home.md` or a related note.
+
+## CI workflows
+
+`.github/workflows/*.yml` are generated from the CUE package in `ci/cue`, which takes the shared
+rules from [pyrlyn/ci](https://github.com/pyrlyn/ci). Edit the CUE, never the YAML:
+
+```bash
+bash ci/cue/gen.sh         # write the workflows
+bash ci/cue/gen.sh check   # fail when they differ
+bash ci/cue/gen.sh update  # take the newest pyrlyn/ci, then write them
+```

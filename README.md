@@ -117,7 +117,7 @@ pnpm check:sqlalchemy  # optional: import, configure and create the generated SQ
 ## CI and publishing
 
 The verification workflow in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) is
-generated from [`ci/ci.cue`](ci/ci.cue). The separate [publishing workflow](.github/workflows/publish.yml)
+generated from [`ci/cue`](ci/cue), with the shared rules of [pyrlyn/ci](https://github.com/pyrlyn/ci). The separate [publishing workflow](.github/workflows/publish.yml)
 handles npm releases with provenance. See [publishing](docs/publishing.md) for details.
 
 ## Roadmap
