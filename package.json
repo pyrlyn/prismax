@@ -200,7 +200,7 @@
     "@types/pg": "8.23.1",
     "sql.js": "1.17.0",
     "typeorm": "1.1.4",
-    "@mikro-orm/core": "7.2.14",
+    "@mikro-orm/core": "7.2.16",
     "@mikro-orm/sqlite": "7.2.14",
     "sequelize": "6.37.8",
     "sqlite3": "6.0.1"

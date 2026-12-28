@@ -19,11 +19,11 @@ importers:
         version: 8.0.1
     devDependencies:
       '@mikro-orm/core':
-        specifier: 7.2.14
-        version: 7.2.14
+        specifier: 7.2.16
+        version: 7.2.16
       '@mikro-orm/sqlite':
         specifier: 7.2.14
-        version: 7.2.14(@mikro-orm/core@7.2.14)
+        version: 7.2.14(@mikro-orm/core@7.2.16)
       '@prisma/orm-family-mongo':
         specifier: 8.0.0-rc.29
         version: 8.0.0-rc.29(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(typescript@7.1.2)
@@ -389,8 +389,8 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
-  '@mikro-orm/core@7.2.14':
-    resolution: {integrity: sha512-fompiJbQlBhK0LjLUqJi1ebQu8FoG4OMK7McwWgEhtLL0k3S0tdZqAyvvDLd+OvB4izFyPUCday3eLIz6ExXFw==}
+  '@mikro-orm/core@7.2.16':
+    resolution: {integrity: sha512-l+Ts8DrJGc4tVC3dFJsAvvTI8VfaHQkRya8V/C2Brz3p9Hzh6KVBqMVHyu5nXSzXVQEHieS72v1USzjs6ncNag==}
     engines: {node: '>= 22.17.0'}
     peerDependencies:
       dataloader: 2.2.3
@@ -550,6 +550,7 @@ packages:
 
   '@prisma/orm-postgres@8.0.0-rc.29':
     resolution: {integrity: sha512-+vry6OG6iWf9h7aJtkFwB51H0C4x98doV7XkZPfItPSMnEjN8lnsHve4sXL/xWDXjndETNgjAFf8Q9Vo1DhwjQ==}
+    deprecated: 'Prisma 8.0 is released, and this release candidate is no longer maintained. The release notes say what to write in package.json: https://github.com/prisma/orm/releases/tag/v8.0.1'
     peerDependencies:
       '@prisma/orm-family-sql': 8.0.0-rc.29
       '@prisma/orm-framework': 8.0.0-rc.29
@@ -591,6 +592,7 @@ packages:
 
   '@prisma/orm-target-mysql@8.0.0-rc.29':
     resolution: {integrity: sha512-h5CbR5XP3CqMJW7xMrWFfUtnTBpfBYRXeZ+vEsEbTbzT6hmwVNK2J2W50RHDYZ3D3uE9kWxBo8gQZ3tom2hSGA==}
+    deprecated: 'Prisma 8.0 is released, and this release candidate is no longer maintained. The release notes say what to write in package.json: https://github.com/prisma/orm/releases/tag/v8.0.1'
     peerDependencies:
       '@prisma/orm-family-sql': 8.0.0-rc.29
       '@prisma/orm-framework': 8.0.0-rc.29
@@ -603,6 +605,7 @@ packages:
 
   '@prisma/orm-target-postgres@8.0.0-rc.29':
     resolution: {integrity: sha512-VN1FC5SnvG3Qp0FQr1rbPutRHV8IbLi9u4VkoilgvovnCzCtc+TA8Kgv95dqY6QQYzCnjeMYcTyVt1suC68E9A==}
+    deprecated: 'Prisma 8.0 is released, and this release candidate is no longer maintained. The release notes say what to write in package.json: https://github.com/prisma/orm/releases/tag/v8.0.1'
     peerDependencies:
       '@prisma/orm-family-sql': 8.0.0-rc.29
       '@prisma/orm-framework': 8.0.0-rc.29
@@ -617,6 +620,7 @@ packages:
 
   '@prisma/orm-target-sqlite@8.0.0-rc.29':
     resolution: {integrity: sha512-Li3D5Xwh0xZYwlbjqtjSCBNDMUGqH42R13O/GWuOa53+WLB8j/9bcQc3dtSlm3VVy9sAbEpfp56a2tRPxNmjrQ==}
+    deprecated: 'Prisma 8.0 is released, and this release candidate is no longer maintained. The release notes say what to write in package.json: https://github.com/prisma/orm/releases/tag/v8.0.1'
     peerDependencies:
       '@prisma/orm-family-sql': 8.0.0-rc.29
       '@prisma/orm-framework': 8.0.0-rc.29
@@ -3316,17 +3320,17 @@ snapshots:
       - encoding
       - supports-color
 
-  '@mikro-orm/core@7.2.14': {}
+  '@mikro-orm/core@7.2.16': {}
 
-  '@mikro-orm/sql@7.2.14(@mikro-orm/core@7.2.14)':
+  '@mikro-orm/sql@7.2.14(@mikro-orm/core@7.2.16)':
     dependencies:
-      '@mikro-orm/core': 7.2.14
+      '@mikro-orm/core': 7.2.16
       kysely: 0.29.9
 
-  '@mikro-orm/sqlite@7.2.14(@mikro-orm/core@7.2.14)':
+  '@mikro-orm/sqlite@7.2.14(@mikro-orm/core@7.2.16)':
     dependencies:
-      '@mikro-orm/core': 7.2.14
-      '@mikro-orm/sql': 7.2.14(@mikro-orm/core@7.2.14)
+      '@mikro-orm/core': 7.2.16
+      '@mikro-orm/sql': 7.2.14(@mikro-orm/core@7.2.16)
       better-sqlite3: 13.2.0
       kysely: 0.29.9
 
