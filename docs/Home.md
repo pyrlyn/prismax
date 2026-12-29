@@ -70,6 +70,7 @@ is `prismax`.
 - [[mongodb-cli-e2e|MongoDB contract and CLI tests]]: fixture generation and live Mongoose CRUD
 - [[reference-tests|Reference tests]]: cases ported from Prisma's validation suite
 - [[publishing|CI and npm publishing]]: the npm release workflow
+- [[Releasing]]: preparing and publishing a release through a release pull request
 
 ## Repository files
 
