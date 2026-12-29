@@ -185,7 +185,7 @@
     "typescript": "7.1.2",
     "vitest": "5.1.2",
     "prisma": "8.0.0-rc.45",
-    "@prisma/orm-postgres": "8.0.0-rc.29",
+    "@prisma/orm-postgres": "8.0.0-rc.9-dev.13",
     "@prisma/orm-sqlite": "8.0.0-rc.29",
     "@prisma/orm-mysql": "8.0.0-rc.25-dev.29",
     "@prisma/orm-family-mongo": "8.0.0-rc.9-dev.13",
