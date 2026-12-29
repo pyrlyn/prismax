@@ -35,13 +35,13 @@ importers:
         version: 8.0.0-rc.9-dev.13(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(magicast@0.5.5)(mongodb@7.10.1)(typanion@3.14.0)(typescript@7.1.2)(vite@7.3.7(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@prisma/orm-mysql':
         specifier: 8.0.0-rc.25-dev.29
-        version: 8.0.0-rc.25-dev.29(e6a1f3b6bfb77cfeba8c6a77585ccc27)
+        version: 8.0.0-rc.25-dev.29(93f1a8ed4e4daff31057111fd9347a89)
       '@prisma/orm-postgres':
         specifier: 8.0.0-rc.9-dev.13
         version: 8.0.0-rc.9-dev.13(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(magicast@0.5.5)(typanion@3.14.0)(typescript@7.1.2)(vite@7.3.7(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@prisma/orm-sqlite':
-        specifier: 8.0.0-rc.29
-        version: 8.0.0-rc.29(d264159da0b1668826482302769e118d)
+        specifier: 8.0.0-rc.9-dev.13
+        version: 8.0.0-rc.9-dev.13(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(magicast@0.5.5)(typanion@3.14.0)(typescript@7.1.2)(vite@7.3.7(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@prisma/orm-target-mongo':
         specifier: 8.0.0-rc.29
         version: 8.0.0-rc.29(@prisma/orm-family-mongo@8.0.0-rc.9-dev.13(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(magicast@0.5.5)(typanion@3.14.0)(typescript@7.1.2)(vite@7.3.7(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(mongodb@7.10.1)(temporal-polyfill@1.0.8)(typescript@7.1.2)
@@ -502,6 +502,17 @@ packages:
       typescript:
         optional: true
 
+  '@prisma/orm-family-sql@8.0.0-rc.25-dev.29':
+    resolution: {integrity: sha512-NqOtRzso+VgRGOxV3XhkEjkHvn/CBaUwUmdZIl98B4xMMTEmjv9sKml6YXj/X3+3pcd950IHCybbg5WknTcUng==}
+    deprecated: 'Prisma 8.0 is released, and this release candidate is no longer maintained. The release notes say what to write in package.json: https://github.com/prisma/orm/releases/tag/v8.0.1'
+    peerDependencies:
+      '@prisma/orm-framework': 8.0.0-rc.25-dev.29
+      '@prisma/orm-toolchain': 8.0.0-rc.25-dev.29
+      typescript: '>=5.9'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
   '@prisma/orm-family-sql@8.0.0-rc.29':
     resolution: {integrity: sha512-N5X8FO8kjV6Vjf8D+xgV/9pSIa4LnElIxDZBrPJsjHL6lvl4uXyVJaXE67JZULJhq/JkB80sPS2EiXz34r8A6w==}
     deprecated: 'Prisma 8.0 is released, and this release candidate is no longer maintained. The release notes say what to write in package.json: https://github.com/prisma/orm/releases/tag/v8.0.1'
@@ -588,15 +599,10 @@ packages:
       typescript:
         optional: true
 
-  '@prisma/orm-sqlite@8.0.0-rc.29':
-    resolution: {integrity: sha512-QjAVxAFyBSvL3F/Q9dVy9Xz8GLXU+bXqg2G2U4vz8upYQZ6hlw0hXpmJ+shDsM8l0iA2Lm9SAYTEwlZJc3m8/Q==}
+  '@prisma/orm-sqlite@8.0.0-rc.9-dev.13':
+    resolution: {integrity: sha512-gncYE2vlDQbJsIrcjTTS/Z6vaka/Hn1QCQHBB21We3i3N1sKnQ45Vm9BhtxTVesqYxG37sw26xQoRdiUSzX57A==}
     deprecated: 'Prisma 8.0 is released, and this release candidate is no longer maintained. The release notes say what to write in package.json: https://github.com/prisma/orm/releases/tag/v8.0.1'
     peerDependencies:
-      '@prisma/orm-family-sql': 8.0.0-rc.29
-      '@prisma/orm-framework': 8.0.0-rc.29
-      '@prisma/orm-target-sqlite': 8.0.0-rc.29
-      '@prisma/orm-toolchain': 8.0.0-rc.29
-      temporal-polyfill: ^1.0.8
       typescript: '>=5.9'
     peerDependenciesMeta:
       typescript:
@@ -663,14 +669,10 @@ packages:
       typescript:
         optional: true
 
-  '@prisma/orm-target-sqlite@8.0.0-rc.29':
-    resolution: {integrity: sha512-Li3D5Xwh0xZYwlbjqtjSCBNDMUGqH42R13O/GWuOa53+WLB8j/9bcQc3dtSlm3VVy9sAbEpfp56a2tRPxNmjrQ==}
+  '@prisma/orm-target-sqlite@8.0.0-rc.9-dev.13':
+    resolution: {integrity: sha512-tmgQ4P4ABQVkOsdZGu/zFY9Q3moUY++A7yyG3NWN4fN6Hka5tmzAiQOw011rY9oxx8xcJ1nC/fNVK+JFrWVGdg==}
     deprecated: 'Prisma 8.0 is released, and this release candidate is no longer maintained. The release notes say what to write in package.json: https://github.com/prisma/orm/releases/tag/v8.0.1'
     peerDependencies:
-      '@prisma/orm-family-sql': 8.0.0-rc.29
-      '@prisma/orm-framework': 8.0.0-rc.29
-      '@prisma/orm-toolchain': 8.0.0-rc.29
-      temporal-polyfill: ^1.0.8
       typescript: '>=5.9'
     peerDependenciesMeta:
       typescript:
@@ -3636,6 +3638,19 @@ snapshots:
       - typanion
       - vite
 
+  '@prisma/orm-family-sql@8.0.0-rc.25-dev.29(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(typescript@7.1.2)':
+    dependencies:
+      '@prisma/orm-framework': 8.0.0-rc.9-dev.13(typescript@7.1.2)
+      '@prisma/orm-toolchain': 8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2)
+      '@standard-schema/spec': 1.1.0
+      arktype: 2.2.10
+      pathe: 2.0.3
+      pluralize: 8.0.0
+      tinyglobby: 0.2.17
+      ts-toolbelt: 9.6.0
+    optionalDependencies:
+      typescript: 7.1.2
+
   '@prisma/orm-family-sql@8.0.0-rc.29(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(typescript@7.1.2)':
     dependencies:
       '@prisma/orm-framework': 8.0.0-rc.29(typescript@7.1.2)
@@ -3710,11 +3725,11 @@ snapshots:
       - typanion
       - vite
 
-  '@prisma/orm-mysql@8.0.0-rc.25-dev.29(e6a1f3b6bfb77cfeba8c6a77585ccc27)':
+  '@prisma/orm-mysql@8.0.0-rc.25-dev.29(93f1a8ed4e4daff31057111fd9347a89)':
     dependencies:
-      '@prisma/orm-family-sql': 8.0.0-rc.29(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(typescript@7.1.2)
+      '@prisma/orm-family-sql': 8.0.0-rc.25-dev.29(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(typescript@7.1.2)
       '@prisma/orm-framework': 8.0.0-rc.9-dev.13(typescript@7.1.2)
-      '@prisma/orm-target-mysql': 8.0.0-rc.25-dev.29(@prisma/orm-family-sql@8.0.0-rc.29(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(typescript@7.1.2))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(temporal-polyfill@1.0.8)(typescript@7.1.2)
+      '@prisma/orm-target-mysql': 8.0.0-rc.25-dev.29(@prisma/orm-family-sql@8.0.0-rc.25-dev.29(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(typescript@7.1.2))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(temporal-polyfill@1.0.8)(typescript@7.1.2)
       '@prisma/orm-toolchain': 8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2)
       arktype: 2.2.10
       pathe: 2.0.3
@@ -3761,19 +3776,20 @@ snapshots:
       - typanion
       - vite
 
-  '@prisma/orm-sqlite@8.0.0-rc.29(d264159da0b1668826482302769e118d)':
+  '@prisma/orm-sqlite@8.0.0-rc.9-dev.13(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(magicast@0.5.5)(typanion@3.14.0)(typescript@7.1.2)(vite@7.3.7(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
-      '@prisma/orm-family-sql': 8.0.0-rc.29(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(typescript@7.1.2)
+      '@prisma/orm-family-sql': 8.0.0-rc.9-dev.13(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(magicast@0.5.5)(typanion@3.14.0)(typescript@7.1.2)(vite@7.3.7(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@prisma/orm-framework': 8.0.0-rc.9-dev.13(typescript@7.1.2)
-      '@prisma/orm-target-sqlite': 8.0.0-rc.29(@prisma/orm-family-sql@8.0.0-rc.29(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(typescript@7.1.2))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(temporal-polyfill@1.0.8)(typescript@7.1.2)
-      '@prisma/orm-toolchain': 8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2)
-      arktype: 2.2.10
+      '@prisma/orm-target-sqlite': 8.0.0-rc.9-dev.13(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(magicast@0.5.5)(typanion@3.14.0)(typescript@7.1.2)(vite@7.3.7(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      '@prisma/orm-toolchain': 8.0.0-rc.9-dev.13(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(magicast@0.5.5)(typanion@3.14.0)(typescript@7.1.2)(vite@7.3.7(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       pathe: 2.0.3
-      temporal-polyfill: 1.0.8
-      temporal-spec: 1.0.1
-      tinyglobby: 0.2.17
     optionalDependencies:
       typescript: 7.1.2
+    transitivePeerDependencies:
+      - '@prisma/cli-engine'
+      - magicast
+      - typanion
+      - vite
 
   '@prisma/orm-target-mongo@8.0.0-rc.29(@prisma/orm-family-mongo@8.0.0-rc.9-dev.13(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(magicast@0.5.5)(typanion@3.14.0)(typescript@7.1.2)(vite@7.3.7(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(mongodb@7.10.1)(temporal-polyfill@1.0.8)(typescript@7.1.2)':
     dependencies:
@@ -3811,9 +3827,9 @@ snapshots:
       - typanion
       - vite
 
-  '@prisma/orm-target-mysql@8.0.0-rc.25-dev.29(@prisma/orm-family-sql@8.0.0-rc.29(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(typescript@7.1.2))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(temporal-polyfill@1.0.8)(typescript@7.1.2)':
+  '@prisma/orm-target-mysql@8.0.0-rc.25-dev.29(@prisma/orm-family-sql@8.0.0-rc.25-dev.29(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(typescript@7.1.2))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(temporal-polyfill@1.0.8)(typescript@7.1.2)':
     dependencies:
-      '@prisma/orm-family-sql': 8.0.0-rc.29(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(typescript@7.1.2)
+      '@prisma/orm-family-sql': 8.0.0-rc.25-dev.29(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(typescript@7.1.2)
       '@prisma/orm-framework': 8.0.0-rc.9-dev.13(typescript@7.1.2)
       '@prisma/orm-toolchain': 8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2)
       '@standard-schema/spec': 1.1.0
@@ -3864,18 +3880,21 @@ snapshots:
       - typanion
       - vite
 
-  '@prisma/orm-target-sqlite@8.0.0-rc.29(@prisma/orm-family-sql@8.0.0-rc.29(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(typescript@7.1.2))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(temporal-polyfill@1.0.8)(typescript@7.1.2)':
+  '@prisma/orm-target-sqlite@8.0.0-rc.9-dev.13(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(magicast@0.5.5)(typanion@3.14.0)(typescript@7.1.2)(vite@7.3.7(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
-      '@prisma/orm-family-sql': 8.0.0-rc.29(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(typescript@7.1.2)
+      '@prisma/orm-family-sql': 8.0.0-rc.9-dev.13(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(magicast@0.5.5)(typanion@3.14.0)(typescript@7.1.2)(vite@7.3.7(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@prisma/orm-framework': 8.0.0-rc.9-dev.13(typescript@7.1.2)
-      '@prisma/orm-toolchain': 8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.9-dev.13(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2)
+      '@prisma/orm-toolchain': 8.0.0-rc.9-dev.13(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(magicast@0.5.5)(typanion@3.14.0)(typescript@7.1.2)(vite@7.3.7(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@standard-schema/spec': 1.1.0
       arktype: 2.2.10
       pathe: 2.0.3
-      temporal-polyfill: 1.0.8
-      temporal-spec: 1.0.1
     optionalDependencies:
       typescript: 7.1.2
+    transitivePeerDependencies:
+      - '@prisma/cli-engine'
+      - magicast
+      - typanion
+      - vite
 
   '@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2)':
     dependencies:
