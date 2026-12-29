@@ -1,17 +1,25 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "local>pyrlyn/.github:renovate-config"
+    "local>pyrlyn/.github:renovate-config",
+    "local>pyrlyn/ci:renovate-cue"
   ],
   "packageRules": [
     {
-      "description": "Prisma refuses to run next to another version of its ORM packages, so they move together",
-      "groupName": "prisma 8",
-      "matchPackageNames": ["prisma", "@prisma/orm-*"]
+      "description": "Update prisma and every @prisma/* package in one pull request, so the CLI and the ORM packages never resolve different copies",
+      "groupName": "prisma",
+      "groupSlug": "prisma",
+      "matchPackageNames": [
+        "prisma",
+        "@prisma/**"
+      ]
     },
     {
-      "description": "Semver sorts 8.0.0-rc.9-dev.13 above 8.0.0-rc.29, so a dev build looks like an update but is a downgrade",
-      "matchPackageNames": ["prisma", "@prisma/orm-*"],
+      "description": "Semver sorts 8.0.0-rc.9-dev.13 above 8.0.0-rc.29, so old dev builds look like updates; only take release candidates, early-access and stable builds",
+      "matchPackageNames": [
+        "prisma",
+        "@prisma/**"
+      ],
       "allowedVersions": "!/-dev\\./"
     }
   ]
