@@ -56,6 +56,10 @@ workflows: "prepare-release": {
 				RELEASE_NOTES_FILE: "${{ runner.temp }}/release-notes.md"
 			}
 			run: """
+				if [ "$DRY_RUN" != "true" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+				  echo "::error::run Prepare release on main"
+				  exit 1
+				fi
 				if [ "$DRY_RUN" = "true" ]; then
 				  mise exec -- node scripts/release/prepare-release.mjs "$BUMP" --dry-run
 				else
@@ -108,8 +112,9 @@ workflows: release: {
 		branches: ["main"]
 	}
 	permissions: contents: "read"
+	// Keep closing unrelated pull requests from cancelling a pending release run.
 	concurrency: {
-		group:                "release"
+		group:                "${{ (github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'release/')) && 'release' || format('release-skipped-{0}', github.run_id) }}"
 		"cancel-in-progress": false
 	}
 	jobs: release: {
@@ -141,16 +146,17 @@ workflows: release: {
 			name: "Check what is left to release"
 			id:   "plan"
 			env: RELEASE_NOTES_FILE: "${{ runner.temp }}/release-notes.md"
-			run:  "mise exec -- node scripts/release/release-plan.mjs"
+			run:  "mise exec -- node scripts/release/release-plan.mjs --verify-event"
 		}, {
 			name: "Create the tag and the GitHub Release"
 			if:   "steps.plan.outputs.create_release == 'true'"
 			env: {
 				GH_TOKEN:           "${{ github.token }}"
 				TAG:                "${{ steps.plan.outputs.tag }}"
+				TARGET:             "${{ github.event.pull_request.merge_commit_sha }}"
 				RELEASE_NOTES_FILE: "${{ runner.temp }}/release-notes.md"
 			}
-			run: "gh release create \"$TAG\" --target \"$GITHUB_SHA\" --title \"$TAG\" --notes-file \"$RELEASE_NOTES_FILE\""
+			run: "gh release create \"$TAG\" --target \"$TARGET\" --title \"$TAG\" --notes-file \"$RELEASE_NOTES_FILE\""
 		}, {
 			name: "Publish to npm"
 			if:  "steps.plan.outputs.publish == 'true'"

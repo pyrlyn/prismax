@@ -22,7 +22,7 @@ A release takes two steps, and both go through a pull request.
      version, and adds a `CHANGELOG.md` section with the commits since the last `v*` tag.
    - The workflow pushes branch `release/vX.Y.Z`, opens a pull request titled
      `chore(release): vX.Y.Z` into `main`, and turns on squash auto-merge for it.
-   - It never pushes to `main`.
+   - It never pushes to `main`. A run with `dry_run` off must be started on `main`.
 2. **Release** (`.github/workflows/release.yml`).
    - Trigger: `pull_request` with `types: [closed]` and `branches: [main]`.
    - The job runs only when
@@ -30,6 +30,11 @@ A release takes two steps, and both go through a pull request.
      A pull request that was closed without merging, a merged pull request from any other branch,
      and every push to `main` do nothing.
    - It checks out the merge commit, then runs typecheck, tests and build.
+   - Before creating anything, `scripts/release/release-plan.mjs --verify-event` checks that the
+     pull request was merged into `main` from `release/vX.Y.Z` in this repository and that the
+     branch matches the version in `package.json`. The tag points to that merge commit.
+   - Closing an unrelated pull request uses a separate concurrency group, so it cannot cancel a
+     pending release.
    - `scripts/release/release-plan.mjs` reads the version from `package.json` and checks whether
      tag `vX.Y.Z` exists and whether `prisma-x@X.Y.Z` is already on npm.
    - If the tag does not exist, it creates tag `vX.Y.Z` and a GitHub Release whose notes are the
@@ -62,6 +67,10 @@ then tags and publishes `0.1.0`.
 
 ## Token for the release pull request
 
+Auto-merge enabled with `GITHUB_TOKEN` does not trigger the **Release** workflow when GitHub merges
+the pull request, because events created by `GITHUB_TOKEN` do not start new workflow runs. Use
+`RELEASE_PLZ_TOKEN`, or merge the release pull request manually.
+
 The release pull request is pushed and opened with the `RELEASE_PLZ_TOKEN` secret when it is
 available (an organization secret with visibility "all"). Pull requests opened with the default
 `GITHUB_TOKEN` do not start workflows, so CI would not run on the release pull request. If
@@ -69,6 +78,9 @@ available (an organization secret with visibility "all"). Pull requests opened w
 comment `/ci` on the release pull request to start CI.
 
 ## Enable
+
+- All workflows install mise with the version set in `ci/cue/ci.cue`, which matches
+  `min_version` in `mise.toml` (2026.12.15). Change both together when updating mise.
 
 - `NPM_TOKEN`: repository secret (present) or the organization secret of the same name, an npm
   token with publish rights for `prisma-x`.
@@ -88,7 +100,8 @@ and regenerate the workflows.
   checks that **Release** triggers only on `pull_request` `closed` for `main`, that the job
   condition is exactly the merged `release/` check above, that publishing uses provenance and
   `NPM_TOKEN`, that the legacy `publish` workflow no longer reacts to GitHub Releases, and that
-  the version bump and changelog notes work.
+  the version bump and changelog notes work. Additional tests check the mise version, the tag
+  target, and the event verification for accepted and rejected events.
 - `node scripts/release/prepare-release.mjs patch --dry-run` shows the next version and notes
   locally without writing files.
 - Run **Prepare release** with `dry_run` left on to see the same in CI without side effects.
@@ -96,7 +109,8 @@ and regenerate the workflows.
 ## Limitations
 
 - Auto-merge needs the repository setting "Allow auto-merge"; while it is off, merge the release
-  pull request yourself.
+  pull request yourself. `main` currently has no branch protection requiring CI, so merge only
+  after every Actions run on the latest commit has succeeded.
 - Versions must be plain `major.minor.patch`; prerelease versions are rejected.
 - The release notes list commit subjects since the last tag; they are not grouped by type.
 - If the tag was created but publishing failed, rerun the failed **Release** job: the tag step is

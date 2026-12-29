@@ -35,7 +35,7 @@ jobs:
           fetch-depth: 0
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: "2026.12.1"
+          version: "2026.12.15"
           install: false
           cache: false
       - run: mise install node pnpm
@@ -46,6 +46,10 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
           RELEASE_NOTES_FILE: ${{ runner.temp }}/release-notes.md
         run: |
+          if [ "$DRY_RUN" != "true" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::run Prepare release on main"
+            exit 1
+          fi
           if [ "$DRY_RUN" = "true" ]; then
             mise exec -- node scripts/release/prepare-release.mjs "$BUMP" --dry-run
           else

@@ -43,12 +43,42 @@ export function releaseNotes(changelog, version) {
   return body || `Release ${version}.`;
 }
 
+/** Reject events other than a merged release pull request from this repository into main. */
+export function verifyReleaseEvent(eventName, event, version) {
+  const pr = event?.pull_request;
+  if (
+    eventName !== 'pull_request' ||
+    pr?.merged !== true ||
+    pr?.base?.ref !== 'main' ||
+    typeof pr?.head?.ref !== 'string' ||
+    !pr.head.ref.startsWith('release/')
+  ) {
+    throw new Error('Release requires a merged release/ pull request into main');
+  }
+  if (!pr.head.repo?.full_name || pr.head.repo.full_name !== pr.base?.repo?.full_name) {
+    throw new Error('Release requires a release branch in the same repository');
+  }
+  if (pr.head.ref !== 'release/v' + version) {
+    throw new Error('branch ' + pr.head.ref + ' does not match package version v' + version);
+  }
+}
+
 async function main() {
   const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
   if (manifest.private === true) fail(`${manifest.name} is private`);
   const version = manifest.version;
   if (!/^\d+\.\d+\.\d+$/.test(version)) fail(`version ${version} is not a plain major.minor.patch version`);
   const tag = `v${version}`;
+
+  if (process.argv.includes('--verify-event')) {
+    try {
+      const eventPath = process.env.GITHUB_EVENT_PATH;
+      if (!eventPath) throw new Error('GITHUB_EVENT_PATH is not set');
+      verifyReleaseEvent(process.env.GITHUB_EVENT_NAME, JSON.parse(readFileSync(eventPath, 'utf8')), version);
+    } catch (error) {
+      fail(error.message);
+    }
+  }
 
   const hasTag = tagExists(tag);
   let onNpm;

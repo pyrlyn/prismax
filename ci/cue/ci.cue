@@ -14,7 +14,7 @@ import (
 )
 
 // The mise release that installs the tools. mise.toml needs at least this one.
-_mise: "2026.12.1"
+_mise: "2026.12.15"
 
 _checkout: {uses: shared.#Actions.checkout.ref, with: "persist-credentials": false}
 // mise alone: the steps that follow install the tools that the job needs.

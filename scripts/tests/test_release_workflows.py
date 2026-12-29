@@ -68,6 +68,21 @@ class ReleaseWorkflowTest(unittest.TestCase):
         self.assertIn('gh pr merge "$BRANCH" --squash --auto', text)
 
 
+    def test_mise_matches_minimum_version(self) -> None:
+        minimum = re.search(r'(?m)^min_version = "([^"]+)"', (ROOT / "mise.toml").read_text()).group(1)
+        for name in ("prepare-release.yml", "release.yml", "ci.yml"):
+            versions = re.findall(r'jdx/mise-action@[^\n]+\n\s+with:\n\s+version: "([^"]+)"', workflow_text(name))
+            self.assertTrue(versions, name)
+            self.assertEqual(set(versions), {minimum}, name)
+
+    def test_tag_targets_the_merged_commit(self) -> None:
+        text = workflow_text("release.yml")
+        self.assertIn("TARGET: " + "$" + "{{ github.event.pull_request.merge_commit_sha }}", text)
+        self.assertIn('--target "$TARGET"', text)
+        self.assertNotIn("$GITHUB_SHA", text)
+        self.assertIn("release-plan.mjs --verify-event", text)
+
+
 def node(*args: str, cwd: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["node", *args], cwd=cwd, text=True, capture_output=True, check=False)
 
@@ -120,6 +135,36 @@ class ReleaseScriptsTest(unittest.TestCase):
         result = node("notes.mjs", cwd=self.tmp)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout), ["- feat: newer", "- feat: older", "Release 9.9.9."])
+
+
+    def test_release_event_verification(self) -> None:
+        runner = self.tmp / "verify.mjs"
+        runner.write_text(
+            "import { verifyReleaseEvent } from './scripts/release/release-plan.mjs';\n"
+            "import { readFileSync } from 'node:fs';\n"
+            "const cases = JSON.parse(readFileSync('cases.json', 'utf8'));\n"
+            "console.log(JSON.stringify(cases.map(c => { try { verifyReleaseEvent(c.name, c.event, '1.2.3'); return true; } catch { return false; } })));\n"
+        )
+        def event(merged=True, ref="release/v1.2.3", base="main", head_repo="pyrlyn/prismax"):
+            return {"pull_request": {
+                "merged": merged,
+                "head": {"ref": ref, "repo": {"full_name": head_repo}},
+                "base": {"ref": base, "repo": {"full_name": "pyrlyn/prismax"}},
+            }}
+        cases = [
+            {"name": "pull_request", "event": event()},
+            {"name": "pull_request", "event": event(merged=False)},
+            {"name": "pull_request", "event": event(ref="feature/change")},
+            {"name": "pull_request", "event": event(base="develop")},
+            {"name": "pull_request", "event": event(head_repo="someone/prismax")},
+            {"name": "pull_request", "event": event(ref="release/v9.9.9")},
+            {"name": "push", "event": event()},
+            {"name": "pull_request", "event": {}},
+        ]
+        (self.tmp / "cases.json").write_text(json.dumps(cases))
+        result = node("verify.mjs", cwd=self.tmp)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), [True] + [False] * (len(cases) - 1))
 
 
 if __name__ == "__main__":

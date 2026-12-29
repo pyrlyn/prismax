@@ -9,7 +9,7 @@ name: Release
     branches:
       - main
 concurrency:
-  group: release
+  group: ${{ (github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'release/')) && 'release' || format('release-skipped-{0}', github.run_id) }}
   cancel-in-progress: false
 jobs:
   release:
@@ -28,7 +28,7 @@ jobs:
           fetch-depth: 0
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: "2026.12.1"
+          version: "2026.12.15"
           install: false
           cache: false
       - run: mise install node pnpm
@@ -40,14 +40,15 @@ jobs:
         id: plan
         env:
           RELEASE_NOTES_FILE: ${{ runner.temp }}/release-notes.md
-        run: mise exec -- node scripts/release/release-plan.mjs
+        run: mise exec -- node scripts/release/release-plan.mjs --verify-event
       - name: Create the tag and the GitHub Release
         if: steps.plan.outputs.create_release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.plan.outputs.tag }}
+          TARGET: ${{ github.event.pull_request.merge_commit_sha }}
           RELEASE_NOTES_FILE: ${{ runner.temp }}/release-notes.md
-        run: gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RELEASE_NOTES_FILE"
+        run: gh release create "$TAG" --target "$TARGET" --title "$TAG" --notes-file "$RELEASE_NOTES_FILE"
       - name: Publish to npm
         if: steps.plan.outputs.publish == 'true'
         run: |
