@@ -34,7 +34,7 @@ official Prisma 8 CLI:
 prismax generate --config test/fixtures/doctrine/prisma8/prisma.config.ts --generator doctrine --out generated
 ```
 
-The fixture uses Prisma CLI 8.0.0-rc.45 and the SQLite facade 8.0.0-rc.29.
+The fixture uses Prisma CLI 8.0.1 and the SQLite facade 8.0.1-ea.0.
 The legacy schema can preserve supported typed literal defaults, but the
 current Prisma 8 bridge accepts only the verified Int identity default.
 

@@ -3,5 +3,13 @@
   "extends": [
     "local>pyrlyn/.github:renovate-config",
     "local>pyrlyn/ci:renovate-cue"
+  ],
+  "packageRules": [
+    {
+      "description": "Update prisma and every @prisma/* package in one pull request, so the CLI and the ORM packages never resolve different copies",
+      "groupName": "prisma",
+      "groupSlug": "prisma",
+      "matchPackageNames": ["prisma", "@prisma/**"]
+    }
   ]
 }

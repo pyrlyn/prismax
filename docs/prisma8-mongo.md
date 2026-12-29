@@ -21,7 +21,7 @@ literals that the official emitter does not represent. The reader lowers the
 supported contract to Prisma schema text for the existing Mongoose adapter;
 it does not execute Prisma migrations or install MongoDB collection validators.
 
-The checked fixture was emitted by Prisma CLI 8.0.0-rc.45 and
-`@prisma/orm-mongo` 8.0.0-rc.29. MongoDB support and version 8 packages are
+The checked fixture was emitted by Prisma CLI 8.0.1 and
+`@prisma/orm-mongo` 8.0.1-ea.0. MongoDB support and version 8 packages are
 prerelease. A runtime acceptance test must also exercise the resulting models
 against an isolated database with explicit create/read/update/reread/delete.

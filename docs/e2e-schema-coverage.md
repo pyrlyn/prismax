@@ -33,8 +33,8 @@ mise exec -- node scripts/check-postgresql-cli-e2e.mjs
 mise exec -- node scripts/check-prisma8-postgresql-coverage.mjs
 ```
 
-The native gate uses the project-local official Prisma CLI 8.0.0-rc.45 with
-the PostgreSQL facade 8.0.0-rc.29. It separates CLI source diagnostics from
+The native gate uses the project-local official Prisma CLI 8.0.1 with
+the PostgreSQL facade 8.0.1. It separates CLI source diagnostics from
 Prismax bridge diagnostics instead of treating either as feature support.
 Actual compile/import and database checks remain in the smaller adapter-specific
 fixtures documented in [[prisma8#PostgreSQL end-to-end tests]].

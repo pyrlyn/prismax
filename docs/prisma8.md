@@ -10,7 +10,7 @@ Prisma 8 uses `prisma contract emit` instead of the legacy `generator` block and
 in the project that owns the config. For example, these are the exact tested PostgreSQL versions:
 
 ```sh
-pnpm add -D --save-exact prisma@8.0.0-rc.45 @prisma/orm-postgres@8.0.0-rc.29
+pnpm add -D --save-exact prisma@8.0.1 @prisma/orm-postgres@8.0.1
 pnpm exec prismax generate --config prisma.config.ts --generator diesel --out generated
 ```
 
@@ -81,7 +81,7 @@ defined public table, and the [[ent#Verification|Ent Go fixture]] against dispos
 
 ## SQLite end-to-end tests
 
-The SQLite fixture pins Prisma ORM SQLite 8.0.0-rc.29, declares the official
+The SQLite fixture pins Prisma ORM SQLite 8.0.1-ea.0, declares the official
 `sqlite3_38` and `sqliteDriver` capabilities, and invokes
 `prismax generate --config ... --generator seaorm` before the locked Rust test.
 The supported SQLite scalar mappings are Int, BigInt, Float, Boolean, String,
@@ -110,7 +110,7 @@ See [[prisma8-mongo|MongoDB contract import]] and [[mongodb-cli-e2e|the installe
 
 ## MySQL end-to-end test (SQLAlchemy)
 
-For MySQL 8.4 use the `@prisma/orm-mysql` 8.0.0-rc.29 facade and enable
+For MySQL 8.4 use the `@prisma/orm-mysql` 8.0.1-ea.0 facade and enable
 `mysql8_4` and `mysqlDriver` in the contract. Generate with
 `prismax generate --config prisma.config.ts --generator sqlalchemy --out generated`.
 The bridge currently covers unbound tables with signed `Int`, supported `String`
