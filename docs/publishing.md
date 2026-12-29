@@ -49,7 +49,7 @@ workflow that no longer exists in `pyrlyn/ci`. npm publishing remains in
 npm trusted publishing (OIDC, no long-lived token) can only be set up for a package that already
 exists. After the first release: on npmjs.com open `prisma-x` -> Settings -> Trusted publisher,
 add GitHub Actions with repository `pyrlyn/prismax` and workflow `publish.yml`, then remove the
-`NODE_AUTH_TOKEN` env from the publish step, the ignore in `.github/jactionlint.yaml` and the
+`NODE_AUTH_TOKEN` env from the publish step, the ignore in `.github/arbitre.yaml` and the
 `NPM_TOKEN` secret.
 
 ## Limitations
