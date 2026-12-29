@@ -22,8 +22,8 @@ importers:
         specifier: 7.2.16
         version: 7.2.16
       '@mikro-orm/sqlite':
-        specifier: 7.2.14
-        version: 7.2.14(@mikro-orm/core@7.2.16)
+        specifier: 7.2.16
+        version: 7.2.16(@mikro-orm/core@7.2.16)
       '@prisma/orm-family-mongo':
         specifier: 8.0.0-rc.29
         version: 8.0.0-rc.29(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(@prisma/orm-toolchain@8.0.0-rc.29(@prisma/cli-engine@0.12.2(@prisma/management-api-sdk@1.119.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.29(typescript@7.1.2))(magicast@0.5.5)(typescript@7.1.2))(typescript@7.1.2)
@@ -398,17 +398,17 @@ packages:
       dataloader:
         optional: true
 
-  '@mikro-orm/sql@7.2.14':
-    resolution: {integrity: sha512-1INnh4CsaJkcw2D8w+H0+fCHkgjjodQXiFa41y5SQ8mEdwabhTGIwS+AkF3CfggFDcnrRSEh+mCNuzxnz968Ng==}
+  '@mikro-orm/sql@7.2.16':
+    resolution: {integrity: sha512-GNPt2/3GESMbQcq87Ad7rDTGtbsG8voRNYflbk4gv/EFJtXDCt7xIf6QPgLv7bedmG50T8GInNRb5zlDoUdKCw==}
     engines: {node: '>= 22.17.0'}
     peerDependencies:
-      '@mikro-orm/core': 7.2.14
+      '@mikro-orm/core': 7.2.16
 
-  '@mikro-orm/sqlite@7.2.14':
-    resolution: {integrity: sha512-XwLKtjMxbeeku7q5Uv7QcxhdCIgJhT3E7nbVxrdEDjRCsDtT6h50XZo6sMug2dFSDuxBJBsUyCLPvmdWiVtj3g==}
+  '@mikro-orm/sqlite@7.2.16':
+    resolution: {integrity: sha512-PUZsAhEyL1XRvGGfEK5PL+pQWYZv7pMMqhS2LNb4if3D/t5lM3OLJFMbu5lls4CdQAP/lUYkFwE1WA8DX6dfTQ==}
     engines: {node: '>= 22.17.0'}
     peerDependencies:
-      '@mikro-orm/core': 7.2.14
+      '@mikro-orm/core': 7.2.16
 
   '@mongodb-js/saslprep@1.6.6':
     resolution: {integrity: sha512-8YBBSPM/akRk9Rw8UKWfI4v9vLsNVWq+93+Wp6eI4VW8gORXvht99dVQtAk7O5pX0YIxEMfXXi4XLIrJal7h6g==}
@@ -2073,6 +2073,10 @@ packages:
     resolution: {integrity: sha512-UlgCAFNAdk/HLSsbfkmbH8pJqpEN52Ek8RG53Ys1i3Q3gbCQruSrWpplZlgIGyDHX/LNoLW97ei3OG43s7UhUA==}
     engines: {node: '>=18.0.0'}
 
+  kysely@0.29.10:
+    resolution: {integrity: sha512-iA90P/U8gpUd2LNn3rm4Y+aZnOdBkN+AWzHHgBPe8tVNC3BtOvmMY1uYngwFSK/bZ71a9b6EXY8hoEwAt2rgNA==}
+    engines: {node: '>=22.0.0'}
+
   kysely@0.29.9:
     resolution: {integrity: sha512-K48ErswC3MlIcBqR0pYIIEl+n9rIgwxgzaM1FxKHMXn7egxr1NHj7bCeF98mXl9A3/QoL5I7mo5S/mLXgeDgGA==}
     engines: {node: '>=22.0.0'}
@@ -3322,17 +3326,17 @@ snapshots:
 
   '@mikro-orm/core@7.2.16': {}
 
-  '@mikro-orm/sql@7.2.14(@mikro-orm/core@7.2.16)':
+  '@mikro-orm/sql@7.2.16(@mikro-orm/core@7.2.16)':
     dependencies:
       '@mikro-orm/core': 7.2.16
-      kysely: 0.29.9
+      kysely: 0.29.10
 
-  '@mikro-orm/sqlite@7.2.14(@mikro-orm/core@7.2.16)':
+  '@mikro-orm/sqlite@7.2.16(@mikro-orm/core@7.2.16)':
     dependencies:
       '@mikro-orm/core': 7.2.16
-      '@mikro-orm/sql': 7.2.14(@mikro-orm/core@7.2.16)
+      '@mikro-orm/sql': 7.2.16(@mikro-orm/core@7.2.16)
       better-sqlite3: 13.2.0
-      kysely: 0.29.9
+      kysely: 0.29.10
 
   '@mongodb-js/saslprep@1.6.6':
     dependencies:
@@ -4649,7 +4653,10 @@ snapshots:
 
   kareem@3.4.1: {}
 
-  kysely@0.29.9: {}
+  kysely@0.29.10: {}
+
+  kysely@0.29.9:
+    optional: true
 
   lodash@4.18.1: {}
 
