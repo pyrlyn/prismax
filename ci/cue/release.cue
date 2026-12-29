@@ -75,6 +75,7 @@ workflows: "prepare-release": {
 				GH_TOKEN:           "${{ secrets.RELEASE_PLZ_TOKEN || github.token }}"
 				VERSION:            "${{ steps.plan.outputs.version }}"
 				BRANCH:             "${{ steps.plan.outputs.branch }}"
+				REFRESH_LOCKFILE:   "${{ steps.plan.outputs.refresh_lockfile }}"
 				RELEASE_NOTES_FILE: "${{ runner.temp }}/release-notes.md"
 			}
 			run: """
@@ -85,6 +86,9 @@ workflows: "prepare-release": {
 				if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
 				  echo "::error::branch $BRANCH already exists"
 				  exit 1
+				fi
+				if [ "$REFRESH_LOCKFILE" = "true" ]; then
+				  mise exec -- pnpm install --lockfile-only
 				fi
 				git config user.name "github-actions[bot]"
 				git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

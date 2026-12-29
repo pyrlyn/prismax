@@ -18,8 +18,8 @@ A release takes two steps, and both go through a pull request.
    - Input `dry_run` (default `true`): only prints the next version and the changelog section.
      Nothing is pushed and no pull request is opened.
    - With `dry_run` off, `scripts/release/prepare-release.mjs` bumps `version` in every public
-     `package.json` (today only the root one), refreshes `pnpm-lock.yaml` if it records the root
-     version, and adds a `CHANGELOG.md` section with the commits since the last `v*` tag.
+     `package.json` (today only the root one), the workflow refreshes `pnpm-lock.yaml` if it records
+     the root version, and the script adds a `CHANGELOG.md` section with the commits since the last `v*` tag.
    - The workflow pushes branch `release/vX.Y.Z`, opens a pull request titled
      `chore(release): vX.Y.Z` into `main`, and turns on squash auto-merge for it.
    - It never pushes to `main`. A run with `dry_run` off must be started on `main`.
@@ -107,6 +107,9 @@ and regenerate the workflows.
 - Run **Prepare release** with `dry_run` left on to see the same in CI without side effects.
 
 ## Limitations
+
+- The release scripts run git from `/usr/bin/git`, `/bin/git`, `/usr/local/bin/git` or
+  `/opt/homebrew/bin/git`; Windows is not supported by these scripts.
 
 - Auto-merge needs the repository setting "Allow auto-merge"; while it is off, merge the release
   pull request yourself. `main` currently has no branch protection requiring CI, so merge only

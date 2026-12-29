@@ -10,6 +10,7 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { gitExecutable } from './git.mjs';
 
 const REGISTRY = 'https://registry.npmjs.org';
 
@@ -19,7 +20,7 @@ function fail(message) {
 }
 
 export function tagExists(tag) {
-  const out = execFileSync('git', ['ls-remote', '--tags', 'origin', `refs/tags/${tag}`], { encoding: 'utf8' });
+  const out = execFileSync(gitExecutable(), ['ls-remote', '--tags', 'origin', `refs/tags/${tag}`], { encoding: 'utf8' });
   return out.trim().length > 0;
 }
 

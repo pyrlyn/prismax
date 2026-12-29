@@ -3,14 +3,15 @@
 //
 //   node scripts/release/prepare-release.mjs <major|minor|patch> [--dry-run]
 //
-// Bumps the version of every public package.json, refreshes pnpm-lock.yaml when the
-// lockfile records the root version, adds a CHANGELOG.md section with the commits since
+// Bumps the version of every public package.json, reports when pnpm-lock.yaml records the
+// root version and needs a refresh, adds a CHANGELOG.md section with the commits since
 // the last tag, and writes the release notes of that version to the file named by
 // RELEASE_NOTES_FILE (default: release-notes.md). With --dry-run nothing is written.
 // Outputs `version`, `tag` and `branch` to GITHUB_OUTPUT when it is set.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { gitExecutable } from './git.mjs';
 
 const BUMPS = ['major', 'minor', 'patch'];
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
@@ -18,7 +19,7 @@ const CHANGELOG = 'CHANGELOG.md';
 const CHANGELOG_HEADER = '# Changelog\n\nAll notable changes to this project are documented in this file.\n';
 
 function git(...args) {
-  return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  return execFileSync(gitExecutable(), args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 }
 
 function fail(message) {
@@ -105,6 +106,7 @@ function main() {
   console.log(`Packages:        ${manifests.map(({ file }) => file).join(', ')}`);
   console.log(`\n${section}`);
 
+  let refreshLockfile = false;
   if (!dryRun) {
     for (const { file, json } of manifests) {
       const source = readFileSync(file, 'utf8');
@@ -112,14 +114,15 @@ function main() {
       if (updated === source && json.version !== version) fail(`could not update version in ${file}`);
       writeFileSync(file, updated);
     }
-    if (existsSync('pnpm-lock.yaml') && /^  \.:\n(?:.*\n)*?    version: /m.test(readFileSync('pnpm-lock.yaml', 'utf8'))) {
-      execFileSync('pnpm', ['install', '--lockfile-only'], { stdio: 'inherit' });
-    }
+    refreshLockfile = existsSync('pnpm-lock.yaml') && /^  \.:\n(?:.*\n)*?    version: /m.test(readFileSync('pnpm-lock.yaml', 'utf8'));
     writeFileSync(CHANGELOG, changelog);
     writeFileSync(process.env.RELEASE_NOTES_FILE ?? 'release-notes.md', section);
   }
 
+  if (refreshLockfile) console.log('pnpm-lock.yaml records a root version; run pnpm install --lockfile-only to refresh it.');
+
   if (process.env.GITHUB_OUTPUT) {
+    appendFileSync(process.env.GITHUB_OUTPUT, 'refresh_lockfile=' + String(refreshLockfile) + '\n');
     appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\ntag=${tag}\nbranch=release/${tag}\n`);
   }
 }

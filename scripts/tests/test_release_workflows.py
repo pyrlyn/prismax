@@ -7,6 +7,7 @@ into main, and the helper scripts must bump versions and pick release notes corr
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -165,6 +166,22 @@ class ReleaseScriptsTest(unittest.TestCase):
         result = node("verify.mjs", cwd=self.tmp)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout), [True] + [False] * (len(cases) - 1))
+
+
+    def test_reports_when_lockfile_needs_refresh(self) -> None:
+        output = self.tmp / "output.txt"
+        env = dict(os.environ, GITHUB_OUTPUT=str(output))
+        (self.tmp / "pnpm-lock.yaml").write_text("lockfileVersion: '9.0'\nimporters:\n  .:\n    dependencies: {}\n")
+        command = ["node", "scripts/release/prepare-release.mjs", "patch"]
+        result = subprocess.run(command, cwd=self.tmp, env=env, text=True, capture_output=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("refresh_lockfile=false", output.read_text())
+        output.write_text("")
+        (self.tmp / "pnpm-lock.yaml").write_text("lockfileVersion: '9.0'\nimporters:\n  .:\n    version: 1.2.3\n")
+        result = subprocess.run(command, cwd=self.tmp, env=env, text=True, capture_output=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("refresh_lockfile=true", output.read_text())
+        self.assertIn("pnpm install --lockfile-only", workflow_text("prepare-release.yml"))
 
 
 if __name__ == "__main__":
