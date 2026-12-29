@@ -17,7 +17,10 @@ workflow that no longer exists in `pyrlyn/ci`. npm publishing remains in
 
 `.github/workflows/publish.yml` publishes the package `prisma-x` to the public npm registry:
 
-- Trigger: a GitHub release is published, or manual `workflow_dispatch` with an existing tag.
+- Trigger: manual `workflow_dispatch` with an existing tag. The automatic release now lives in the
+  **Prepare release** and **Release** workflows; see [[Releasing]]. The former
+  `release: published` trigger was removed so that the GitHub Release created by **Release** does
+  not publish a second time.
 - The tag must equal `v<version>` from `package.json`, otherwise the job fails.
 - It runs typecheck, tests and build, then `npm publish --provenance --access public`.
 - Third-party actions are pinned to full commit SHAs (pyrlyn lint policy).
@@ -29,7 +32,9 @@ workflow that no longer exists in `pyrlyn/ci`. npm publishing remains in
 ### Release steps
 
 1. Bump `version` in `package.json` in a pull request and merge it.
-2. Create a GitHub release with tag `v<version>` on main. The `publish` workflow runs.
+2. Create a GitHub release with tag `v<version>` on main, then run the `publish` workflow with that tag.
+
+Prefer the release pull request flow in [[Releasing]].
 
 ### Enable or disable
 

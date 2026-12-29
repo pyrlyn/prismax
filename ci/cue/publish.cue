@@ -4,14 +4,16 @@ import (
 	shared "github.com/pyrlyn/ci/steps"
 )
 
-// Publishes the package to npm when a GitHub release is published (or by manual dispatch with
-// an existing tag). pyrlyn/ci has no npm release workflow, so this one is local.
+// Legacy manual publish of an existing tag (workflow_dispatch with the tag). The automatic
+// release is done by the "Release" workflow (release.cue) when a release/vX.Y.Z pull request is
+// merged; the former "release: published" trigger was removed so that the GitHub Release created
+// by "Release" does not start a second npm publish. pyrlyn/ci has no npm release workflow, so
+// this one is local.
 // Needs the NPM_TOKEN repository secret. Provenance uses GitHub OIDC (id-token: write).
 // Disable: turn off this workflow in the Actions tab, or delete the file.
 workflows: publish: {
 	name: "publish"
 	on: {
-		release: types: ["published"]
 		workflow_dispatch: inputs: tag: {
 			description: "Existing tag to publish (e.g. v0.1.0)"
 			required:    true
