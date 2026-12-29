@@ -3,8 +3,6 @@
 
 <h1><picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo.svg" width="32" height="32" align="absmiddle" alt=""></picture> PrismaX</h1>
 
-[![npm](https://img.shields.io/npm/v/prisma-x)](https://www.npmjs.com/package/prisma-x)
-
 Generates ORM code for other ecosystems from [Prisma](https://www.prisma.io/) schemas: Rust, Python,
 Go, TypeScript and JavaScript, Java, Kotlin, C#, PHP, Ruby, Swift and Julia, including
 [Diesel](docs/diesel.md), [SQLAlchemy 2.0](docs/sqlalchemy.md), [GORM](docs/gorm.md),
@@ -13,6 +11,14 @@ The [adapter table](docs/adapters.md) lists every adapter in this source tree.
 Schemas are parsed by the official Rust engine compiled to WebAssembly
 ([`@prisma/prisma-schema-wasm`](https://www.npmjs.com/package/@prisma/prisma-schema-wasm),
 pinned to `8.1.0-2.59be4fda12412a79eeb9c2ae727b6aa723593323`), so validation matches Prisma.
+
+## Install
+
+[View the source on GitHub](https://github.com/pyrlyn/prismax). The planned npm package
+`prisma-x` is not published, and there is no GitHub Release yet. Build the CLI or library from
+the current development checkout; see [source build](#build-from-source).
+
+## Usage
 
 ```sh
 prismax generate --adapter diesel --schema prisma/schema.prisma --out src/db        # schema.rs, models.rs
@@ -82,17 +88,7 @@ Docs:
 - [Ktorm SQLite adapter](docs/ktorm.md)
 - [reference tests](docs/reference-tests.md)
 
-## Install
-
-For a published npm version, check its adapter list with `prismax generate --help`. An installed
-version may differ from GitHub `main`. See [publishing](docs/publishing.md) for the release workflow.
-
-```sh
-npm install prisma-x        # library
-npx -p prisma-x prismax generate --help   # adapter list for the version npm resolves
-```
-
-From source:
+## Build from source
 
 Use [mise](https://mise.jdx.dev/) to install the tools pinned in [`mise.toml`](mise.toml).
 The source checkout includes Prisma 8 test dependencies, so use the pinned Node.js 22.23.4 rather

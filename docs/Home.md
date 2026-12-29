@@ -7,11 +7,12 @@ tags:
 
 # prismax documentation
 
-Map of the documentation vault. The package is published under the name `prisma-x`; the command
+Map of the documentation vault. The planned npm package name is `prisma-x`; the command
 is `prismax`.
 
 ## Start here
 
+- [[Status]]: availability and current installation path.
 - [[Overview]]: what the project is and what works today
 - [[Usage]]: install, the CLI and the library API
 - [[Build]]: toolchain, build, tests and release workflow
