@@ -192,7 +192,7 @@
     "@prisma/orm-framework": "8.0.0-rc.9-dev.13",
     "@prisma/orm-mongo": "8.0.0-rc.9-dev.13",
     "@prisma/orm-target-mongo": "8.0.0-rc.9-dev.13",
-    "@prisma/orm-toolchain": "8.0.0-rc.29",
+    "@prisma/orm-toolchain": "8.0.0-rc.9-dev.13",
     "mongodb": "7.10.1",
     "temporal-polyfill": "1.0.8",
     "drizzle-orm": "0.45.4",
