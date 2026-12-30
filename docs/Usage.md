@@ -9,16 +9,16 @@ tags:
 
 ## Install
 
-The package name is `prisma-x` and the command is `prismax`. The [README](../README.md) states
-that the package is not published to npm yet, so build it from source:
+The planned npm package name is `prisma-x` and the command is `prismax`. No npm package or GitHub Release is published yet. [Get the source on GitHub](https://github.com/pyrlyn/prismax), then use the checkout's pinned development tools:
 
 ```sh
-pnpm install
-pnpm build
-node dist/cli.js --help
+mise install
+mise exec -- pnpm install --frozen-lockfile
+mise exec -- pnpm build
+mise exec -- node dist/cli.js --help
 ```
 
-Node.js 20 or newer is required.
+The source checkout uses the pinned Node.js 22.23.4; the planned package baseline is Node.js 20+. See [[Status]] and [[publishing]].
 
 ## Command line
 
