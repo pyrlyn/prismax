@@ -1,5 +1,15 @@
 # AGENTS.md
 
+Before changes, read the current
+[Pyrlyn organization policy](https://github.com/pyrlyn/.github/blob/main/docs/Home.md),
+including the Markdown filename rule. Apply only
+[engineering profiles](https://github.com/pyrlyn/.github/blob/main/docs/profiles/index.md)
+relevant to this repository.
+
+Follow more-specific project and nested agent instructions without silently waiving
+mandatory organization safety or owner-approval rules. If applicable instructions conflict
+or the canonical policy is unavailable for a policy-sensitive change, ask the maintainer.
+
 If an AGENTS.md or CLAUDE.md exists higher in the tree, follow it too; on conflict, ask the creator.
 
 ## What this repo is
@@ -38,8 +48,9 @@ notes live in `docs/` and start from `docs/Home.md`.
 
 ## CI workflows
 
-`.github/workflows/*.yml` are generated from the CUE package in `ci/cue`, which takes the shared
-rules from [pyrlyn/ci](https://github.com/pyrlyn/ci). Edit the CUE, never the YAML:
+The project-specific CUE definitions are in `ci/cue` and use [pyrlyn/ci](https://github.com/pyrlyn/ci).
+Follow the [CUE-generated CI profile](https://github.com/pyrlyn/.github/blob/main/docs/profiles/ci-cue.md).
+Use these actual generator commands:
 
 ```bash
 bash ci/cue/gen.sh         # write the workflows
