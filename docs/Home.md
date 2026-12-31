@@ -14,6 +14,7 @@ is `prismax`.
 
 - [[Status]]: availability and current installation path.
 - [[Overview]]: what the project is and what works today
+- [[remaining-work|Remaining work]]: what is left to do, by priority
 - [[Usage]]: install, the CLI and the library API
 - [[Build]]: toolchain, build, tests and release workflow
 
