@@ -52,17 +52,22 @@ Successes carry lint warnings (`result.warnings`), e.g. for renamed preview feat
 
 ### The wasm boundary
 
-`src/internal/wasm.ts` is the only module that imports `@prisma/prisma-schema-wasm`:
+`src/internal/wasm.ts` is the only module that calls `@prisma/prisma-schema-wasm`:
 
-- It loads the module **lazily** with `createRequire` on the first call, so importing the
-  library costs nothing.
+- It gets the engine **lazily**, from the loader the entry point has set, so importing the library
+  costs nothing. In Node.js, `src/engine-node.ts` loads the package with `createRequire` on the
+  first call.
+- The package has only the wasm-bindgen `nodejs` target, whose JavaScript reads the `.wasm` file
+  from disk. For browsers, `src/engine-web.ts` does the work of the `web` target for the five
+  functions the library calls. Its `init` refuses a file with imports it does not know, so a change
+  of the engine's interface is an error at load time.
 - It installs `globalThis.PRISMA_WASM_PANIC_REGISTRY`. The engine's panic hook writes the panic
   message there, and without it a panic turns into an unrelated `TypeError`. If a registry already
   exists (for example Prisma's own), it is chained, not replaced.
 - It classifies failures: a `WebAssembly.RuntimeError` trap is an `ENGINE_PANIC`, and anything
   else is an engine error payload. The module stays usable after a panic (covered by a test).
 
-`src/index.ts` never re-exports anything from the wasm package. The DMMF types in `src/dmmf.ts`
+`src/index.ts` and `src/browser.ts` never re-export anything from the wasm package. The DMMF types in `src/dmmf.ts`
 are this library's own typings of the JSON contract.
 
 ### Result and error types
@@ -122,13 +127,17 @@ Suites:
 - `test/public-api.test.ts`: the public surface (root and adapter entry points) exports no wasm
   functions or types.
 - `test/lazy-load.test.ts`: the wasm module loads only on first use.
+- `test/browser.test.ts`: builds the library and runs `browser.js` in a context that has only the
+  globals of a page and can import only files of the build. Every adapter must give the output of
+  the Node.js build for every fixture schema.
 
 Expectations come from running the engine, not from guessing. When you bump the wasm
 version, run the suite and update the assertions that changed.
 
 ## Limitations
 
-- Node.js only, synchronous, single-threaded. A 500-model `getDmmf` takes about 0.4 s;
+- Synchronous and single-threaded. In a browser `init` must finish first, and a call before that
+  throws. A 500-model `getDmmf` takes about 0.4 s;
   `parseSchema` takes about 0.07 s.
 - Single-string input uses `schema.prisma` for `fileName`; multi-file input uses the named file.
   Multi-file validation and extraction use Prisma’s native named-file format, without concatenating the files.

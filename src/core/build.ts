@@ -36,13 +36,20 @@ const CLIENT_DEFAULTS = new Set(['uuid', 'cuid', 'nanoid', 'ulid']);
 
 const REFERENTIAL_ACTIONS = new Set<string>(['Cascade', 'Restrict', 'NoAction', 'SetNull', 'SetDefault']);
 
+const utf8 = new TextEncoder();
+
+/** `Buffer.byteLength`, which a browser does not have. */
+function utf8Length(text: string): number {
+  return utf8.encode(text).length;
+}
+
 /** Truncates to at most `maxBytes` UTF-8 bytes without splitting a character. */
 function truncateBytes(text: string, maxBytes: number): string {
-  if (Buffer.byteLength(text) <= maxBytes) return text;
+  if (utf8Length(text) <= maxBytes) return text;
   let out = '';
   let bytes = 0;
   for (const ch of text) {
-    bytes += Buffer.byteLength(ch);
+    bytes += utf8Length(ch);
     if (bytes > maxBytes) break;
     out += ch;
   }
@@ -237,7 +244,7 @@ function buildManyToManyRelation(
   const modelA = models.get(a.model);
   const table = truncateChars(`_${relation.name}`, limit);
   const maxTable = limit - '_fkey'.length - 2;
-  const tableBytes = Buffer.byteLength(table);
+  const tableBytes = utf8Length(table);
   const uniqueness = provider === 'postgresql' ? ('primaryKey' as const) : ('unique' as const);
   const uniqueSuffix = uniqueness === 'primaryKey' ? '_AB_pkey' : '_AB_unique';
   return {

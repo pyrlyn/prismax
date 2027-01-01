@@ -10,6 +10,7 @@ import { mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFile
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Command, CommanderError } from 'commander';
+import './engine-node.js';
 import { adapters } from './adapters/index.js';
 import { formatDiagnostic } from './core/adapter.js';
 import type { Diagnostic } from './errors.js';

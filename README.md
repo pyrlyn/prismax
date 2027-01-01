@@ -53,12 +53,14 @@ schema.prisma -> parser (wasm wrapper) -> AST -> core: buildIr -> neutral IR -> 
 ```
 
 ```
-src/index.ts             public API: parser functions, SchemaError, AST/DMMF types, core
+src/api.ts               public API: parser functions, SchemaError, AST/DMMF types, core
+src/index.ts             entry point for Node.js  (engine-node.ts loads the engine on first use)
+src/browser.ts           entry point for browsers (engine-web.ts loads the engine with init)
 src/parser.ts            pipeline: input check -> lint -> validate -> extract -> Result
 src/ast.ts               AST types + datamodel -> AST mapping (relations derived here)
 src/source-scan.ts       tolerant scanner for model/view blocks of the schema text
 src/source-recovery.ts   rebuilds what the engine omits: @@ignore models, @ignore and Unsupported fields, FK names
-src/internal/wasm.ts     the only module that touches the wasm package
+src/internal/wasm.ts     the only module that calls the wasm package
 src/core/                neutral IR (ir.ts), AST -> IR (build.ts), Adapter contract (adapter.ts), names
 src/adapters/diesel/     Diesel 2 adapter      (entry point prisma-x/adapters/diesel)
 src/adapters/sqlalchemy/ SQLAlchemy 2.0 adapter (entry point prisma-x/adapters/sqlalchemy)
@@ -135,11 +137,11 @@ handles npm releases with provenance. See [publishing](docs/publishing.md) for d
 - [x] Views: Diesel and SQLAlchemy generate them, other adapters skip and report them
 - [x] Generate from supported Prisma 8 contracts with `prismax generate --config`
 - [ ] Legacy pre-v8 `generator` block integration (not used by Prisma 8)
-- [ ] Browser build (wasm-bindgen `web` target)
+- [x] Browser build: `prisma-x/browser`, with the engine loaded by `init`
 
 ## Limitations
 
-- Node.js only, synchronous. The wasm package is the wasm-bindgen `nodejs` target.
+- Synchronous. In a browser, wait for `init` first; the CLI and Prisma 8 contracts need Node.js.
 - Single-string calls report `fileName: "schema.prisma"`; the named-file APIs preserve each supplied path.
   Directory input recursively reads regular `.prisma` files in path order without following nested symlinks.
 - Generated code covers the data model, not migrations. `relationMode = "prisma"` and index

@@ -1,8 +1,9 @@
-import { stripVTControlCharacters } from 'node:util';
 import { buildAst, type Datasource, type SchemaAst } from './ast.js';
 import type { Dmmf, DmmfDatamodel } from './dmmf.js';
 import { SchemaError, type Diagnostic } from './errors.js';
+import { stripControlSequences } from './internal/terminal.js';
 import {
+  EngineNotLoadedError,
   wasmGetConfig,
   wasmGetDatamodel,
   wasmGetDmmf,
@@ -82,7 +83,7 @@ function unwrap(result: WasmCallResult, what: string, spans: () => readonly Diag
     // Not JSON; keep the raw text as the message.
   }
   throw new Abort(
-    new SchemaError('VALIDATION_FAILED', stripVTControlCharacters(message), { engineCode, spans: spans() }),
+    new SchemaError('VALIDATION_FAILED', stripControlSequences(message), { engineCode, spans: spans() }),
   );
 }
 
@@ -163,6 +164,7 @@ function run<T>(input: () => WasmSchema, step: (source: WasmSchema) => T): Parse
     return { ok: true, value, warnings: diagnostics.filter((d) => d.severity === 'warning') };
   } catch (thrown) {
     if (thrown instanceof Abort) return { ok: false, error: thrown.error };
+    if (thrown instanceof EngineNotLoadedError) throw thrown;
     const message = thrown instanceof Error ? thrown.message : String(thrown);
     return { ok: false, error: new SchemaError('MALFORMED_OUTPUT', message, { cause: thrown }) };
   }
@@ -183,7 +185,7 @@ function readDatasources(source: WasmSchema): Datasource[] {
   };
   if (Array.isArray(config.errors) && config.errors.length > 0) {
     const messages = config.errors.map((e: { message?: unknown }) => String(e.message ?? e));
-    throw new Abort(new SchemaError('VALIDATION_FAILED', stripVTControlCharacters(messages.join('\n'))));
+    throw new Abort(new SchemaError('VALIDATION_FAILED', stripControlSequences(messages.join('\n'))));
   }
   const datasources = config.config?.datasources;
   if (!Array.isArray(datasources)) {

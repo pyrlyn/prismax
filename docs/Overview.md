@@ -48,11 +48,10 @@ Implemented:
 Listed as not done in the README roadmap:
 
 - running from the `generator` block of Prisma versions before 8
-- a browser build
 
 ## Scope and limits
 
-- Node.js only and synchronous.
+- Synchronous. The library runs in Node.js and, after `init`, in a browser. See [[Usage#In a browser]].
 - The output covers the data model. No adapter generates migrations.
 - Anything an adapter cannot express is reported as a diagnostic, not thrown.
 
