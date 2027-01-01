@@ -42,6 +42,11 @@ export interface AdapterOptions {
 export interface Adapter<Options extends AdapterOptions = AdapterOptions> {
   /** Short name used by the CLI, e.g. `diesel`. */
   readonly name: string;
+  /**
+   * Whether the adapter handles models with `isView`. Otherwise the package's
+   * `generate` removes them first and reports each one (see `skipViews`).
+   */
+  readonly supportsViews?: boolean;
   generate(ir: IrSchema, options?: Options): AdapterOutput;
 }
 

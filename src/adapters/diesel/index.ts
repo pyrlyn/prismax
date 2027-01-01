@@ -3,7 +3,8 @@
  * `allow_tables_to_appear_in_same_query!`, custom SQL types for enums) and
  * `models.rs` (structs, insert structs and enums) for Diesel 2.
  */
-import { DiagnosticBag, type Adapter, type AdapterOptions, type AdapterOutput } from '../../core/adapter.js';
+import { DiagnosticBag, type Adapter, type AdapterDiagnostic, type AdapterOptions, type AdapterOutput } from '../../core/adapter.js';
+import { skipViews } from '../../core/views.js';
 import type {
   IrColumnField,
   IrEnum,
@@ -99,6 +100,8 @@ interface Table {
   readonly isJoinTable: boolean;
   /** No structs: the model has `@@ignore`, or the join table relates one. */
   readonly isIgnored: boolean;
+  /** Read-only: no `Insertable`. */
+  readonly isView: boolean;
 }
 
 interface EnumPlan {
@@ -263,6 +266,7 @@ class DieselGenerator {
       customTypes: new Set(),
       isJoinTable: false,
       isIgnored: model.isIgnored,
+      isView: model.isView,
     };
     // A column may not share its table's name, nor the items `table!` generates.
     const columnIdents = new Set([ident, ...TABLE_MODULE_ITEMS]);
@@ -297,6 +301,9 @@ class DieselGenerator {
 
     const key = this.primaryKeyOf(model, table);
     if (key === null) return;
+    if (model.isView && !model.isIgnored) {
+      this.diagnostics.info('VIEW', 'The view is read-only here: its struct does not derive Insertable', { model: model.name });
+    }
     if (model.isIgnored) {
       this.diagnostics.info('IGNORED_MODEL', '@@ignore: the table is in schema.rs, but models.rs has no struct for it', { model: model.name });
     }
@@ -439,6 +446,7 @@ class DieselGenerator {
       customTypes: new Set([a, b].map((s) => s.key.sqlType).filter((t) => a.parent.customTypes.has(t) || b.parent.customTypes.has(t))),
       isJoinTable: true,
       isIgnored: a.parent.isIgnored || b.parent.isIgnored,
+      isView: false,
     };
     this.tables.set(`\u0000${relation.name}`, table);
     for (const side of [a, b]) {
@@ -514,13 +522,13 @@ class DieselGenerator {
     for (const table of tables) {
       if (table.isIgnored) continue;
       out.push(...this.renderStruct(table), '');
-      if (!table.isJoinTable) out.push(...this.renderInsertStruct(table));
+      if (!table.isJoinTable && !table.isView) out.push(...this.renderInsertStruct(table));
     }
     return `${out.join('\n').trimEnd()}\n`;
   }
 
   private renderStruct(table: Table): string[] {
-    const derives = ['Queryable', 'Selectable', 'Identifiable', ...(table.belongsTo.length > 0 ? ['Associations'] : []), 'Insertable'];
+    const derives = ['Queryable', 'Selectable', 'Identifiable', ...(table.belongsTo.length > 0 ? ['Associations'] : []), ...(table.isView ? [] : ['Insertable'])];
     const ignored = table.columns.filter((c) => c.isIgnored).map((c) => `\`${c.ident}\``);
     const note = ignored.length === 0 ? [] : [`Leaves out \`@ignore\` columns (${ignored.join(', ')}); select with \`${table.structName}::as_select()\`.`];
     const out = [
@@ -616,6 +624,12 @@ class DieselGenerator {
   }
 }
 
+const COCKROACHDB_NOTE: AdapterDiagnostic = {
+  severity: 'info',
+  code: 'COCKROACHDB_AS_POSTGRES',
+  message: 'CockroachDB is generated with the Diesel PostgreSQL backend',
+};
+
 function generate(ir: IrSchema, options?: DieselOptions): AdapterOutput {
   const provider = options?.provider ?? ir.provider;
   const backend = provider !== null && Object.hasOwn(BACKENDS, provider) ? BACKENDS[provider] : undefined;
@@ -628,12 +642,14 @@ function generate(ir: IrSchema, options?: DieselOptions): AdapterOutput {
     }
     return { files: [], diagnostics: diagnostics.items };
   }
-  const output = new DieselGenerator(ir, backend).run();
-  if (provider === 'cockroachdb') {
+  const supported = skipViews(ir, 'A view without @unique is skipped; table! needs a primary key', (view) => !view.isIgnored && view.uniques.length === 0);
+  const output = new DieselGenerator(supported.ir, backend).run();
+  if (provider === 'cockroachdb' || supported.diagnostics.length > 0) {
     return {
       files: output.files,
       diagnostics: [
-        { severity: 'info', code: 'COCKROACHDB_AS_POSTGRES', message: 'CockroachDB is generated with the Diesel PostgreSQL backend' },
+        ...supported.diagnostics,
+        ...(provider === 'cockroachdb' ? [COCKROACHDB_NOTE] : []),
         ...output.diagnostics,
       ],
     };
@@ -641,4 +657,4 @@ function generate(ir: IrSchema, options?: DieselOptions): AdapterOutput {
   return output;
 }
 
-export const dieselAdapter: Adapter<DieselOptions> = { name: 'diesel', generate };
+export const dieselAdapter: Adapter<DieselOptions> = { name: 'diesel', supportsViews: true, generate };

@@ -175,6 +175,7 @@ function buildModel(model: Model, limit: number): IrModel {
     uniques,
     indexes,
     isIgnored: model.isIgnored,
+    isView: model.isView,
   };
 }
 

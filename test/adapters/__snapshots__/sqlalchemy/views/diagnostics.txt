@@ -1,0 +1,9 @@
+warning[SKIPPED_VIEW] Total: A view without @unique is skipped; a mapped class needs a primary key
+info[VIEW] UserStats: The view is mapped with info={"is_view": True}; leave it out of create_all and migrations
+info[VIEW] UserDay: The view is mapped with info={"is_view": True}; leave it out of create_all and migrations
+info[VIEW] Region: The view is mapped with info={"is_view": True}; leave it out of create_all and migrations
+info[IGNORED_MODEL] Hidden: @@ignore: emitted as the table hidden_table without a mapped class
+info[VIEW] Hidden: The view is mapped with info={"is_view": True}; leave it out of create_all and migrations
+info[PRIMARY_KEY_FROM_UNIQUE] UserStats: No @id; the unique constraint on (userId) is used as the mapper primary key
+info[PRIMARY_KEY_FROM_UNIQUE] UserDay: No @id; the unique constraint on (userId, day) is used as the mapper primary key
+info[PRIMARY_KEY_FROM_UNIQUE] Region: No @id; the unique constraint on (id) is used as the mapper primary key

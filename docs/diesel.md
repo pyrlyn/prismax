@@ -66,6 +66,10 @@ client, so it leaves them out:
 | `@ignore` scalar field | Column | Left out of the struct and `New<Model>`; the struct doc says to select with `<Struct>::as_select()` |
 | `@ignore` relation field | Unchanged | Unchanged: Diesel has no relation fields, and `belongs_to` stays while both structs exist |
 
+**Views.** A Prisma `view` gets a `table!` and a struct for reading, without `Insertable` and
+without `New<Model>` (`VIEW` info). Its first `@unique` or `@@unique` is the Diesel primary key. A
+view without one is skipped (`SKIPPED_VIEW` warning), because `table!` needs a primary key.
+
 Foreign-key constraint names (`@relation(map: ...)`) are not used: Diesel does not model
 constraints.
 
@@ -118,6 +122,8 @@ See `src/adapters/diesel/types.ts` for the full table.
 | `PRIMARY_KEY_FROM_UNIQUE` | info | No `@id`; a unique constraint is used as the Diesel primary key |
 | `IGNORED_MODEL` | info | `@@ignore` model: `table!` only, no struct |
 | `IGNORED_MODEL_SKIPPED` | warning | `@@ignore` model without a usable key; no `table!` |
+| `VIEW` | info | View: no `Insertable` and no `New<Model>` |
+| `SKIPPED_VIEW` | warning | View without `@unique`; nothing generated for it |
 | `SQLITE_DATETIME` | info | See limitations |
 | `COCKROACHDB_AS_POSTGRES` | info | CockroachDB is generated with the PostgreSQL backend |
 

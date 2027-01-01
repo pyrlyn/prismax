@@ -6,6 +6,7 @@
  * the mapping, so `Base.metadata` still describes the whole database.
  */
 import { DiagnosticBag, findRelation, type Adapter, type AdapterOptions, type AdapterOutput } from '../../core/adapter.js';
+import { skipViews } from '../../core/views.js';
 import type {
   IrColumnField,
   IrEnum,
@@ -162,7 +163,8 @@ class SqlAlchemyGenerator {
     private readonly ir: IrSchema,
     private readonly dialect: Dialect,
   ) {
-    this.cyclic = cyclicForeignKeys(ir.relations);
+    const views = new Set(ir.models.filter((m) => m.isView).map((m) => m.name));
+    this.cyclic = cyclicForeignKeys(ir.relations.filter((r) => r.kind === 'many-to-many' || !(views.has(r.from.model) || views.has(r.to.model))));
   }
 
   run(): AdapterOutput {
@@ -203,6 +205,9 @@ class SqlAlchemyGenerator {
     };
     if (plan.tableVar !== null) {
       this.diagnostics.info('IGNORED_MODEL', `@@ignore: emitted as the table ${plan.tableVar} without a mapped class`, { model: model.name });
+    }
+    if (model.isView) {
+      this.diagnostics.info('VIEW', 'The view is mapped with info={"is_view": True}; leave it out of create_all and migrations', { model: model.name });
     }
     for (const field of columnFields(model)) {
       const type = this.columnType(field, model);
@@ -375,6 +380,7 @@ class SqlAlchemyGenerator {
     }
     out.push(...this.tableConstraints(plan).map((c) => `    ${c},`));
     if (model.schema !== null) out.push(`    schema=${pyString(model.schema)},`);
+    if (model.isView) out.push('    info={"is_view": True},');
     out.push(')');
     return out;
   }
@@ -398,9 +404,10 @@ class SqlAlchemyGenerator {
     const { model } = plan;
     // `@ignore` columns are declared on the table only, and excluded from the mapping in `__mapper_args__`.
     const ignored = [...plan.columns.values()].filter((c) => c.field.isIgnored);
-    const args = [...this.tableConstraints(plan), ...(model.schema === null ? [] : [`{"schema": ${pyString(model.schema)}}`])];
+    const options = this.tableOptions(model);
+    const args = [...this.tableConstraints(plan), ...(options.length === 0 ? [] : [`{${options.join(', ')}}`])];
     if (ignored.length === 0 && args.length === 0) return [];
-    if (ignored.length === 0 && args.length === 1 && model.schema !== null) return [`    __table_args__ = ${args[0]}`];
+    if (ignored.length === 0 && args.length === 1 && options.length > 0) return [`    __table_args__ = ${args[0]}`];
     return [
       '    __table_args__ = (',
       ...ignored.flatMap((c) => [...comment(c.field.documentation, '        '), `        ${this.renderCoreColumn(plan, c)},`]),
@@ -409,9 +416,22 @@ class SqlAlchemyGenerator {
     ];
   }
 
-  /** Composite primary key, uniques, indexes and composite foreign keys. */
+  private tableOptions(model: IrModel): string[] {
+    return [
+      ...(model.schema === null ? [] : [`"schema": ${pyString(model.schema)}`]),
+      ...(model.isView ? ['"info": {"is_view": True}'] : []),
+    ];
+  }
+
+  /** The database has no foreign key for a relation with a view on either side. */
+  private touchesView(relation: IrForeignKeyRelation): boolean {
+    return [relation.from, relation.to].some((end) => this.models.get(end.model)?.model.isView === true);
+  }
+
+  /** Composite primary key, uniques, indexes and composite foreign keys. Views have none of them. */
   private tableConstraints(plan: ModelPlan): string[] {
     const { model } = plan;
+    if (model.isView) return [];
     const args: string[] = [];
     const constraint = (kind: string, fields: readonly string[], render: (columns: string) => string) => {
       const columns = this.dbColumns(plan, fields);
@@ -433,7 +453,7 @@ class SqlAlchemyGenerator {
       constraint('Index', index.fields, (cols) => `sa.Index(${pyString(index.dbName)}, ${cols}${prefix})`);
     }
     for (const relation of this.ir.relations) {
-      if (relation.kind === 'many-to-many' || relation.from.model !== model.name || relation.fields.length < 2) continue;
+      if (relation.kind === 'many-to-many' || relation.from.model !== model.name || relation.fields.length < 2 || this.touchesView(relation)) continue;
       const target = this.models.get(relation.to.model);
       const local = this.dbColumns(plan, relation.fields);
       const remote = target === undefined ? undefined : this.dbColumns(target, relation.references);
@@ -469,7 +489,7 @@ class SqlAlchemyGenerator {
   private singleColumnForeignKeys(model: IrModel, field: string): string[] {
     const keys: string[] = [];
     for (const relation of this.ir.relations) {
-      if (relation.kind === 'many-to-many' || relation.from.model !== model.name) continue;
+      if (relation.kind === 'many-to-many' || relation.from.model !== model.name || this.touchesView(relation)) continue;
       if (relation.fields.length !== 1 || relation.fields[0] !== field) continue;
       const target = this.models.get(relation.to.model);
       const column = target === undefined ? undefined : this.dbColumns(target, relation.references)?.[0];
@@ -583,6 +603,10 @@ class SqlAlchemyGenerator {
       ...this.backPopulates(other),
       `foreign_keys=${pyString(`[${fkAttrs.map((a) => `${owner.className}.${a}`).join(', ')}]`)}`,
     ];
+    if (this.touchesView(relation)) {
+      const pairs = relation.references.map((r, i) => `${target.className}.${target.columns.get(r)?.attr ?? r} == ${owner.className}.${fkAttrs[i]}`);
+      args.push(`primaryjoin=${pyString(pairs.length === 1 ? pairs[0]! : `and_(${pairs.join(', ')})`)}`);
+    }
     if (relation.isSelfRelation && isOwnerSide) {
       const remote = relation.references.map((r) => `${target.className}.${target.columns.get(r)?.attr ?? r}`);
       args.push(`remote_side=${pyString(`[${remote.join(', ')}]`)}`);
@@ -643,7 +667,9 @@ function generate(ir: IrSchema, options?: SqlAlchemyOptions): AdapterOutput {
     return { files: [], diagnostics: diagnostics.items };
   }
   const dialect = provider !== null && Object.hasOwn(DIALECTS, provider) ? DIALECTS[provider]! : 'generic';
-  const output = new SqlAlchemyGenerator(ir, dialect).run();
+  const supported = skipViews(ir, 'A view without @unique is skipped; a mapped class needs a primary key', (view) => !view.isIgnored && view.uniques.length === 0);
+  const generated = new SqlAlchemyGenerator(supported.ir, dialect).run();
+  const output = { files: generated.files, diagnostics: [...supported.diagnostics, ...generated.diagnostics] };
   if (dialect === 'generic') {
     const message =
       provider === null
@@ -654,4 +680,4 @@ function generate(ir: IrSchema, options?: SqlAlchemyOptions): AdapterOutput {
   return output;
 }
 
-export const sqlalchemyAdapter: Adapter<SqlAlchemyOptions> = { name: 'sqlalchemy', generate };
+export const sqlalchemyAdapter: Adapter<SqlAlchemyOptions> = { name: 'sqlalchemy', supportsViews: true, generate };

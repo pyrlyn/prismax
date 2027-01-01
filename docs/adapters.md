@@ -79,6 +79,11 @@ The contract (`src/core/adapter.ts`):
   constraints) and leave them out of whatever mirrors the client (mapped classes, structs,
   relation helpers). What they emit or skip is reported with a diagnostic. See
   [[sqlalchemy#How it works|sqlalchemy.md]] and [[diesel#How it works|diesel.md]].
+- Views (`isView` on models) reach only adapters that set `supportsViews: true`, today `diesel`
+  and `sqlalchemy`. For every other adapter, the package's `generate` and the CLI remove them
+  first, together with the relation fields that point to them, and report each one with a
+  `SKIPPED_VIEW` warning. Code that calls `adapter.generate(ir)` directly has to call
+  `skipViews(ir, reason)` itself.
 
 `src/adapters/shared.ts` holds small helpers that several adapters use: unique identifier
 claiming, documentation lines and the `@generated` header.

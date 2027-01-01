@@ -19,6 +19,8 @@ export interface RecoveredModel {
   readonly indexes: readonly DmmfIndex[];
   /** `@@ignore`. */
   readonly isIgnored: boolean;
+  /** A `view` block; the engine's datamodel does not tell views from models. */
+  readonly isView: boolean;
   /** Names of fields with `@ignore`. */
   readonly ignoredFields: ReadonlySet<string>;
   /** `@relation(map: ...)` per relation field name. */
@@ -224,6 +226,7 @@ function recoverModel(model: ScanModel, context: Context): RecoveredModel {
     },
     indexes: indexesOf(model),
     isIgnored: blockAttr('ignore') !== undefined,
+    isView: model.keyword === 'view',
     ignoredFields: new Set(model.fields.filter((f) => attribute(f.attributes, 'ignore') !== undefined).map((f) => f.name)),
     foreignKeyNames,
   };
