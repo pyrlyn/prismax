@@ -48,12 +48,38 @@ adapters your installed version includes.
 
 The SQL contract bridge covers PostgreSQL public tables and unqualified SQLite tables with mapped
 model/column names, supported scalar codecs, nullable fields, IDs, unique
-constraints, and autoincrement. It rejects unsupported targets and
-representations, including foreign keys, relations, secondary indexes and
-other defaults (including client-side execution rules and extension metadata), instead of silently
-dropping them. Individual adapters may support less; for example, Drizzle rejects unique indexes.
+constraints, autoincrement, relations with their foreign keys, and secondary indexes.
+Individual adapters may support less; for example, Drizzle rejects relations and all indexes. An
+adapter that cannot express one of them reports it as a diagnostic.
 The MongoDB contract reader has its own [[prisma8-mongo|supported subset]]. These fixtures do not
 imply full Prisma 8 coverage.
+
+### Relations and foreign keys
+
+Every foreign key of a table needs one relation field on each side, so declare both sides in the
+Prisma schema. The bridge keeps the constraint name and the referential actions. Prisma 8 leaves
+an action out of the contract when it is `NO ACTION`; the bridge passes on `NoAction` and not the
+older defaults (`Restrict`, `SetNull` and `Cascade`). One-to-one, one-to-many, self relations,
+several relations between two models and composite foreign keys are covered.
+
+### Secondary indexes
+
+Ordinary indexes on one or more columns reach the adapters with the exact name from the contract,
+including the indexes that Prisma 8 adds for foreign keys.
+
+### What is still rejected
+
+The bridge stops before it writes anything when a contract has:
+
+- enums, scalar lists, check constraints, and parametrized or other types, such as
+  `Varchar(80)`, `Json` (`pg/json@1`), `Decimal` and date or time types on PostgreSQL;
+- column defaults other than autoincrement, and client-side generated defaults;
+- a relation that is declared on one side only, a relation without a foreign key, or a
+  many-to-many relation;
+- a named foreign key on SQLite;
+- an index with a method (`type`), options, an expression, a condition or a sort order, and a
+  unique index that is not a unique constraint;
+- tables outside the `public` namespace, extensions, and views, which Prisma 8 itself refuses.
 
 ## PostgreSQL end-to-end tests
 
@@ -70,7 +96,7 @@ The test runs the published CLI entry point with `--config`, invokes real Prisma
 emission, compiles the generated Rust, and exercises insert, read, update, reread, and delete.
 It deliberately excludes `public` from the search path to verify schema-qualified SQL, and
 rolls back all writes and DDL. This test covers the simple `User` contract, not relations or
-secondary indexes.
+secondary indexes. Those are checked at generation level, see [[e2e-schema-coverage]].
 
 The same service runs the Prisma 8 SQLAlchemy fixture, using pytest
 and [hash-pinned dependencies](../test/prisma8-sqlalchemy-e2e/requirements.txt),
@@ -115,8 +141,8 @@ For MySQL 8.4 use the `@prisma/orm-mysql` 8.0.1-ea.0 facade and enable
 `prismax generate --config prisma.config.ts --generator sqlalchemy --out generated`.
 The bridge currently covers unbound tables with signed `Int`, supported `String`
 lengths, nullable JSON, mapped names, primary and unique constraints, and autoincrement.
-Unsupported adapters, relations, secondary indexes, and unhandled defaults or physical
-types fail before output. This is not MySQL support for other Prismax adapters.
+Relations, foreign keys and secondary indexes pass the bridge too, but this fixture does not test
+them. Unsupported adapters and unhandled defaults or physical types fail before output. This is not MySQL support for other Prismax adapters.
 
 In CI the [MySQL fixture](../test/prisma8-mysql-e2e/test_mysql.py) uses an isolated,
 digest-pinned Oracle MySQL Community 8.4.13 service. The pinned pytest environment
