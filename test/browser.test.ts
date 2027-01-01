@@ -46,14 +46,13 @@ describe('the browser build, run without Node.js', () => {
     build = mkdtempSync(join(tmpdir(), 'prismax-browser-'));
     const tsc = join(dirname(require.resolve('typescript/package.json')), 'bin/tsc');
     execFileSync(process.execPath, [tsc, '-p', 'tsconfig.build.json', '--outDir', build], { cwd: root });
-    const engine = join(dirname(require.resolve('@prisma/prisma-schema-wasm')), 'prisma_schema_build_bg.wasm');
     // Beside the build, as a page's script is.
     const script = join(build, 'page.mjs');
     copyFileSync(join(root, 'test/browser/page.mjs'), script);
     const host = pathToFileURL(join(root, 'test/browser/host.mjs')).href;
     const output = execFileSync(
       process.execPath,
-      ['--import', host, script, engine],
+      ['--import', host, script],
       { input: JSON.stringify({ engineUrl, schemas, valid, invalid, panicking }), encoding: 'utf8', maxBuffer: 1 << 28 },
     );
     page = JSON.parse(output) as PageResults;

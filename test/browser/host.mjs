@@ -2,13 +2,15 @@
  * Makes a Node.js process look like a browser page to the modules it runs: no globals of Node.js,
  * and a module can import only other files of the build. Loaded before the page.
  *
- *   node --import host.mjs <build dir>/page.mjs <engine .wasm> < input.json > results.json
+ *   node --import host.mjs <build dir>/page.mjs < input.json > results.json
  */
 import { readFile } from 'node:fs/promises';
-import { registerHooks } from 'node:module';
+import { createRequire, registerHooks } from 'node:module';
+import { dirname, join } from 'node:path';
 import { text } from 'node:stream/consumers';
 
-const engine = process.argv[2];
+const enginePackage = createRequire(import.meta.url).resolve('@prisma/prisma-schema-wasm');
+const engine = join(dirname(enginePackage), 'prisma_schema_build_bg.wasm');
 const { stdin, stdout } = process;
 
 globalThis.input = JSON.parse(await text(stdin));
