@@ -22,9 +22,9 @@ prismax generate --config prisma.config.ts --generator peewee --out generated
 
 Call `generated.models.bind_sqlite(peewee.SqliteDatabase("app.sqlite"))` before using the
 models. Importing generated code does not open or provision a database. The adapter
-uses the existing schema: it does not generate migrations, indexes or constraints,
-relation helpers, defaults (except an auto-incrementing Int ID), or Prisma Client's
-`@updatedAt` behavior. Do not use `create_tables()` as a Prisma migration replacement.
+uses the existing schema: it does not generate migrations, indexes or constraints
+(reported as `OMITTED_INDEX`), relation helpers, defaults (except an auto-incrementing Int ID),
+or Prisma Client's `@updatedAt` behavior. Do not use `create_tables()` as a Prisma migration replacement.
 
 Mapped table and column names, nullable values, `String`, `Boolean`, `Int`, `BigInt`,
 `Float`, `Bytes`, and single or compound keys made of required Int, BigInt or String

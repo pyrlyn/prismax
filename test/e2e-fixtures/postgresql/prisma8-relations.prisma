@@ -1,0 +1,43 @@
+// use prisma-8
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+model User {
+  id Int @id
+  email String @unique
+  managerId Int? @map("manager_id")
+  manager User? @relation("Team", fields: [managerId], references: [id], onDelete: SetNull)
+  reports User[] @relation("Team")
+  profile Profile?
+  posts Post[] @relation("Author")
+  reviews Post[] @relation("Reviewer")
+  @@map("users")
+}
+
+model Profile {
+  id Int @id
+  userId Int @unique
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+}
+
+model Post {
+  tenant Int
+  number Int
+  authorId Int @map("author_id")
+  reviewerId Int?
+  title String
+  author User @relation("Author", fields: [authorId], references: [id], onDelete: Restrict, map: "post_author_fk")
+  reviewer User? @relation("Reviewer", fields: [reviewerId], references: [id])
+  comments Comment[]
+  @@id([tenant, number])
+  @@index([authorId, title])
+  @@index([title], map: "post_title_ix")
+}
+
+model Comment {
+  id Int @id
+  tenant Int
+  number Int
+  post Post @relation(fields: [tenant, number], references: [tenant, number], onDelete: Cascade)
+}

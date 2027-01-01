@@ -86,13 +86,39 @@ try {
   assert.match(py, /UniqueConstraint\("owner", "value"/);
   assert.match(py, /"schema": "public"/);
 
+  for (const label of ['index', 'relation']) {
+    const schema = join(root, 'test/e2e-fixtures/postgresql', 'prisma8-' + label + '.prisma');
+    const { indexes, foreignKeys } = entries(emit(label, schema)).table[label === 'index' ? 'Item' : 'Child'];
+    const models = readFileSync(join(generate(label, schema, 'sqlalchemy'), 'models.py'), 'utf8');
+    assert.equal(indexes.length, 1);
+    assert.ok(models.includes(`sa.Index("${indexes[0].name}", "${indexes[0].columns[0]}")`), models);
+    assert.equal(foreignKeys.length, label === 'index' ? 0 : 1);
+    if (label === 'relation') assert.match(models, /sa\.ForeignKey\("public\.Parent\.id", name="Child_parentId_fkey"\)/);
+  }
+
+  const relations = join(root, 'test/e2e-fixtures/postgresql/prisma8-relations.prisma');
+  emit('relations', relations);
+  const related = readFileSync(join(generate('relations', relations, 'sqlalchemy'), 'models.py'), 'utf8');
+  for (const expected of [
+    'sa.ForeignKey("public.users.id", ondelete="SET NULL", name="users_manager_id_fkey")',
+    'sa.ForeignKey("public.users.id", ondelete="CASCADE", onupdate="CASCADE", name="Profile_userId_fkey")',
+    'sa.ForeignKey("public.users.id", ondelete="RESTRICT", name="post_author_fk")',
+    'sa.ForeignKey("public.users.id", name="Post_reviewerId_fkey")', // No action in the source: none here.
+    '["public.Post.tenant", "public.Post.number"], ondelete="CASCADE"',
+    'sa.Index("post_title_ix", "title")',
+    'remote_side="[User.id]"',
+  ]) assert.ok(related.includes(expected), 'Missing ' + expected);
+  const joined = readFileSync(join(generate('relations', relations, 'diesel'), 'schema.rs'), 'utf8');
+  assert.match(joined, /joinable!\(profile -> user \(user_id\)\)/);
+  generate('relations', relations, 'drizzle', /UNSUPPORTED_RELATION[\s\S]*UNSUPPORTED_INDEX|UNSUPPORTED_INDEX[\s\S]*UNSUPPORTED_RELATION/);
+
   const bridgeLimits = [
     ['array', /unsupported storage property checks/],
     ['enum', /Unsupported Prisma 8 storage entries/],
-    ['index', /foreign keys and secondary indexes are not supported/],
+    ['index-method', /unsupported property type/],
     ['json', /unsupported or inconsistent Prisma 8 field codec pg\/json@1/],
     ['literal', /unsupported Prisma 8 default/],
-    ['relation', /relations are not supported/],
+    ['one-sided-relation', /Declare both sides of the relation/],
     ['varchar', /unsupported physical column properties/],
   ];
   for (const [label, diagnostic] of bridgeLimits) {
@@ -112,7 +138,7 @@ try {
   emit('view', join(negative, 'view.prisma'), [
     ['PSL_UNSUPPORTED_TOP_LEVEL_BLOCK', /view/],
   ]);
-  console.log(`Official Prisma 8 PostgreSQL scope: scalar and compound generation, ${bridgeLimits.length} source-valid bridge rejections, and three official source gates verified.`);
+  console.log(`Official Prisma 8 PostgreSQL scope: scalar, compound, relation and index generation, ${bridgeLimits.length} source-valid bridge rejections, and three official source gates verified.`);
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

@@ -116,6 +116,7 @@ See `src/adapters/diesel/types.ts` for the full table.
 | `JOIN_TABLE_SKIPPED` | warning | A many-to-many side refers to a skipped model |
 | `TOO_MANY_COLUMNS` | warning | More than 32 columns: enable Diesel's `64-column-tables`/`128-column-tables` feature |
 | `PRIMARY_KEY_FROM_UNIQUE` | info | No `@id`; a unique constraint is used as the Diesel primary key |
+| `OMITTED_INDEX` | info | The model has `@@index`/`@@fulltext`; Diesel does not model indexes |
 | `IGNORED_MODEL` | info | `@@ignore` model: `table!` only, no struct |
 | `IGNORED_MODEL_SKIPPED` | warning | `@@ignore` model without a usable key; no `table!` |
 | `SQLITE_DATETIME` | info | See limitations |
@@ -182,8 +183,8 @@ pnpm compile-check                                # optional: cargo check the ge
   omitted with a warning, and a model is skipped if such a column is part of its primary key.
 - Defaults are not represented in `schema.rs` (Diesel has no notion of them). Client-side defaults
   (`uuid()`, `cuid()`, ...) must be filled in by your code.
-- Indexes and unique constraints are not represented (Diesel does not model them); use
-  migrations for DDL.
+- Indexes, unique constraints and referential actions are not represented (Diesel does not model
+  them); use migrations for DDL. Omitted indexes are reported as `OMITTED_INDEX`.
 - A struct without its `@ignore` columns does not match `table.load::<Struct>()`, which selects
   every column. Select with `Struct::as_select()`. Inserting it leaves the ignored columns to
   their database default.

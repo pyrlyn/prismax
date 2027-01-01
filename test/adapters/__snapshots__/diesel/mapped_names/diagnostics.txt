@@ -1,1 +1,1 @@
-(no diagnostics)
+info[OMITTED_INDEX] HTTPLog: Diesel does not model indexes; keep them in the database: http_status_idx
