@@ -314,6 +314,11 @@ class DieselGenerator {
         model: model.name,
       });
     }
+    if (model.indexes.length > 0) {
+      this.diagnostics.info('OMITTED_INDEX', `Diesel does not model indexes; keep them in the database: ${model.indexes.map((i) => i.dbName).join(', ')}`, {
+        model: model.name,
+      });
+    }
     this.tables.set(model.name, table);
   }
 

@@ -73,7 +73,118 @@ function mysqlScalar(type: JsonObject, column: JsonObject, codec: string): strin
   return undefined;
 }
 
-function fromContract(raw: unknown, adapter: string): string {
+const actions: Readonly<Record<string, string>> = {
+  noAction: 'NoAction', restrict: 'Restrict', cascade: 'Cascade', setNull: 'SetNull', setDefault: 'SetDefault',
+};
+
+function onlyKeys(value: JsonObject, allowed: readonly string[], where: string): void {
+  for (const key of Object.keys(value)) {
+    if (!allowed.includes(key)) throw new Error(where + ': unsupported property ' + key + '.');
+  }
+}
+
+/** One contract model, before its relations are added. */
+interface ContractModel {
+  readonly name: string;
+  readonly tableName: string;
+  readonly table: JsonObject;
+  /** Column name to field name. */
+  readonly names: ReadonlyMap<string, string>;
+  readonly relations: JsonObject;
+  /** PSL fields and block attributes. */
+  readonly fields: string[];
+  readonly attributes: string[];
+}
+
+function fieldNames(model: ContractModel, value: unknown, where: string): readonly string[] {
+  const columns = list(value, where);
+  if (columns.length === 0) throw new Error(model.name + ': empty ' + where + '.');
+  return columns.map((column) => {
+    const field = typeof column === 'string' ? model.names.get(column) : undefined;
+    if (field === undefined) throw new Error(model.name + ': ' + where + ' must name mapped columns without options.');
+    return field;
+  });
+}
+
+function addIndexes(model: ContractModel): void {
+  for (const value of list(model.table['indexes'], 'indexes')) {
+    const index = object(value, 'index');
+    // `prefix` only says how Prisma 8 derived the name. Methods, expressions, predicates and sort
+    // orders have no place in the IR, so they stay rejected.
+    onlyKeys(index, ['name', 'prefix', 'columns', 'unique'], model.name + ' index');
+    if (index['unique'] !== false) throw new Error(model.name + ': unsupported unique index.');
+    model.attributes.push('  @@index([' + fieldNames(model, index['columns'], 'index columns').join(', ') + '], map: '
+      + JSON.stringify(text(index['name'], 'index name')) + ')');
+  }
+}
+
+/** Finds the one unused relation field of `model` that joins these fields to `target`. */
+function takeRelation(model: ContractModel, used: Set<string>, namespace: string, target: string,
+  cardinalities: readonly string[], local: readonly string[], remote: readonly string[]): JsonObject & { readonly field: string } {
+  const same = (value: unknown, expected: readonly string[]) => JSON.stringify(value) === JSON.stringify(expected);
+  const found = Object.entries(model.relations).flatMap(([key, value]) => {
+    const relation = object(value, model.name + '.' + key);
+    const to = object(relation['to'], 'relation target');
+    const on = object(relation['on'], 'relation fields');
+    return to['model'] === target && to['namespace'] === namespace && !used.has(model.name + '.' + key)
+      && cardinalities.includes(String(relation['cardinality'])) && same(on['localFields'], local) && same(on['targetFields'], remote)
+      ? [{ ...relation, field: identifier(key, 'relation field name') }] : [];
+  });
+  const relation = found[0];
+  if (relation === undefined || found.length > 1) {
+    throw new Error(model.name + ': expected exactly one relation field to ' + target + ' for the foreign key on ('
+      + local.join(', ') + ') = (' + remote.join(', ') + '). Declare both sides of the relation in the Prisma schema.');
+  }
+  onlyKeys(relation, ['field', 'to', 'cardinality', 'nullable', 'on'], model.name + '.' + relation.field);
+  used.add(model.name + '.' + relation.field);
+  return relation;
+}
+
+function addForeignKeys(model: ContractModel, models: readonly ContractModel[], used: Set<string>, namespace: string, sqlite: boolean): void {
+  for (const value of list(model.table['foreignKeys'], 'foreignKeys')) {
+    const key = object(value, 'foreign key');
+    onlyKeys(key, ['source', 'target', 'name', 'onDelete', 'onUpdate', 'index'], model.name + ' foreign key');
+    const source = object(key['source'], 'foreign key source');
+    const target = object(key['target'], 'foreign key target');
+    onlyKeys(target, ['namespaceId', 'tableName', 'columns'], model.name + ' foreign key target');
+    const other = models.find((candidate) => candidate.tableName === target['tableName']);
+    if (other === undefined || source['tableName'] !== model.tableName
+      || source['namespaceId'] !== namespace || target['namespaceId'] !== namespace) {
+      throw new Error(model.name + ': unsupported or inconsistent foreign key tables.');
+    }
+    // The supporting index is listed in `indexes`, `uniques` or `primaryKey` too; only check that it is there.
+    const support = key['index'];
+    if (support !== undefined && support !== false) {
+      const name = object(support, 'foreign key index')['name'];
+      if (name !== undefined && !list(model.table['indexes'], 'indexes').some((index) => object(index, 'index')['name'] === name)) {
+        throw new Error(model.name + ': the foreign key refers to an unknown index.');
+      }
+    }
+    const fields = fieldNames(model, source['columns'], 'foreign key columns');
+    const references = fieldNames(other, target['columns'], 'foreign key columns');
+    const from = takeRelation(model, used, namespace, other.name, ['N:1', '1:1'], fields, references);
+    const to = takeRelation(other, used, namespace, model.name, ['1:N', '1:1'], references, fields);
+    // An omitted action means NO ACTION in Prisma 8, but Restrict, SetNull or Cascade in the older language.
+    const action = (property: 'onDelete' | 'onUpdate'): string => {
+      const name = key[property] ?? 'noAction';
+      if (typeof name !== 'string' || !Object.hasOwn(actions, name)) throw new Error(model.name + ': unsupported referential action.');
+      return property + ': ' + actions[name];
+    };
+    // The contract has no relation names; a name of our own keeps several relations between two models apart.
+    const relationName = JSON.stringify(model.name + '_' + from.field);
+    const args = [relationName, 'fields: [' + fields.join(', ') + ']', 'references: [' + references.join(', ') + ']',
+      action('onDelete'), action('onUpdate')];
+    if (key['name'] !== undefined) {
+      if (sqlite) throw new Error(model.name + ': named foreign keys are not supported for SQLite.');
+      args.push('map: ' + JSON.stringify(text(key['name'], 'foreign key name')));
+    }
+    model.fields.push('  ' + from.field + ' ' + other.name + (from['nullable'] === true ? '?' : '') + ' @relation(' + args.join(', ') + ')');
+    other.fields.push('  ' + to.field + ' ' + model.name + (to['cardinality'] === '1:N' ? '[]' : '?') + ' @relation(' + relationName + ')');
+  }
+}
+
+/** Translate an SQL contract to PSL; throws instead of dropping anything it cannot express. */
+export function prisma8SqlToPsl(raw: unknown, adapter: string): string {
   const contract = object(raw, 'root');
   const sqlite = contract['target'] === 'sqlite';
   const mysql = contract['target'] === 'mysql';
@@ -114,12 +225,11 @@ function fromContract(raw: unknown, adapter: string): string {
   const psl = [unbound
     ? 'datasource db {\n  provider = "' + (mysql ? 'mysql' : 'sqlite') + '"\n}'
     : 'datasource db {\n  provider = "postgresql"\n  schemas = ["public"]\n}'];
+  const parsed: ContractModel[] = [];
   for (const [modelName, modelValue] of Object.entries(models)) {
     const name = identifier(modelName, 'model name');
     const model = object(modelValue, name);
-    if (Object.keys(object(model['relations'], 'relations')).length !== 0) {
-      throw new Error(name + ': relations are not supported by the initial Prisma 8 bridge.');
-    }
+    const relations = object(model['relations'], 'relations');
     const binding = object(model['storage'], 'model storage');
     const tableName = text(binding['table'], 'table name');
     const root = object(roots[tableName], 'model root');
@@ -137,9 +247,6 @@ function fromContract(raw: unknown, adapter: string): string {
       if (!['columns', 'primaryKey', 'foreignKeys', 'uniques', 'indexes'].includes(key)) {
         throw new Error(name + ': unsupported storage property ' + key + '.');
       }
-    }
-    if (list(table['foreignKeys'], 'foreignKeys').length || list(table['indexes'], 'indexes').length) {
-      throw new Error(name + ': foreign keys and secondary indexes are not supported by the initial Prisma 8 bridge.');
     }
     const columns = object(table['columns'], 'columns');
     const fields = object(model['fields'], 'fields');
@@ -205,14 +312,24 @@ function fromContract(raw: unknown, adapter: string): string {
       const mapped = entry['name'] === undefined ? '' : ', map: ' + JSON.stringify(text(entry['name'], 'constraint name'));
       return '  @@' + attribute + '([' + fields.join(', ') + ']' + mapped + ')';
     };
-    lines.push(constraint(table['primaryKey'], 'id'));
-    for (const unique of list(table['uniques'], 'uniques')) lines.push(constraint(unique, 'unique'));
-    if (tableName !== name) lines.push('  @@map(' + JSON.stringify(tableName) + ')');
-    if (!unbound) lines.push('  @@schema("public")');
-    psl.push('model ' + name + ' {\n' + lines.join('\n') + '\n}');
+    const attributes = [constraint(table['primaryKey'], 'id')];
+    for (const unique of list(table['uniques'], 'uniques')) attributes.push(constraint(unique, 'unique'));
+    if (tableName !== name) attributes.push('  @@map(' + JSON.stringify(tableName) + ')');
+    if (!unbound) attributes.push('  @@schema("public")');
+    parsed.push({ name, tableName, table, names, relations, fields: lines, attributes });
   }
   if (seen.size === 0 || seen.size !== Object.keys(tables).length || seen.size !== Object.keys(roots).length) {
     throw new Error('The Prisma 8 contract has no mapped models or contains unmapped tables.');
+  }
+  const used = new Set<string>();
+  for (const model of parsed) {
+    addIndexes(model);
+    addForeignKeys(model, parsed, used, namespace, sqlite);
+  }
+  for (const { name, relations, fields, attributes } of parsed) {
+    const rest = Object.keys(relations).filter((key) => !used.has(name + '.' + key));
+    if (rest.length > 0) throw new Error(name + ': unsupported relations without a foreign key: ' + rest.join(', ') + '.');
+    psl.push('model ' + name + ' {\n' + [...fields, ...attributes].join('\n') + '\n}');
   }
   return psl.join('\n\n') + '\n';
 }
@@ -248,7 +365,7 @@ export function loadPrisma8Schema(configPath: string, cwd: string, adapter: stri
     }
     const emitted: unknown = JSON.parse(readFileSync(join(workspace, 'contract.json'), 'utf8'));
     const envelope = object(emitted, 'root');
-    return envelope['targetFamily'] === 'mongo' ? prisma8MongoToPsl(emitted) : fromContract(emitted, adapter);
+    return envelope['targetFamily'] === 'mongo' ? prisma8MongoToPsl(emitted) : prisma8SqlToPsl(emitted, adapter);
   } finally {
     rmSync(workspace, { recursive: true, force: true });
   }

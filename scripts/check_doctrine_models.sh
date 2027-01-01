@@ -39,4 +39,4 @@ reject() {
 }
 
 reject default 'unsupported Prisma 8 default'
-reject relation 'relations are not supported by the initial Prisma 8 bridge'
+reject relation 'DOCTRINE_UNSUPPORTED_RELATION'
