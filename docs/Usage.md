@@ -81,11 +81,44 @@ Files are processed together in the supplied order. Paths use forward slashes an
 the schema root. The library does not read the filesystem, and diagnostic offsets are relative to
 the named file. Use `validateSchemaFiles` for validation only and `getDmmfFromFiles` for full DMMF.
 
-Entry points:
+### In a browser
+
+Import from `prisma-x/browser`. It has the same functions and one more, `init`, which loads
+Prisma's engine. The engine is one `.wasm` file of about 3 MB. Wait for `init` once; after that
+every function works as in Node.js, without `await`.
+
+```ts
+import { generate, init } from 'prisma-x/browser';
+import { dieselAdapter } from 'prisma-x/adapters/diesel';
+
+await init('/prisma_schema_build_bg.wasm');
+const result = generate(source, dieselAdapter);
+```
+
+The page must be able to load that file. It is `src/prisma_schema_build_bg.wasm` in the package
+`@prisma/prisma-schema-wasm`, and its version must be the one in the `dependencies` of `prisma-x`.
+Copy it to the files your server publishes, or let a bundler give you its URL. With Vite, after
+you add the package to your own dependencies:
+
+```ts
+import engineUrl from '@prisma/prisma-schema-wasm/src/prisma_schema_build_bg.wasm?url';
+
+await init(engineUrl);
+```
+
+`init` takes a URL, a `Response`, the bytes of the file or a compiled `WebAssembly.Module`. It
+fails when the file cannot be loaded or is another engine. A call before `init` has finished
+throws an error that says so.
+
+A page with a Content Security Policy must allow `'wasm-unsafe-eval'` in `script-src`. The command
+line and [[prisma8|Prisma 8 contracts]] need Node.js.
+
+### Entry points
 
 | Import | Provides |
 | --- | --- |
 | `prisma-x` | `parseSchema`, `validate`, `getDmmf`, `generate`, the named-file functions listed above, `buildIr`, the name helpers, `formatDiagnostic`, `findRelation`, `DiagnosticBag`, `SchemaError` and the AST, DMMF, IR and adapter types |
+| `prisma-x/browser` | The same for a browser, and `init` |
 | `prisma-x/adapters/diesel` | `dieselAdapter` |
 | `prisma-x/adapters/sqlalchemy` | `sqlalchemyAdapter` |
 

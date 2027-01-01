@@ -1,12 +1,16 @@
 /**
  * Internal bridge to `@prisma/prisma-schema-wasm`.
  *
- * This is the only module that touches the wasm package. Nothing here is part
- * of the public API: callers get plain strings back, or a classified failure.
+ * This is the only module that calls the wasm package; `engine-node.ts` and `engine-web.ts` load
+ * it. Nothing here is part of the public API: callers get plain strings back, or a classified
+ * failure.
  */
-import { createRequire } from 'node:module';
 
-type WasmModule = typeof import('@prisma/prisma-schema-wasm');
+/** The engine functions this library uses. */
+export type Engine = Pick<
+  typeof import('@prisma/prisma-schema-wasm'),
+  'get_config' | 'get_datamodel' | 'get_dmmf' | 'lint' | 'validate'
+>;
 
 /** Shape of the global hook the wasm panic handler writes into. */
 interface PanicRegistry {
@@ -23,7 +27,8 @@ export type WasmCallResult =
   /** The wasm module trapped (Rust panic). `message` is the panic text if captured. */
   | { readonly ok: false; readonly kind: 'panic'; readonly message: string };
 
-let wasm: WasmModule | undefined;
+let loader: (() => Engine) | undefined;
+let wasm: Engine | undefined;
 let lastPanicMessage: string | undefined;
 
 /**
@@ -42,12 +47,25 @@ function installPanicRegistry(): void {
   };
 }
 
-/** Loads the wasm module on first use, so importing this library is free. */
-function load(): WasmModule {
+/** Says how to get the engine. It is called on first use, so importing this library is free. */
+export function setEngineLoader(load: () => Engine): void {
+  loader = load;
+  wasm = undefined;
+}
+
+/** Thrown, not returned as a failure: it is a mistake in the calling code, not in a schema. */
+export class EngineNotLoadedError extends Error {
+  constructor() {
+    super('The Prisma schema engine is not loaded: wait for `init` of `prisma-x/browser` first');
+    this.name = 'EngineNotLoadedError';
+  }
+}
+
+function load(): Engine {
   if (wasm === undefined) {
+    if (loader === undefined) throw new EngineNotLoadedError();
     installPanicRegistry();
-    const require = createRequire(import.meta.url);
-    wasm = require('@prisma/prisma-schema-wasm') as WasmModule;
+    wasm = loader();
   }
   return wasm;
 }
@@ -57,7 +75,7 @@ export function isWasmLoaded(): boolean {
   return wasm !== undefined;
 }
 
-function call(fn: (mod: WasmModule) => string): WasmCallResult {
+function call(fn: (mod: Engine) => string): WasmCallResult {
   const mod = load();
   lastPanicMessage = undefined;
   try {

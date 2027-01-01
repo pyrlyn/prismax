@@ -44,11 +44,10 @@ Listed as not done in the README roadmap:
 - multi-file schemas
 - composite types (MongoDB) and views
 - running as a Prisma generator (`generator x { provider = "prismax" }`)
-- a browser build
 
 ## Scope and limits
 
-- Node.js only and synchronous.
+- Synchronous. The library runs in Node.js and, after `init`, in a browser. See [[Usage#In a browser]].
 - Single-file schemas only.
 - The output covers the data model. Neither adapter generates migrations.
 - Anything an adapter cannot express is reported as a diagnostic, not thrown.

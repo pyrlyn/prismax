@@ -8,11 +8,13 @@ tags:
 # Modules
 
 All source is under [src/](../src). The package entry points are declared in [package.json](../package.json):
-the root (`dist/index.js`) and the subpath for each [[adapters|adapter]]. The `prismax` command is `dist/cli.js`.
+the root (`dist/index.js`), `prisma-x/browser` (`dist/browser.js`) and the subpath for each [[adapters|adapter]]. The `prismax` command is `dist/cli.js`.
 
 ## Public entry point
 
-[src/index.ts](../src/index.ts) re-exports the parser functions (`parseSchema`, `validate`,
+[src/index.ts](../src/index.ts) is the entry point for Node.js and
+[src/browser.ts](../src/browser.ts) the one for browsers. Both export
+[src/api.ts](../src/api.ts), which re-exports the parser functions (`parseSchema`, `validate`,
 `getDmmf`), `generate`, everything from the core, `SchemaError`, and the AST, DMMF, diagnostic
 and result types. It exports nothing from the wasm package and does not load an adapter.
 
@@ -21,7 +23,11 @@ and result types. It exports nothing from the wasm package and does not load an 
 - [src/parser.ts](../src/parser.ts): the pipeline behind `validate`, `getDmmf` and
   `parseSchema`, and the `ParseResult` types. Depends on the wasm boundary, `ast`, `errors` and
   `spans`.
-- [src/internal/wasm.ts](../src/internal/wasm.ts): the only importer of
+- [src/engine-node.ts](../src/engine-node.ts) and [src/engine-web.ts](../src/engine-web.ts): load
+  the engine in Node.js and, with `init`, in a browser.
+- [src/internal/terminal.ts](../src/internal/terminal.ts): `stripControlSequences`, for engine
+  messages.
+- [src/internal/wasm.ts](../src/internal/wasm.ts): the only module that calls
   `@prisma/prisma-schema-wasm`. Exposes `wasmValidate`, `wasmLint`, `wasmGetDatamodel`,
   `wasmGetDmmf`, `wasmGetConfig` and `isWasmLoaded`.
 - [src/errors.ts](../src/errors.ts): `SchemaError`, `SchemaErrorCode`, `Diagnostic`,

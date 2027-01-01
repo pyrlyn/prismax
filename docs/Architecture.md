@@ -50,8 +50,9 @@ flowchart LR
 ## Design decisions
 
 - **The wasm package stays behind one module.** Only
-  [src/internal/wasm.ts](../src/internal/wasm.ts) imports `@prisma/prisma-schema-wasm`. It loads
-  the module on first use, so importing the library does not instantiate the engine, and it
+  [src/internal/wasm.ts](../src/internal/wasm.ts) calls `@prisma/prisma-schema-wasm`. The entry
+  point says how to load it: `src/engine-node.ts` or `src/engine-web.ts`. In Node.js that happens
+  on first use, so importing the library does not instantiate the engine, and it
   turns engine traps into `ENGINE_PANIC` errors. The public entry points export no wasm
   functions or types; `test/public-api.test.ts` and `test/lazy-load.test.ts` check this.
 - **Results are values.** Parser functions return `ParseResult<T>`, either
