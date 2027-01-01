@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { stripVTControlCharacters } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { adapters } from '../src/adapters/index.js';
@@ -17,12 +17,14 @@ const fixtures = join(root, 'test/fixtures');
 const schemas = readdirSync(fixtures)
   .filter((name) => name.endsWith('.prisma'))
   .map((name) => readFileSync(join(fixtures, name), 'utf8'));
+const engineUrl = 'https://example.test/engine.wasm';
 const valid = 'model A {\n  id Int @id\n}';
 const invalid = 'model A {\n  id Nope @id\n}';
 // The engine panics on a name that starts with a non-ASCII character.
 const panicking = 'model Ärger {\n  id Int @id\n}';
 
 interface PageResults {
+  readonly nodeGlobals: readonly string[];
   readonly beforeInit: string;
   readonly missingFile: string;
   readonly wrongFile: string;
@@ -45,16 +47,23 @@ describe('the browser build, run without Node.js', () => {
     const tsc = join(dirname(require.resolve('typescript/package.json')), 'bin/tsc');
     execFileSync(process.execPath, [tsc, '-p', 'tsconfig.build.json', '--outDir', build], { cwd: root });
     const engine = join(dirname(require.resolve('@prisma/prisma-schema-wasm')), 'prisma_schema_build_bg.wasm');
-    const script = join(root, 'test/browser/page.mjs');
+    // Beside the build, as a page's script is.
+    const script = join(build, 'page.mjs');
+    copyFileSync(join(root, 'test/browser/page.mjs'), script);
+    const host = pathToFileURL(join(root, 'test/browser/host.mjs')).href;
     const output = execFileSync(
       process.execPath,
-      ['--experimental-vm-modules', '--no-warnings', script, build, engine],
-      { input: JSON.stringify({ schemas, valid, invalid, panicking }), encoding: 'utf8', maxBuffer: 1 << 28 },
+      ['--import', host, script, engine],
+      { input: JSON.stringify({ engineUrl, schemas, valid, invalid, panicking }), encoding: 'utf8', maxBuffer: 1 << 28 },
     );
     page = JSON.parse(output) as PageResults;
   }, 120_000);
 
   afterAll(() => rmSync(build, { recursive: true, force: true }));
+
+  it('has no globals of Node.js', () => {
+    expect(page.nodeGlobals).toEqual([]);
+  });
 
   it('generates what the Node.js build generates, with every adapter', () => {
     expect(schemas.length).toBeGreaterThan(5);
@@ -96,6 +105,7 @@ it('strips the control sequences that Node.js strips', () => {
     'move \u001b[2J\u001b[10;5H here',
     'link \u001b]8;;https://example.test\u0007text\u001b]8;;\u0007 end',
     'Ärger \u009b31mred\u009b0m',
+    'title \u001b]0;name\u001b\\ and \u001b]0;name\u009c end',
   ]) {
     expect(stripControlSequences(text)).toBe(stripVTControlCharacters(text));
   }
