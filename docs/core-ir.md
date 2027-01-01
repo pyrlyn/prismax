@@ -25,7 +25,7 @@ adapters do not have to re-implement them:
 | --- | --- |
 | `datasource.provider`, `schemas` | `IrSchema.provider` (null without a datasource), `IrSchema.schemas` |
 | `model`, `@@map`, `@@schema`, `///` docs | `IrModel.name`, `dbName` (table name, always set), `schema`, `documentation` |
-| field, `@map` | `IrField` (`kind`: `scalar`, `enum`, `relation`, `unsupported`), `dbName` (column name, always set) |
+| field, `@map` | `IrField` (`kind`: `scalar`, `enum`, `composite`, `relation`, `unsupported`), `dbName` (column name, always set) |
 | `?`, `[]` | `isRequired`, `isList` |
 | `@db.VarChar(100)` | `IrScalarField.nativeType = { name: 'VarChar', args: ['100'] }` |
 | `@updatedAt` | `IrScalarField.isUpdatedAt` |
@@ -36,6 +36,7 @@ adapters do not have to re-implement them:
 | `@relation(fields:, references:, onDelete:, onUpdate:)` | `IrForeignKeyRelation` |
 | two list relation fields | `IrManyToManyRelation` with a resolved `joinTable` |
 | `enum`, `@map` on values, `@@map` | `IrEnum.dbName`, `values[].dbName` |
+| `type` (MongoDB embedded document) | `IrSchema.composites` (`IrCompositeType`), and fields of kind `composite` |
 | `Unsupported("circle")` | `IrUnsupportedField.type = 'circle'` |
 | `@relation(map: "fk")` | `IrForeignKeyRelation.dbName = 'fk'` |
 | `@@ignore`, `@ignore` | `IrModel.isIgnored`, `field.isIgnored`, and `isIgnored` on the relations they touch |
@@ -129,5 +130,6 @@ pnpm vitest run test/core
   (`type: Hash`) and `clustered` are not carried; only the field names and the constraint name
   are.
 - `relationMode = "prisma"` is ignored: the IR always describes database foreign keys.
-- Composite types (MongoDB) and multi-file schemas are not supported.
+- Composite types exist only for MongoDB, as in Prisma. MongoDB relation fields stay on their models,
+  but `IrSchema.relations` is empty there, because they are not SQL foreign keys or join tables.
 - Views are not supported, because the parser does not enable the `views` preview feature.

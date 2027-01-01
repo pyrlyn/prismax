@@ -1,7 +1,8 @@
 # prismax development plan
 
 ## 1. Current state
-- Milestones 1-6 of section 4 are implemented on `feat/initial-implementation` (uncommitted, pending review):
+- All milestones of section 4 are done and on `main`. Later work is in the README roadmap and in the GitHub issues.
+- The milestones delivered:
   - core IR and the `Adapter` interface
   - Diesel adapter (compile-checked against diesel 2.2 for PostgreSQL, MySQL and SQLite)
   - SQLAlchemy adapter, with no core changes
@@ -11,9 +12,10 @@
   - real-SQLAlchemy check of the generated models (`scripts/check_sqlalchemy_models.py`, `pnpm check:sqlalchemy`)
   - recovery of what the engine's datamodel omits (`@relation(map:)`, `@@ignore`, `@ignore`) from the schema text
 - `pnpm typecheck`, `pnpm build` and `pnpm test` are green. The Python script tests pass with `python3 -m unittest discover -s scripts/tests`; `pnpm test:py` runs the same tests and needs pytest. The SQLAlchemy check (SQLAlchemy 2) and the Diesel compile check pass for every fixture.
-- Public API: `parseSchema`, `validate`, `getDmmf`, `generate`, `buildIr` and the IR/adapter types. Adapters are exposed as `prisma-x/adapters/{diesel,sqlalchemy}`. Wasm stays internal (`src/internal/wasm.ts`).
-- Docs: `docs/{parser,core-ir,adapters,diesel,sqlalchemy,cli,reference-tests}.md`.
-- Open items: none from this plan. The former pipeline.yml caller was removed because it referenced a reusable workflow that no longer exists in pyrlyn/ci.
+- Public API: `parseSchema`, `validate`, `getDmmf`, `generate`, `buildIr` and the IR/adapter types. Adapters are exposed as `prisma-x/adapters/<name>`; `docs/adapters.md` lists them. Wasm stays internal (`src/internal/wasm.ts`).
+- Docs: `docs/Home.md` is the map.
+- Added after this plan: multi-file schemas, MongoDB embedded documents, more adapters, and generation from Prisma 8 contracts.
+- Open items: none from this plan.
 
 ## 2. Goal
 Convert a Prisma schema into ORM code for other ecosystems. The core is target-agnostic; output targets are pluggable adapters (adapter pattern, not "providers").
@@ -24,9 +26,9 @@ schema.prisma -> parser (wasm wrapper) -> AST/DMMF -> core -> neutral model IR -
 ```
 - **Core**: builds a neutral intermediate representation (IR): models, fields/properties, types, names (with case conversion), ids, unique/index, relations, enums, defaults, attributes. No target-specific knowledge.
 - **Adapter interface**: takes the IR and emits files (e.g. `{ path, contents }[]`) plus diagnostics for unsupported features. Adapters own type mapping and naming conventions of their target.
-- **Adapters**: Diesel (first), later SQLAlchemy or others, without changes to the core.
+- **Adapters**: Diesel first, then SQLAlchemy and others.
 
-## 4. Milestones
+## 4. Milestones (all done)
 1. Define the IR types and the `Adapter` interface; core mapping from DMMF/AST to IR; IR unit tests.
 2. Diesel adapter: `schema.rs` (`table!`, `joinable!`, `allow_tables_to_appear_in_same_query!`), model structs (`Queryable`, `Insertable`, `Selectable`, `Identifiable`, `Associations`), enums, type mapping per database (Postgres, MySQL, SQLite).
 3. Diesel adapter tests: snapshot tests per fixture schema, plus edge cases (composite ids, self-relations, many-to-many, enums, `@map`/`@@map`, unsupported types reported as diagnostics). Optionally compile-check generated Rust in CI.

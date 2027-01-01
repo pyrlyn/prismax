@@ -9,20 +9,23 @@ tags:
 
 ## How CI works
 
-The former `.github/workflows/pipeline.yml` caller was removed: it called a reusable
-workflow that no longer exists in `pyrlyn/ci`. npm publishing remains in
-`.github/workflows/publish.yml`.
+`.github/workflows/ci.yml` tests main and pull requests; see [[Build#CI and release]]. It never
+publishes.
 
 ## How publishing works
 
-`.github/workflows/publish.yml` publishes the package `prisma-x` to the public npm registry:
+The normal way is the release pull request in [[Releasing]]: the **Release** workflow creates the tag
+and the GitHub Release and publishes to npm.
 
-- Trigger: manual `workflow_dispatch` with an existing tag. The automatic release now lives in the
-  **Prepare release** and **Release** workflows; see [[Releasing]]. The former
+`.github/workflows/publish.yml` is the manual way. It publishes an existing tag of the package
+`prisma-x` to the public npm registry:
+
+- Trigger: manual `workflow_dispatch` with an existing tag. The former
   `release: published` trigger was removed so that the GitHub Release created by **Release** does
   not publish a second time.
 - The tag must equal `v<version>` from `package.json`, otherwise the job fails.
-- It runs typecheck, tests and build, then `npm publish --provenance --access public`.
+- It runs on a GitHub-hosted runner with Node.js 22 and pnpm 12.3.4: typecheck, tests and build, then
+  `npm publish --provenance --access public`.
 - Third-party actions are pinned to full commit SHAs (pyrlyn lint policy).
 - Provenance comes from GitHub OIDC (`id-token: write`), so the npm page links the package to
   the exact commit and workflow run in `pyrlyn/prismax`.
@@ -31,10 +34,8 @@ workflow that no longer exists in `pyrlyn/ci`. npm publishing remains in
 
 ### Release steps
 
-1. Bump `version` in `package.json` in a pull request and merge it.
-2. Create a GitHub release with tag `v<version>` on main, then run the `publish` workflow with that tag.
-
-Prefer the release pull request flow in [[Releasing]].
+Use the release pull request flow in [[Releasing#Release steps]]. Run `publish` with the tag only when
+the tag exists but the npm version does not, and rerunning **Release** is not possible.
 
 ### Enable or disable
 
@@ -52,10 +53,10 @@ Prefer the release pull request flow in [[Releasing]].
 ### Moving to trusted publishing
 
 npm trusted publishing (OIDC, no long-lived token) can only be set up for a package that already
-exists. After the first release: on npmjs.com open `prisma-x` -> Settings -> Trusted publisher,
-add GitHub Actions with repository `pyrlyn/prismax` and workflow `publish.yml`, then remove the
-`NODE_AUTH_TOKEN` env from the publish step, the ignore in `.github/arbitre.yaml` and the
-`NPM_TOKEN` secret.
+exists. After the first release, open `prisma-x` -> Settings -> Trusted publisher on npmjs.com and add
+GitHub Actions with repository `pyrlyn/prismax` and workflow `release.yml`. Then remove
+`NODE_AUTH_TOKEN` from its publish step. The manual `publish` workflow still needs the `NPM_TOKEN`
+secret and the ignore in `.github/arbitre.yaml`; they can go when it is set up the same way or deleted.
 
 ## Limitations
 
@@ -63,6 +64,6 @@ add GitHub Actions with repository `pyrlyn/prismax` and workflow `publish.yml`, 
   CLI command is still `prismax`.
 - No `license` field yet: the repository has no LICENSE file. Choose one before the first
   release, otherwise npm shows the package as unlicensed.
-- Custom CI jobs wait when the self-hosted Mac runner is busy or offline. Actions billing
-  problems block the GitHub-hosted jobs (lint, CodeQL, Semgrep, gate) and publishing.
+- Every job runs on a GitHub-hosted runner, so an Actions billing problem blocks both CI and
+  publishing.
 - npm provenance requires a public repository and GitHub-hosted runners.
