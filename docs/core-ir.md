@@ -25,7 +25,7 @@ adapters do not have to re-implement them:
 | --- | --- |
 | `datasource.provider`, `schemas` | `IrSchema.provider` (null without a datasource), `IrSchema.schemas` |
 | `model`, `@@map`, `@@schema`, `///` docs | `IrModel.name`, `dbName` (table name, always set), `schema`, `documentation` |
-| field, `@map` | `IrField` (`kind`: `scalar`, `enum`, `relation`, `unsupported`), `dbName` (column name, always set) |
+| field, `@map` | `IrField` (`kind`: `scalar`, `enum`, `composite`, `relation`, `unsupported`), `dbName` (column name, always set) |
 | `?`, `[]` | `isRequired`, `isList` |
 | `@db.VarChar(100)` | `IrScalarField.nativeType = { name: 'VarChar', args: ['100'] }` |
 | `@updatedAt` | `IrScalarField.isUpdatedAt` |
@@ -36,9 +36,11 @@ adapters do not have to re-implement them:
 | `@relation(fields:, references:, onDelete:, onUpdate:)` | `IrForeignKeyRelation` |
 | two list relation fields | `IrManyToManyRelation` with a resolved `joinTable` |
 | `enum`, `@map` on values, `@@map` | `IrEnum.dbName`, `values[].dbName` |
+| `type` (MongoDB embedded document) | `IrSchema.composites` (`IrCompositeType`), and fields of kind `composite` |
 | `Unsupported("circle")` | `IrUnsupportedField.type = 'circle'` |
 | `@relation(map: "fk")` | `IrForeignKeyRelation.dbName = 'fk'` |
 | `@@ignore`, `@ignore` | `IrModel.isIgnored`, `field.isIgnored`, and `isIgnored` on the relations they touch |
+| `view` | `IrModel.isView`; otherwise the same shape as a model, without a primary key |
 
 Attributes are represented structurally (as the properties above), not as raw attribute lists.
 
@@ -62,6 +64,11 @@ What `buildIr` resolves:
   keeps them and flags them with `isIgnored`. A relation is `isIgnored` when either relation
   field has `@ignore` or either model has `@@ignore`. Each adapter decides how much of an
   ignored part it emits.
+- **Views.** A `view` block (Prisma's `views` preview feature, which the schema has to enable)
+  becomes a model with `isView: true`. Prisma does not create views, and the database has no
+  constraints for them: their `uniques` and the relations that touch them only describe the data.
+  `skipViews(ir, reason)` returns an IR without the views and without the relation fields that
+  point to them.
 - **Implicit many-to-many.** Prisma's join table conventions: table `_<RelationName>`; columns
   `A` and `B`, where `A` belongs to the model whose name sorts first (for self-relations, the
   field whose name sorts first); `(A, B)` is a primary key `_<t>_AB_pkey` on PostgreSQL and a
@@ -79,6 +86,7 @@ Names helpers (`src/core/names.ts`): `splitWords`, `toSnakeCase`, `toCamelCase` 
 ```ts
 interface Adapter<Options extends AdapterOptions = AdapterOptions> {
   readonly name: string;
+  readonly supportsViews?: boolean;
   generate(ir: IrSchema, options?: Options): { files: { path: string; contents: string }[]; diagnostics: AdapterDiagnostic[] };
 }
 ```
@@ -88,8 +96,9 @@ See [[adapters|adapters.md]] for the rules adapters follow and how to write one.
 ### Public API
 
 The root entry point exports `buildIr`, the name helpers, the IR and adapter types,
-`DiagnosticBag`, `formatDiagnostic`, `findRelation` and `generate(source, adapter, options?)`.
-`generate` runs `parseSchema`, then `buildIr`, then the adapter, and returns a `ParseResult` that
+`DiagnosticBag`, `formatDiagnostic`, `findRelation`, `skipViews` and
+`generate(source, adapter, options?)`. `generate` runs `parseSchema`, then `buildIr`, then the
+adapter (without the views if the adapter does not support them), and returns a `ParseResult` that
 keeps the parser's lint warnings.
 
 ```ts
@@ -118,6 +127,8 @@ pnpm vitest run test/core
   `generatedBy`, keys and default constraint names (including truncation), referential action
   defaults, many-to-many ordering and join table names per provider, self-relations,
   `findRelation`, recovered foreign-key names and ignored parts, and IR built from hand-made ASTs.
+- `test/views.test.ts`: views in the AST and the IR, `skipViews`, and that every built-in adapter
+  generates or reports each view.
 - `test/core/names.test.ts`: word splitting and case conversion.
 - `test/public-api.test.ts`: core modules never import from `src/adapters`.
 
@@ -129,5 +140,6 @@ pnpm vitest run test/core
   (`type: Hash`) and `clustered` are not carried; only the field names and the constraint name
   are.
 - `relationMode = "prisma"` is ignored: the IR always describes database foreign keys.
-- Composite types (MongoDB) and multi-file schemas are not supported.
-- Views are not supported, because the parser does not enable the `views` preview feature.
+- Composite types exist only for MongoDB, as in Prisma. MongoDB relation fields stay on their models,
+  but `IrSchema.relations` is empty there, because they are not SQL foreign keys or join tables.
+- The IR does not carry the query behind a view: Prisma schemas do not contain it.

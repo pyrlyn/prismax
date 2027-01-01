@@ -64,6 +64,8 @@ export interface Model {
    * omits these models; they are recovered from the source.
    */
   readonly isIgnored: boolean;
+  /** Declared with `view`. Read from the source: the engine's datamodel does not say it. */
+  readonly isView: boolean;
 }
 
 export type CompositeType = Pick<Model, 'name' | 'fields' | 'documentation'>;
@@ -315,6 +317,7 @@ export function buildAst(datamodel: DmmfDatamodel, datasources: readonly Datasou
     uniqueIndexes: model.uniqueIndexes,
     indexes: indexes.filter((i) => i.model === model.name).map(toIndex),
     isIgnored,
+    isView: byName.get(model.name)?.isView ?? false,
   });
   const models = datamodel.models.map((m) => toModel(m, datamodel.indexes ?? [], false));
   const known = new Set(models.map((m) => m.name));

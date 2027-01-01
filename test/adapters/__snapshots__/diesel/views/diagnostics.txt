@@ -1,0 +1,10 @@
+warning[SKIPPED_VIEW] Total: A view without @unique is skipped; table! needs a primary key
+info[PRIMARY_KEY_FROM_UNIQUE] UserStats: No @id; the unique constraint on (userId) is used as the Diesel primary key
+info[VIEW] UserStats: The view is read-only here: its struct does not derive Insertable
+info[PRIMARY_KEY_FROM_UNIQUE] UserDay: No @id; the unique constraint on (userId, day) is used as the Diesel primary key
+info[VIEW] UserDay: The view is read-only here: its struct does not derive Insertable
+info[PRIMARY_KEY_FROM_UNIQUE] Region: No @id; the unique constraint on (id) is used as the Diesel primary key
+info[VIEW] Region: The view is read-only here: its struct does not derive Insertable
+info[PRIMARY_KEY_FROM_UNIQUE] Hidden: No @id; the unique constraint on (id) is used as the Diesel primary key
+info[IGNORED_MODEL] Hidden: @@ignore: the table is in schema.rs, but models.rs has no struct for it
+warning[RELATION_HELPERS_SKIPPED] User.region: Relation "RegionToUser": the foreign key does not reference the primary key; no joinable!/belongs_to generated

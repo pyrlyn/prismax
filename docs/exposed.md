@@ -18,10 +18,10 @@ the physical SQLite name.
 
 Unsupported providers, composite IDs, unrecognized types, native types,
 ambiguous names, defaults other than ID autoincrement, and `@updatedAt`
-produce diagnostics. On the legacy schema path, relations, unique constraints
-and indexes are omitted with diagnostics; supported scalar foreign-key columns
-remain mapped. The Prisma 8 contract bridge rejects unsupported associations
-and constraints before generation. This is the Exposed SQL DSL, not DAO
+produce diagnostics. Relations, unique constraints and indexes are omitted
+with diagnostics; supported scalar foreign-key columns remain mapped. The
+Prisma 8 contract bridge also rejects what it cannot represent before
+generation. This is the Exposed SQL DSL, not DAO
 generation or a migration tool. See [[prisma8|Prisma 8 contract generation]].
 
 Run `mise exec -- pnpm check:exposed` with the repository's pinned JDK and Gradle.

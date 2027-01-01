@@ -1,6 +1,7 @@
 /** Target-neutral core: the IR, its builder, naming helpers and the adapter contract. */
 export { buildIr } from './build.js';
 export { splitWords, toSnakeCase, toCamelCase, toPascalCase } from './names.js';
+export { skipViews } from './views.js';
 export { DiagnosticBag, findRelation, formatDiagnostic } from './adapter.js';
 export type {
   Adapter,

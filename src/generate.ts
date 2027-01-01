@@ -1,5 +1,6 @@
 import type { SchemaAst } from './ast.js';
 import { buildIr } from './core/build.js';
+import { skipViews } from './core/views.js';
 import type { Adapter, AdapterOptions, AdapterOutput } from './core/adapter.js';
 import { parseSchema, parseSchemaFiles, type ParseResult, type SchemaFile } from './parser.js';
 
@@ -32,5 +33,9 @@ function generateParsed<Options extends AdapterOptions>(
   options?: Options,
 ): ParseResult<AdapterOutput> {
   if (!parsed.ok) return parsed;
-  return { ok: true, value: adapter.generate(buildIr(parsed.value), options), warnings: parsed.warnings };
+  const ir = buildIr(parsed.value);
+  if (adapter.supportsViews) return { ok: true, value: adapter.generate(ir, options), warnings: parsed.warnings };
+  const withoutViews = skipViews(ir, `The ${adapter.name} adapter does not generate views`);
+  const { files, diagnostics } = adapter.generate(withoutViews.ir, options);
+  return { ok: true, value: { files, diagnostics: [...withoutViews.diagnostics, ...diagnostics] }, warnings: parsed.warnings };
 }

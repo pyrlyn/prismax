@@ -134,7 +134,7 @@ handles npm releases with provenance. See [publishing](docs/publishing.md) for d
 - [x] Behavioral tests ported from Prisma's validation suite
 - [x] Multi-file schemas: directory input and named-file library APIs
 - [x] Supported MongoDB embedded documents via the Mongoose adapter
-- [ ] Views
+- [x] Views: Diesel and SQLAlchemy generate them, other adapters skip and report them
 - [x] Generate from supported Prisma 8 contracts with `prismax generate --config`
 - [ ] Legacy pre-v8 `generator` block integration (not used by Prisma 8)
 - [x] Browser build: `prisma-x/browser`, with the engine loaded by `init`

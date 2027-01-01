@@ -56,6 +56,12 @@ export interface IrModel {
   readonly indexes: readonly IrIndex[];
   /** `@@ignore`: not part of Prisma Client, but the table exists in the database. */
   readonly isIgnored: boolean;
+  /**
+   * A `view` block: read-only, without a primary key. Its uniques identify a
+   * row for Prisma Client, and its relations join; the database has neither a
+   * constraint nor a foreign key for them.
+   */
+  readonly isView: boolean;
 }
 
 export interface IrPrimaryKey {

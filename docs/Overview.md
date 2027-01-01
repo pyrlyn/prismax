@@ -8,8 +8,8 @@ tags:
 # Overview
 
 prismax reads a [Prisma](https://www.prisma.io/) schema and generates ORM code for other
-ecosystems. It is for projects that keep their data model in `schema.prisma` and also access the
-same database from Rust or Python.
+ecosystems. It is for projects that keep their data model in a Prisma schema and also access the
+same database from another language or ORM.
 
 It is a TypeScript package for Node.js with two faces:
 
@@ -29,35 +29,39 @@ Implemented:
 
 - A typed wrapper over the engine: `parseSchema`, `validate`, `getDmmf`, with errors returned as
   values (`SchemaError` with source spans). See [[parser]].
+- Multi-file schemas: a directory for the CLI, and named files for the library. See
+  [[cli|CLI]] and [[Usage#Library]].
 - A typed AST, including what the engine's datamodel leaves out and the library recovers from the
   schema text: `Unsupported(...)` fields, `@ignore` fields, `@@ignore` models and custom
   foreign-key names.
 - A target-neutral IR and the `Adapter` interface. See [[core-ir|Core IR]] and [[adapters]].
-- The Diesel adapter for PostgreSQL, CockroachDB, MySQL and SQLite. See [[diesel|Diesel adapter]].
-- The SQLAlchemy 2.0 adapter. See [[sqlalchemy|SQLAlchemy adapter]].
+- Adapters for Rust, Python, Go, TypeScript and JavaScript, Java, Kotlin, C#, PHP, Ruby, Swift and
+  Julia. The table in [[adapters]] lists all of them. [[diesel|Diesel]] and
+  [[sqlalchemy|SQLAlchemy]] cover the most databases and schema features; most others support one
+  database and a smaller subset, described in their notes.
+- MongoDB embedded documents (composite types) in the IR and in the [[mongoose|Mongoose]] adapter.
 - The `prismax generate` command. See [[cli|CLI]].
+- Generation from a supported part of Prisma 8 contracts. See [[prisma8]].
 - Behavioral tests ported from Prisma's validation suite. See
   [[reference-tests|Reference tests]].
 
 Listed as not done in the README roadmap:
 
-- multi-file schemas
-- composite types (MongoDB) and views
-- running as a Prisma generator (`generator x { provider = "prismax" }`)
+- running from the `generator` block of Prisma versions before 8
 
 ## Scope and limits
 
 - Synchronous. The library runs in Node.js and, after `init`, in a browser. See [[Usage#In a browser]].
-- Single-file schemas only.
-- The output covers the data model. Neither adapter generates migrations.
+- The output covers the data model. No adapter generates migrations.
 - Anything an adapter cannot express is reported as a diagnostic, not thrown.
 
 Each reference note ends with the limitations of its part.
 
 ## Related projects
 
-The only runtime dependency is `@prisma/prisma-schema-wasm`. The repository does not depend on
-another pyrlyn project at build or run time.
+The runtime dependencies are `@prisma/prisma-schema-wasm`, `commander` (CLI options) and `execa`
+(starts the project's own Prisma 8 CLI). The package does not depend on another pyrlyn project at
+build or run time; the CI workflows use [pyrlyn/ci](https://github.com/pyrlyn/ci).
 
 ## Where to go next
 

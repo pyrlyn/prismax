@@ -78,6 +78,10 @@ function renderModel(model: IrModel, className: string, bag: DiagnosticBag): str
   }
   if (attributes.size === 0) bag.error('NO_COLUMNS', 'No supported columns were mapped.', at);
 
+  if (model.uniques.length + model.indexes.length > 0) {
+    bag.warning('OMITTED_INDEX', 'Secondary indexes and unique constraints are not recreated; retain them on the existing database.', at);
+  }
+
   lines.push('', '    class Meta:', `        table_name = ${py(model.dbName)}`);
   if (keyNames.length > 1) {
     lines.push(`        primary_key = _peewee.CompositeKey(${keyNames.map((name) => py(name ?? '')).join(', ')})`);

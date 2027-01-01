@@ -64,6 +64,7 @@ Reference: [[parser#How it works]].
   `formatDiagnostic` and `findRelation`.
 - [src/core/names.ts](../src/core/names.ts): `splitWords`, `toSnakeCase`, `toCamelCase`,
   `toPascalCase`.
+- [src/core/views.ts](../src/core/views.ts): `skipViews`, which removes views from an IR.
 
 Reference: [[core-ir|Core IR]].
 

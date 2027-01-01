@@ -396,6 +396,7 @@ model Log {
           uniqueIndexes: [],
           indexes: [],
           isIgnored: false,
+          isView: false,
           fields: [
             {
               kind: 'scalar',

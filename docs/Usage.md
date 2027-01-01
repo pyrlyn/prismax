@@ -117,7 +117,7 @@ line and [[prisma8|Prisma 8 contracts]] need Node.js.
 
 | Import | Provides |
 | --- | --- |
-| `prisma-x` | `parseSchema`, `validate`, `getDmmf`, `generate`, the named-file functions listed above, `buildIr`, the name helpers, `formatDiagnostic`, `findRelation`, `DiagnosticBag`, `SchemaError` and the AST, DMMF, IR and adapter types |
+| `prisma-x` | `parseSchema`, `validate`, `getDmmf`, `generate`, the named-file functions listed above, `buildIr`, the name helpers, `formatDiagnostic`, `findRelation`, `skipViews`, `DiagnosticBag`, `SchemaError` and the AST, DMMF, IR and adapter types |
 | `prisma-x/browser` | The same for a browser, and `init` |
 | `prisma-x/adapters/diesel` | `dieselAdapter` |
 | `prisma-x/adapters/sqlalchemy` | `sqlalchemyAdapter` |

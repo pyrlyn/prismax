@@ -1,1 +1,1 @@
-(no diagnostics)
+info[OMITTED_INDEX] Post: Diesel does not model indexes; keep them in the database: posts_author_id_published_at_idx
