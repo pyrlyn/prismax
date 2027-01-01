@@ -47,7 +47,6 @@ Implemented:
 
 Listed as not done in the README roadmap:
 
-- views
 - running from the `generator` block of Prisma versions before 8
 - a browser build
 

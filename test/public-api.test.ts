@@ -18,6 +18,7 @@ describe('public API', () => {
       'getDmmfFromFiles',
       'parseSchema',
       'parseSchemaFiles',
+      'skipViews',
       'splitWords',
       'toCamelCase',
       'toPascalCase',
@@ -40,7 +41,7 @@ describe('public API', () => {
   });
 
   it('keeps the core free of adapter imports', () => {
-    for (const file of ['adapter.ts', 'build.ts', 'index.ts', 'ir.ts', 'names.ts']) {
+    for (const file of ['adapter.ts', 'build.ts', 'index.ts', 'ir.ts', 'names.ts', 'views.ts']) {
       const source = readFileSync(new URL(`../src/core/${file}`, import.meta.url), 'utf8');
       expect(source).not.toMatch(/adapters\//);
     }

@@ -65,6 +65,19 @@ tables and columns exist in the database. The module keeps `Base.metadata` compl
 | `@ignore` scalar field | `sa.Column(...)` in `__table_args__`, plus `__mapper_args__ = {"exclude_properties": [...]}` |
 | `@ignore` relation field | No `relationship()`. The foreign key and the join table stay. The other side, if it is in Prisma Client, gets a `relationship()` without `back_populates`. |
 
+**Views.** A Prisma `view` becomes a mapped class whose first `@unique` or `@@unique` is the mapper
+primary key. A view without one is skipped (`SKIPPED_VIEW` warning). View tables have no
+constraints, and relations with a view have an explicit `primaryjoin` instead of a foreign key.
+They carry `info={"is_view": True}` (`VIEW` info), because SQLAlchemy would otherwise create them
+as tables. Leave them out of `create_all`, and likewise of Alembic with `include_object`:
+
+```python
+tables = [t for t in Base.metadata.sorted_tables if not t.info.get("is_view")]
+Base.metadata.create_all(engine, tables=tables)
+```
+
+SQLAlchemy does not stop writes to a view; the database does, unless the view is updatable.
+
 **Defaults**
 
 | Prisma | SQLAlchemy |
@@ -115,6 +128,8 @@ without a datasource use generic types (`GENERIC_DIALECT` info).
 | `ASSOCIATION_TABLE_SKIPPED` | warning | A many-to-many side has no usable key |
 | `PRIMARY_KEY_FROM_UNIQUE` | info | No `@id`; a unique constraint is the mapper primary key |
 | `IGNORED_MODEL` | info | `@@ignore` model emitted as a `sa.Table` without a class |
+| `VIEW` | info | View mapped with `info={"is_view": True}`; leave it out of `create_all` |
+| `SKIPPED_VIEW` | warning | View without `@unique`; nothing generated for it |
 | `GENERIC_DIALECT` | info | No dialect-specific mapping for the provider |
 
 ## Enabling and disabling
